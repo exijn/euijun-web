@@ -20,7 +20,9 @@ const base = { id, published: z.boolean() }
 
 export const projectSchema = z.object({
   ...base, name: required(60), headline: required(150), team: text(60), role: required(150), status: text(60), color,
-  technologies: z.array(required(50)).max(8), work: z.array(required(200)).min(1).max(8), note: text(400),
+  category: z.enum(['main', 'side']).optional(), headlineEn: text(150).optional(), roleEn: text(150).optional(),
+  statusEn: text(60).optional(), period: text(80).optional(), serviceUrl: link.optional(),
+  technologies: z.array(required(50)).max(8), work: z.array(required(200)).max(8), note: text(400),
   image, imageAlt: text(200), github: link,
   screenshots: z.array(z.object({ ...base, image, alt: required(200), caption: text(300) }).strict()).max(4),
   documents: z.array(z.object({ ...base, label: required(100), url: requiredUrl() }).strict()).max(8),
@@ -28,7 +30,7 @@ export const projectSchema = z.object({
 
 export const waySchema = z.object({ ...base, title: required(100), sub: text(150), text: required(500) }).strict()
 
-const photoSchema = z.object({ image: imagePath('profile'), alt: text(200) }).strict()
+const photoSchema = z.object({ image: imagePath('profile'), alt: text(200), altEn: text(200).optional() }).strict()
   .refine((value) => !value.image || Boolean(value.alt), { message: '사진 설명(alt)을 입력하세요.', path: ['alt'] })
 const portfolioSchema = z.object({ label: text(100), url: portfolioUrl, updatedAt: z.union([z.literal(''), z.iso.date()]) }).strict()
   .refine((value) => !value.url || Boolean(value.label), { message: '포트폴리오 PDF 라벨을 입력하세요.', path: ['label'] })
@@ -38,6 +40,13 @@ export const contentSchema = z.object({
   profile: z.object({
     name: required(50), englishName: required(80), role: required(80),
     tagline: required(200), introduction: required(600), school: required(150), schoolShort: required(60),
+    roleEn: text(80).optional(), taglineEn: text(200).optional(), introductionEn: text(600).optional(),
+    schoolEn: text(150).optional(), contactTextEn: text(300).optional(), interestSummary: text(300).optional(), interestSummaryEn: text(300).optional(),
+    links: z.array(z.object({ ...base, platform: z.enum(['github', 'linkedin', 'tistory', 'instagram', 'discord', 'email', 'other']),
+      label: required(80), labelEn: required(80), description: text(160), descriptionEn: text(160),
+      url: required(500), icon: z.enum(['github', 'linkedin', 'mail', 'link', 'write', 'instagram', 'discord']).optional(),
+    }).strict().refine((item) => item.platform === 'email' ? /^mailto:[^\s@?]+@[^\s@?]+\.[^\s@?]+$/.test(item.url) : requiredUrl().safeParse(item.url).success,
+      { message: '이메일은 mailto:주소, 다른 링크는 안전한 https:// 주소를 입력하세요.', path: ['url'] })).max(20).optional(),
     email: z.union([z.literal(''), z.email().max(150)]), github: link, linkedin: link,
     website: z.url().refine((value) => {
       try {
@@ -51,18 +60,25 @@ export const contentSchema = z.object({
   ways: z.array(waySchema).max(6),
   openSource: z.object({
     checkedAt: z.iso.date(),
+    owned: z.array(z.object({ ...base, name: required(100), description: required(300), descriptionEn: required(300), url: requiredUrl() }).strict()).max(10).optional(),
     contributions: z.array(z.object({
-      ...base, name: required(100), repo: text(150), description: required(300),
+      ...base, name: required(100), repo: text(150), description: required(300), descriptionEn: text(300).optional(),
       url: z.url().refine((value) => /^https:\/\/github\.com\/[^/]+\/[^/]+\/pull\/\d+$/.test(value), 'GitHub PR 주소를 입력하세요.'),
       number: z.number().int().positive(), status: z.enum(['merged', 'open', 'closed', 'reverted']),
     }).strict().refine((item) => item.url.endsWith('/pull/' + item.number), { message: 'PR 번호와 URL이 일치해야 합니다.', path: ['number'] })).max(50),
   }).strict(),
-  activities: z.array(z.object({ ...base, period: text(80), title: required(150), description: text(600) }).strict()).max(30),
+  activities: z.array(z.object({ ...base, period: text(80), title: required(150), titleEn: text(150).optional(), description: text(600), descriptionEn: text(600).optional() }).strict()).max(30),
+  now: z.array(z.object({ ...base, title: required(150), titleEn: required(150), description: text(400), descriptionEn: text(400) }).strict()).max(8).optional(),
+  nowUpdatedAt: z.union([z.literal(''), z.iso.date()]).optional(),
+  writing: z.array(z.object({ ...base, title: required(180), titleEn: required(180), description: text(300), descriptionEn: text(300), publishedAt: z.iso.date(), url: requiredUrl() }).strict()).max(20).optional(),
+  interests: z.array(z.object({ ...base, title: required(100), titleEn: required(100), description: text(300), descriptionEn: text(300) }).strict()).max(12).optional(),
   skills: z.array(z.object({ ...base, name: required(60), items: z.array(required(60)).min(1).max(20) }).strict()).max(8),
 }).strict().superRefine((content, ctx) => {
   for (const [path, items] of [
     [['projects'], content.projects], [['ways'], content.ways], [['openSource', 'contributions'], content.openSource.contributions],
     [['activities'], content.activities], [['skills'], content.skills],
+    [['profile', 'links'], content.profile.links ?? []], [['openSource', 'owned'], content.openSource.owned ?? []],
+    [['now'], content.now ?? []], [['writing'], content.writing ?? []], [['interests'], content.interests ?? []],
   ] as const) {
     const ids = new Set<string>()
     items.forEach((item, index) => {
@@ -97,9 +113,13 @@ export function publicContent(content: SiteContent): SiteContent {
       documents: item.documents.filter((doc) => doc.published),
     })),
     ways: content.ways.filter((item) => item.published),
-    openSource: { ...content.openSource, contributions: content.openSource.contributions.filter((item) => item.published && item.status !== 'reverted') },
+    openSource: { ...content.openSource, owned: content.openSource.owned?.filter((item) => item.published), contributions: content.openSource.contributions.filter((item) => item.published && item.status !== 'reverted') },
     activities: content.activities.filter((item) => item.published),
     skills: content.skills.filter((item) => item.published),
+    profile: { ...content.profile, links: content.profile.links?.filter((item) => item.published) },
+    now: content.now?.filter((item) => item.published),
+    writing: content.writing?.filter((item) => item.published),
+    interests: content.interests?.filter((item) => item.published),
   }
 }
 

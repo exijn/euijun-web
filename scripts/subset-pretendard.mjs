@@ -10,7 +10,7 @@ const PRETENDARD_TAG = 'v1.3.9'
 const WEIGHTS = { Regular: 400, Medium: 500, SemiBold: 600, Bold: 700 }
 const SOURCE_FILES = [
   'content/site.json',
-  'src/Site.tsx', 'src/App.tsx',
+  'src/Site.tsx', 'src/ProfileSite.tsx', 'src/App.tsx',
   'src/components/Header.tsx', 'src/components/Lightbox.tsx', 'src/components/ExternalLink.tsx',
   'admin/Editor.tsx',
 ]
@@ -30,7 +30,7 @@ function neededChars(text) {
   const ascii = Array.from({ length: 0x7f - 0x20 }, (_, i) => String.fromCharCode(0x20 + i)).join('')
   // Non-ASCII, non-Hangul symbols confirmed in use: middle dot, arrows, em dash, Korean corner
   // brackets, copyright, ellipsis, multiplication sign (e.g. "800×800" in editor help text).
-  const extraSymbols = '·→—「」©↑↓…×'
+  const extraSymbols = '·→—「」©↑↓↗…×'
   return [...hangul].sort().join('') + ascii + extraSymbols
 }
 

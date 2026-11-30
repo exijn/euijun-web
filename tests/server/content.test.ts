@@ -4,6 +4,7 @@ import sharp from 'sharp'
 import { readFileSync, readdirSync } from 'node:fs'
 import { contentSchema, publicContent } from '../../shared/content.ts'
 import { renderMetadata } from '../../shared/metadata.ts'
+import { createVCard } from '../../src/contact.ts'
 import { ContentService, prepare } from '../../server/content-service.ts'
 import { GitHub } from '../../server/github.ts'
 import { initialContent, mockGitHub, testConfig, testBlobToken, testBlobHost } from '../fixtures/github.ts'
@@ -27,7 +28,7 @@ test('metadata escapes edited content, preserves dollar strings, removes empty c
   assert.deepEqual(JSON.parse(data).sameAs, [])
   assert.doesNotMatch(data, /<script>/)
 })
-test('production metadata and sitemap use the configured domain', () => {
+test('production metadata and sitemap use the configured domain', async () => {
   const { profile } = contentSchema.parse(JSON.parse(readFileSync('content/site.json', 'utf8')))
   const html = readFileSync('dist/index.html', 'utf8')
   const person = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)![1])
@@ -37,6 +38,39 @@ test('production metadata and sitemap use the configured domain', () => {
   assert.ok(html.includes(`property="og:image" content="${profile.website}/images/og.png"`))
   assert.ok(readFileSync('dist/robots.txt', 'utf8').includes(`${profile.website}/sitemap.xml`))
   assert.ok(readFileSync('dist/sitemap.xml', 'utf8').includes(`<loc>${profile.website}/</loc>`))
+  const en = readFileSync('dist/en/index.html', 'utf8')
+  assert.match(en, /<html lang="en">/)
+  assert.match(en, /<title>Euijun Han · Student · Backend Developer<\/title>/)
+  assert.match(en, /rel="canonical" href="https:\/\/exijn.com\/en"/)
+  assert.match(en, /hreflang="ko"/)
+  assert.match(en, /hreflang="en"/)
+  assert.ok(en.includes(`property="og:image" content="${profile.website}/images/og-en.png"`))
+  for (const path of ['dist/images/og.png', 'dist/images/og-en.png']) {
+    const image = await sharp(path).metadata()
+    assert.equal(image.width, 1200)
+    assert.equal(image.height, 630)
+  }
+  assert.ok(readFileSync('dist/sitemap.xml', 'utf8').includes(`<loc>${profile.website}/en</loc>`))
+})
+test('legacy content remains valid and new public collections filter drafts', () => {
+  assert.equal(contentSchema.safeParse(initialContent).success, true)
+  const content = contentSchema.parse(JSON.parse(readFileSync('content/site.json', 'utf8')))
+  content.now?.push({ id: 'hidden', published: false, title: '비공개', titleEn: 'Hidden', description: '', descriptionEn: '' })
+  content.profile.links?.push({ id: 'hidden', published: false, platform: 'other', label: '비공개', labelEn: 'Hidden', description: '', descriptionEn: '', url: 'https://example.com' })
+  const publicData = publicContent(content)
+  assert.equal(publicData.now?.some((item) => item.id === 'hidden'), false)
+  assert.equal(publicData.profile.links?.some((item) => item.id === 'hidden'), false)
+})
+test('new link model rejects unsafe URLs and vCard contains only public contact data', () => {
+  const content = contentSchema.parse(JSON.parse(readFileSync('content/site.json', 'utf8')))
+  const link = content.profile.links![0]
+  link.url = 'javascript:alert(1)'; assert.equal(contentSchema.safeParse(content).success, false)
+  link.url = 'https://user:pass@example.com'; assert.equal(contentSchema.safeParse(content).success, false)
+  link.url = 'https://github.com/exijn'; assert.equal(contentSchema.safeParse(content).success, true)
+  const vcard = createVCard(content.profile)
+  assert.match(vcard, /^BEGIN:VCARD\r\nVERSION:3.0\r\nFN:한의준\r\n/)
+  assert.match(vcard, /EMAIL;TYPE=INTERNET:/)
+  assert.doesNotMatch(vcard, /TEL:|ADR:|BDAY:/)
 })
 test('runtime schema rejects scripts in links, unknown fields, traversal, duplicate IDs', () => {
   const content = structuredClone(initialContent)

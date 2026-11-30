@@ -2,11 +2,11 @@
   "schemaVersion": 3,
   "profile": {
     "name": "한의준",
-    "englishName": "EUIJUN HAN",
-    "role": "Backend Developer",
-    "tagline": "서비스를 만들고, 운영하며 꾸준히 개선합니다.",
-    "introduction": "Kotlin·Java·Spring Boot로 학생들이 실제로 쓰는 교내 서비스를 개발하고 운영해 왔습니다.",
-    "school": "광주소프트웨어마이스터고등학교 소프트웨어개발과 재학",
+    "englishName": "Euijun Han",
+    "role": "학생 · 백엔드 개발자",
+    "tagline": "실제로 쓰이는 서비스를 만들고 운영하고 있습니다.",
+    "introduction": "백엔드 개발을 중심으로 팀과 제품을 함께 만들어 갑니다. 오픈소스와 서비스 운영에도 관심이 있습니다.",
+    "school": "광주소프트웨어마이스터고등학교",
     "schoolShort": "광주소프트웨어마이스터고",
     "email": "hanej090224@gmail.com",
     "github": "https://github.com/exijn",
@@ -14,20 +14,64 @@
     "website": "https://exijn.com",
     "domain": "exijn.com",
     "contactText": "프로젝트나 오픈소스 이야기라면 편하게 연락 주세요.",
-    "photo": { "image": "/images/profile/profile-photo.webp", "alt": "한의준 증명사진" },
-    "portfolio": { "label": "", "url": "", "updatedAt": "" }
+    "photo": {
+      "image": "/images/profile/profile-portrait.webp",
+      "alt": "한의준 증명사진",
+      "altEn": "Portrait of Euijun Han"
+    },
+    "portfolio": {
+      "label": "",
+      "url": "",
+      "updatedAt": ""
+    },
+    "roleEn": "Student · Backend Developer",
+    "taglineEn": "I build and help run services people use.",
+    "introductionEn": "I focus on backend engineering and enjoy working with teams to build useful products. I also care about open source and what happens after a service launches.",
+    "schoolEn": "Gwangju Software Meister High School",
+    "contactTextEn": "Feel free to get in touch about projects or open source.",
+    "interestSummary": "백엔드 엔지니어링 · 서비스 운영 · 제품 기획 · 오픈소스 · 팀 협업",
+    "interestSummaryEn": "Backend engineering · Service operations · Product thinking · Open source · Collaboration",
+    "links": [
+      {
+        "id": "github",
+        "published": true,
+        "platform": "github",
+        "label": "GitHub",
+        "labelEn": "GitHub",
+        "description": "코드와 오픈소스",
+        "descriptionEn": "Code and open source",
+        "url": "https://github.com/exijn",
+        "icon": "github"
+      },
+      {
+        "id": "linkedin",
+        "published": true,
+        "platform": "linkedin",
+        "label": "LinkedIn",
+        "labelEn": "LinkedIn",
+        "description": "프로필",
+        "descriptionEn": "Profile",
+        "url": "https://www.linkedin.com/in/uijun-han",
+        "icon": "linkedin"
+      }
+    ]
   },
   "projects": [
     {
       "id": "goms",
       "published": true,
       "name": "GOMS",
-      "headline": "교내 외출 관리 서비스",
+      "headline": "교내 외출제 관리 서비스",
       "team": "약 8명",
-      "role": "백엔드 파트리더 → 전체 PM",
+      "role": "백엔드 리드 → 프로젝트 매니저",
       "status": "교내 운영",
       "color": "#e3b183",
-      "technologies": ["Kotlin", "Spring Boot", "MariaDB", "Redis"],
+      "technologies": [
+        "Kotlin",
+        "Spring Boot",
+        "MariaDB",
+        "Redis"
+      ],
       "work": [
         "DB ERD와 API 명세 설계·작성",
         "주요 API 개발",
@@ -39,18 +83,29 @@
       "imageAlt": "GOMS 앱 화면 목업: 로그인, 외출 현황, 지도 화면",
       "github": "https://github.com/team-haribo/GOMS-Backend-V3",
       "screenshots": [],
-      "documents": []
+      "documents": [],
+      "category": "main",
+      "headlineEn": "A school outing pass service",
+      "roleEn": "Backend Lead → Project Manager",
+      "statusEn": "Used at school",
+      "period": "",
+      "serviceUrl": ""
     },
     {
       "id": "washer",
       "published": true,
       "name": "Washer",
-      "headline": "기숙사 세탁기·건조기 서비스",
+      "headline": "기숙사 세탁기·건조기 관리 서비스",
       "team": "약 6명",
-      "role": "전체 리더 · 백엔드 파트리더",
+      "role": "팀 리드 · 백엔드 리드",
       "status": "교내 운영",
       "color": "#9cc3e6",
-      "technologies": ["Java", "Spring Boot", "MySQL", "Redis"],
+      "technologies": [
+        "Java",
+        "Spring Boot",
+        "MySQL",
+        "Redis"
+      ],
       "work": [
         "유지보수로 합류한 뒤 전체 리더를 맡아 개발팀 조율",
         "앱·클라이언트 이슈 확인과 실제 사용자 문의 대응",
@@ -61,18 +116,29 @@
       "imageAlt": "Washer 앱 화면 목업: 세탁기·건조기 예약 현황 화면",
       "github": "https://github.com/team-washer/Washer-Backend-v2",
       "screenshots": [],
-      "documents": []
+      "documents": [],
+      "category": "main",
+      "headlineEn": "A dorm laundry management service",
+      "roleEn": "Team Lead · Backend Lead",
+      "statusEn": "Used at school",
+      "period": "",
+      "serviceUrl": ""
     },
     {
       "id": "gsmc",
       "published": true,
       "name": "GSMC",
-      "headline": "교내 역량 인증 관련 서비스",
+      "headline": "교내 역량인증제 관리 서비스",
       "team": "약 10명",
-      "role": "통합 리더",
-      "status": "개발 중 · 운영 예정",
+      "role": "프로젝트 리드",
+      "status": "개발 중",
       "color": "#c0b0e3",
-      "technologies": ["Kotlin", "Spring Boot", "GraphQL", "JPA"],
+      "technologies": [
+        "Kotlin",
+        "Spring Boot",
+        "GraphQL",
+        "JPA"
+      ],
       "work": [
         "팀 전체 요구사항과 일정 조율",
         "후배 개발자 온보딩",
@@ -83,6 +149,132 @@
       "image": "/images/projects/gsmc/gsmc-mockup.webp",
       "imageAlt": "GSMC 웹 화면 목업: 인증 점수, 심사 요청, 학생 조회 화면",
       "github": "https://github.com/team-incube/GSMC-Server-V4",
+      "screenshots": [],
+      "documents": [],
+      "category": "main",
+      "headlineEn": "A school competency certification service",
+      "roleEn": "Project Lead",
+      "statusEn": "In development",
+      "period": "",
+      "serviceUrl": ""
+    },
+    {
+      "id": "gsmsv",
+      "published": true,
+      "name": "GSMSV",
+      "headline": "교내 클라우드 인프라 서비스",
+      "headlineEn": "A school cloud infrastructure service",
+      "team": "",
+      "role": "백엔드 개발",
+      "roleEn": "Backend development",
+      "status": "",
+      "statusEn": "",
+      "period": "",
+      "serviceUrl": "",
+      "category": "main",
+      "color": "#dce2f0",
+      "technologies": [],
+      "work": [],
+      "note": "",
+      "image": "",
+      "imageAlt": "",
+      "github": "https://github.com/GSMSV/GSMSV-Server-V2",
+      "screenshots": [],
+      "documents": []
+    },
+    {
+      "id": "poppy",
+      "published": true,
+      "name": "Poppy",
+      "headline": "블록 코딩 기반 로봇 교육 서비스",
+      "headlineEn": "A block-based robot learning service",
+      "team": "",
+      "role": "서버·웹 개발 참여",
+      "roleEn": "Server and web development",
+      "status": "",
+      "statusEn": "",
+      "period": "",
+      "serviceUrl": "",
+      "category": "main",
+      "color": "#dce2f0",
+      "technologies": [],
+      "work": [],
+      "note": "",
+      "image": "",
+      "imageAlt": "",
+      "github": "https://github.com/inryeok-office/Poppy-Server",
+      "screenshots": [],
+      "documents": []
+    },
+    {
+      "id": "damapan",
+      "published": true,
+      "name": "Damapan",
+      "headline": "웹 기반 멀티플레이어 당구 게임",
+      "headlineEn": "A web-based multiplayer billiards game",
+      "team": "",
+      "role": "개인 프로젝트",
+      "roleEn": "Personal project",
+      "status": "",
+      "statusEn": "",
+      "period": "",
+      "serviceUrl": "",
+      "category": "side",
+      "color": "#dce2f0",
+      "technologies": [],
+      "work": [],
+      "note": "",
+      "image": "",
+      "imageAlt": "",
+      "github": "https://github.com/exijn/damapan",
+      "screenshots": [],
+      "documents": []
+    },
+    {
+      "id": "focusguard",
+      "published": true,
+      "name": "FocusGuard",
+      "headline": "집중을 돕는 Chrome 확장 프로그램",
+      "headlineEn": "A Chrome extension that helps reduce distractions",
+      "team": "",
+      "role": "개인 프로젝트",
+      "roleEn": "Personal project",
+      "status": "",
+      "statusEn": "",
+      "period": "",
+      "serviceUrl": "",
+      "category": "side",
+      "color": "#dce2f0",
+      "technologies": [],
+      "work": [],
+      "note": "",
+      "image": "",
+      "imageAlt": "",
+      "github": "https://github.com/exijn/focus-guard",
+      "screenshots": [],
+      "documents": []
+    },
+    {
+      "id": "euijun-web",
+      "published": true,
+      "name": "euijun-web",
+      "headline": "개인 프로필 웹사이트",
+      "headlineEn": "This personal profile website",
+      "team": "",
+      "role": "개인 프로젝트",
+      "roleEn": "Personal project",
+      "status": "",
+      "statusEn": "",
+      "period": "",
+      "serviceUrl": "",
+      "category": "side",
+      "color": "#dce2f0",
+      "technologies": [],
+      "work": [],
+      "note": "",
+      "image": "",
+      "imageAlt": "",
+      "github": "https://github.com/exijn/euijun-web",
       "screenshots": [],
       "documents": []
     }
@@ -111,7 +303,7 @@
     }
   ],
   "openSource": {
-    "checkedAt": "2026-11-18",
+    "checkedAt": "2026-11-30",
     "contributions": [
       {
         "id": "josdk",
@@ -121,7 +313,8 @@
         "description": "종속 리소스의 API 버전 변경을 감지하는 옵션 추가",
         "url": "https://github.com/operator-framework/java-operator-sdk/pull/3536",
         "number": 3536,
-        "status": "merged"
+        "status": "merged",
+        "descriptionEn": "Added detection of dependent resource API version changes."
       },
       {
         "id": "josdk-starter",
@@ -131,7 +324,8 @@
         "description": "종속 리소스를 Spring으로 생성해 Spring 빈을 주입받을 수 있게 변경",
         "url": "https://github.com/operator-framework/josdk-spring-boot-starter/pull/320",
         "number": 320,
-        "status": "merged"
+        "status": "merged",
+        "descriptionEn": "Enabled Spring-managed dependent resources."
       },
       {
         "id": "graphql-java",
@@ -141,7 +335,8 @@
         "description": "Kotlin에서 nullable 결과 타입을 쓸 수 있도록 DataFetcherResult.newResult()의 제네릭 경계 수정",
         "url": "https://github.com/graphql-java/graphql-java/pull/4418",
         "number": 4418,
-        "status": "merged"
+        "status": "merged",
+        "descriptionEn": "Fixed a Kotlin nullable type bound."
       },
       {
         "id": "jackson",
@@ -151,7 +346,8 @@
         "description": "BeanSerializerModifier가 기존 프로퍼티 직렬화기를 교체할 수 있도록 변경",
         "url": "https://github.com/FasterXML/jackson-databind/pull/6173",
         "number": 6173,
-        "status": "merged"
+        "status": "merged",
+        "descriptionEn": "Enabled replacement of property serializers."
       },
       {
         "id": "detekt",
@@ -161,7 +357,8 @@
         "description": "기여자 가이드의 오래된 분석 스크립트 안내 정리 (문서)",
         "url": "https://github.com/detekt/detekt/pull/9660",
         "number": 9660,
-        "status": "merged"
+        "status": "merged",
+        "descriptionEn": "Updated outdated contributor documentation."
       },
       {
         "id": "gradle",
@@ -171,7 +368,18 @@
         "description": "Worker API의 WorkParameters 지원 타입을 문서화했습니다.",
         "url": "https://github.com/gradle/gradle/pull/38952",
         "number": 38952,
-        "status": "merged"
+        "status": "merged",
+        "descriptionEn": "Documented supported WorkParameters types."
+      }
+    ],
+    "owned": [
+      {
+        "id": "spring-config-contract",
+        "published": true,
+        "name": "Spring Config Contract",
+        "description": "Spring Boot 앱과 배포 환경의 설정 불일치를 배포 전에 확인합니다.",
+        "descriptionEn": "Checks for configuration mismatches between Spring Boot apps and deployment environments before deployment.",
+        "url": "https://github.com/inryeok-office/spring-config-contract"
       }
     ]
   },
@@ -181,28 +389,36 @@
       "published": true,
       "period": "2026.07 — 2027.07",
       "title": "전교 학생회장",
-      "description": "광주소프트웨어마이스터고등학교"
+      "description": "광주소프트웨어마이스터고등학교",
+      "titleEn": "Student council president",
+      "descriptionEn": "Gwangju Software Meister High School"
     },
     {
       "id": "club",
       "published": true,
       "period": "",
       "title": "전공 동아리 인력사무소",
-      "description": ""
+      "description": "",
+      "titleEn": "Inryeok Office development club",
+      "descriptionEn": ""
     },
     {
       "id": "talk",
       "published": true,
       "period": "2026.09",
       "title": "「내가 회장이 된 방법」 교내 발표",
-      "description": ""
+      "description": "",
+      "titleEn": "School talk: “How I Became President”",
+      "descriptionEn": ""
     },
     {
       "id": "festival",
       "published": false,
       "period": "2025",
       "title": "AI·SW 축전 운영 도우미",
-      "description": "기술을 만나는 현장에서 행사의 원활한 운영 지원"
+      "description": "기술을 만나는 현장에서 행사의 원활한 운영 지원",
+      "titleEn": "AI and software festival support",
+      "descriptionEn": ""
     }
   ],
   "skills": [
@@ -210,25 +426,68 @@
       "id": "main",
       "published": true,
       "name": "Main",
-      "items": ["Kotlin", "Java", "Spring Boot", "Spring Security", "JPA"]
+      "items": [
+        "Kotlin",
+        "Java",
+        "Spring Boot",
+        "Spring Security",
+        "JPA"
+      ]
     },
     {
       "id": "data",
       "published": true,
       "name": "Data",
-      "items": ["MySQL", "MariaDB", "PostgreSQL", "Redis"]
+      "items": [
+        "MySQL",
+        "MariaDB",
+        "PostgreSQL",
+        "Redis"
+      ]
     },
     {
       "id": "infra",
       "published": true,
       "name": "Infrastructure",
-      "items": ["Docker", "Nginx", "GitHub Actions", "Ubuntu"]
+      "items": [
+        "Docker",
+        "Nginx",
+        "GitHub Actions",
+        "Ubuntu"
+      ]
     },
     {
       "id": "interests",
       "published": true,
       "name": "Interests",
-      "items": ["Backend", "Service Operation", "DevOps", "Open Source", "PM"]
+      "items": [
+        "Backend",
+        "Service Operation",
+        "DevOps",
+        "Open Source",
+        "PM"
+      ]
     }
-  ]
+  ],
+  "now": [
+    {
+      "id": "school-services",
+      "published": true,
+      "title": "교내 서비스",
+      "titleEn": "School services",
+      "description": "GOMS와 Washer의 운영과 개선에 참여하고 있습니다.",
+      "descriptionEn": "Helping operate and improve GOMS and Washer."
+    },
+    {
+      "id": "student-council",
+      "published": true,
+      "title": "학생회",
+      "titleEn": "Student council",
+      "description": "전교 학생회장으로 활동하고 있습니다.",
+      "descriptionEn": "Serving as student council president."
+    }
+  ],
+  "nowUpdatedAt": "2026-11-30",
+  "writing": [],
+  "interests": []
 }

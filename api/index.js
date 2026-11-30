@@ -45,8 +45,14 @@ var projectSchema = z.object({
 	role: required(150),
 	status: text(60),
 	color,
+	category: z.enum(["main", "side"]).optional(),
+	headlineEn: text(150).optional(),
+	roleEn: text(150).optional(),
+	statusEn: text(60).optional(),
+	period: text(80).optional(),
+	serviceUrl: link.optional(),
 	technologies: z.array(required(50)).max(8),
-	work: z.array(required(200)).min(1).max(8),
+	work: z.array(required(200)).max(8),
 	note: text(400),
 	image,
 	imageAlt: text(200),
@@ -74,7 +80,8 @@ var waySchema = z.object({
 }).strict();
 var photoSchema = z.object({
 	image: imagePath("profile"),
-	alt: text(200)
+	alt: text(200),
+	altEn: text(200).optional()
 }).strict().refine((value) => !value.image || Boolean(value.alt), {
 	message: "사진 설명(alt)을 입력하세요.",
 	path: ["alt"]
@@ -97,6 +104,42 @@ var contentSchema = z.object({
 		introduction: required(600),
 		school: required(150),
 		schoolShort: required(60),
+		roleEn: text(80).optional(),
+		taglineEn: text(200).optional(),
+		introductionEn: text(600).optional(),
+		schoolEn: text(150).optional(),
+		contactTextEn: text(300).optional(),
+		interestSummary: text(300).optional(),
+		interestSummaryEn: text(300).optional(),
+		links: z.array(z.object({
+			...base,
+			platform: z.enum([
+				"github",
+				"linkedin",
+				"tistory",
+				"instagram",
+				"discord",
+				"email",
+				"other"
+			]),
+			label: required(80),
+			labelEn: required(80),
+			description: text(160),
+			descriptionEn: text(160),
+			url: required(500),
+			icon: z.enum([
+				"github",
+				"linkedin",
+				"mail",
+				"link",
+				"write",
+				"instagram",
+				"discord"
+			]).optional()
+		}).strict().refine((item) => item.platform === "email" ? /^mailto:[^\s@?]+@[^\s@?]+\.[^\s@?]+$/.test(item.url) : requiredUrl().safeParse(item.url).success, {
+			message: "이메일은 mailto:주소, 다른 링크는 안전한 https:// 주소를 입력하세요.",
+			path: ["url"]
+		})).max(20).optional(),
 		email: z.union([z.literal(""), z.email().max(150)]),
 		github: link,
 		linkedin: link,
@@ -117,11 +160,19 @@ var contentSchema = z.object({
 	ways: z.array(waySchema).max(6),
 	openSource: z.object({
 		checkedAt: z.iso.date(),
+		owned: z.array(z.object({
+			...base,
+			name: required(100),
+			description: required(300),
+			descriptionEn: required(300),
+			url: requiredUrl()
+		}).strict()).max(10).optional(),
 		contributions: z.array(z.object({
 			...base,
 			name: required(100),
 			repo: text(150),
 			description: required(300),
+			descriptionEn: text(300).optional(),
 			url: z.url().refine((value) => /^https:\/\/github\.com\/[^/]+\/[^/]+\/pull\/\d+$/.test(value), "GitHub PR 주소를 입력하세요."),
 			number: z.number().int().positive(),
 			status: z.enum([
@@ -139,8 +190,34 @@ var contentSchema = z.object({
 		...base,
 		period: text(80),
 		title: required(150),
-		description: text(600)
+		titleEn: text(150).optional(),
+		description: text(600),
+		descriptionEn: text(600).optional()
 	}).strict()).max(30),
+	now: z.array(z.object({
+		...base,
+		title: required(150),
+		titleEn: required(150),
+		description: text(400),
+		descriptionEn: text(400)
+	}).strict()).max(8).optional(),
+	nowUpdatedAt: z.union([z.literal(""), z.iso.date()]).optional(),
+	writing: z.array(z.object({
+		...base,
+		title: required(180),
+		titleEn: required(180),
+		description: text(300),
+		descriptionEn: text(300),
+		publishedAt: z.iso.date(),
+		url: requiredUrl()
+	}).strict()).max(20).optional(),
+	interests: z.array(z.object({
+		...base,
+		title: required(100),
+		titleEn: required(100),
+		description: text(300),
+		descriptionEn: text(300)
+	}).strict()).max(12).optional(),
 	skills: z.array(z.object({
 		...base,
 		name: required(60),
@@ -152,7 +229,12 @@ var contentSchema = z.object({
 		[["ways"], content.ways],
 		[["openSource", "contributions"], content.openSource.contributions],
 		[["activities"], content.activities],
-		[["skills"], content.skills]
+		[["skills"], content.skills],
+		[["profile", "links"], content.profile.links ?? []],
+		[["openSource", "owned"], content.openSource.owned ?? []],
+		[["now"], content.now ?? []],
+		[["writing"], content.writing ?? []],
+		[["interests"], content.interests ?? []]
 	]) {
 		const ids = /* @__PURE__ */ new Set();
 		items.forEach((item, index) => {
@@ -392,7 +474,7 @@ async function verifyPortfolioUrl(url, blobToken, fetcher = fetch) {
 // server/content-service.ts
 var RESIZE = {
 	profilePhoto: {
-		width: 800,
+		width: 600,
 		height: 800
 	},
 	projectImage: {
@@ -672,8 +754,8 @@ function createHandler({ config, root = process.cwd(), fetcher = fetch, blobToke
 			const path = decodeURIComponent(url.pathname);
 			if (!(path === "/manage" || path.startsWith("/manage/") || path.startsWith("/api/") || path.startsWith("/auth/") || path.startsWith("/private-assets/"))) {
 				if (!["GET", "HEAD"].includes(req.method ?? "")) throw new HttpError(405, "METHOD", "Method not allowed");
-				if (!/^\/(?:$|index\.html$|favicon\.svg$|robots\.txt$|sitemap\.xml$|assets\/[a-zA-Z0-9_.-]+$|images\/[a-zA-Z0-9/_.-]+$|fonts\/[a-zA-Z0-9/_.-]+$)/.test(path) || path.includes("..") || path.includes("\\")) throw new HttpError(404, "NOT_FOUND", "Not found");
-				return await serve(res, "dist", path === "/" ? "/index.html" : path, req.method === "HEAD");
+				if (!/^\/(?:$|en\/?$|index\.html$|favicon\.svg$|robots\.txt$|sitemap\.xml$|assets\/[a-zA-Z0-9_.-]+$|images\/[a-zA-Z0-9/_.-]+$|fonts\/[a-zA-Z0-9/_.-]+$)/.test(path) || path.includes("..") || path.includes("\\")) throw new HttpError(404, "NOT_FOUND", "Not found");
+				return await serve(res, "dist", path === "/" ? "/index.html" : path === "/en" || path === "/en/" ? "/en/index.html" : path, req.method === "HEAD");
 			}
 			res.setHeader("Cache-Control", "private, no-store, max-age=0");
 			res.setHeader("Vary", "Cookie");

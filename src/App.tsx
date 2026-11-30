@@ -1,5 +1,5 @@
 import content from 'virtual:site-content'
-import { Site } from './Site'
+import { Site } from './ProfileSite'
 
 export default function App() {
   return <Site content={content} />

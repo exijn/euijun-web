@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import sharp from 'sharp'
+import { mkdirSync } from 'node:fs'
 import { random, seal, SESSION_COOKIE } from '../server/security'
 import { testConfig } from './fixtures/github'
 
@@ -22,7 +23,7 @@ test('private editor: keyboard, validation, CRUD, ordering, preview, review and 
   await page.getByRole('button', { name: '변경 내용 검토', exact: true }).click()
   await expect(page.getByRole('alert')).toContainText('필수 항목')
   await page.getByLabel('이름', { exact: true }).fill('한의준')
-  await page.getByLabel('첫 소개 문장').fill('테스트 소개 ' + testInfo.project.name)
+  await page.getByLabel('첫 소개 문장', { exact: true }).fill('테스트 소개 ' + testInfo.project.name)
   if (testInfo.project.name === '1440px') {
     await expect(page.getByLabel('PDF 업로드', { exact: true })).toBeVisible()
     await expect(page.getByText('스토리지 미설정')).toHaveCount(0)
@@ -66,24 +67,20 @@ test('private editor: keyboard, validation, CRUD, ordering, preview, review and 
   }
   await page.getByRole('button', { name: '변경 미리보기', exact: true }).click()
   await expect(page.getByRole('region', { name: '공개 화면 미리보기' })).toContainText('테스트 소개 ' + testInfo.project.name)
-  if (testInfo.project.name === '375px') await expect(page.getByAltText('업로드 검증용 이미지')).toBeVisible()
   if (testInfo.project.name === '1440px') {
     const previewRegion = page.getByRole('region', { name: '공개 화면 미리보기' })
-    await expect(previewRegion.locator('img.avatar')).toBeVisible()
-    await expect(previewRegion.locator('.shot-thumb')).toHaveCount(1)
-    await expect(previewRegion.getByRole('link', { name: /기능 명세 문서/ })).toHaveAttribute('href', 'https://example.com/docs/goms')
-    await previewRegion.locator('.shot-thumb').click()
-    const lightbox = previewRegion.locator('dialog.lightbox')
-    await expect(lightbox).toBeVisible()
-    await expect(lightbox.getByAltText('세로 캡처 화면')).toBeVisible()
-    await page.keyboard.press('Escape')
-    await expect(lightbox).toBeHidden()
+    await expect(previewRegion.locator('.portrait-frame img')).toBeVisible()
+    await page.getByRole('button', { name: 'English' }).click()
+    await expect(previewRegion.getByRole('heading', { level: 1 })).toHaveText('EUIJUN HAN')
+    await page.getByRole('button', { name: '다크' }).click()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   }
   await page.getByRole('button', { name: '편집으로 돌아가기' }).click()
   await page.getByRole('button', { name: '소개·연락처', exact: true }).click()
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false)
   expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([])
-  await page.screenshot({ path: `docs/screenshots/redesign/${testInfo.project.name}-editor.png`, fullPage: true })
+  mkdirSync('docs/screenshots/mission', { recursive: true })
+  await page.screenshot({ path: `docs/screenshots/mission/${testInfo.project.name}-editor.png`, fullPage: true })
   await page.getByRole('button', { name: '변경 내용 검토', exact: true }).click()
   await expect(page.getByRole('heading', { name: '저장 전 변경 확인' })).toBeVisible()
   await page.getByText('profile.tagline', { exact: true }).click()

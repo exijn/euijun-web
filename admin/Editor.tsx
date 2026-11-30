@@ -1,33 +1,40 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { upload as uploadToBlob } from '@vercel/blob/client'
 import { contentSchema, validationMessages, type SiteContent, type Screenshot, type ProjectDocument } from '../shared/content'
-import { Site } from '../src/Site'
+import { Site } from '../src/ProfileSite'
 
-type FieldDefinition = { key: string; label: string; kind?: 'long' | 'list' | 'number' | 'status' | 'color' | 'email' | 'url' }
+type FieldDefinition = { key: string; label: string; kind?: 'long' | 'list' | 'number' | 'status' | 'color' | 'email' | 'url' | 'category' | 'platform' }
 type Review = { reviewToken: string; changes: { path: string; before: string; after: string }[]; images: string[] }
 type SaveResult = { number: number; url: string; message: string; phase: string }
 type UploadKind = 'profilePhoto' | 'projectImage' | 'projectScreenshot'
 type Upload = { kind: UploadKind; projectId?: string; screenshotId?: string; data: string; preview: string }
-type Tab = 'profile' | 'projects' | 'ways' | 'openSource' | 'activities' | 'skills'
+type Tab = 'profile' | 'projects' | 'ways' | 'openSource' | 'activities' | 'now' | 'writing' | 'interests' | 'skills'
 const tabs: { key: Tab; label: string }[] = [
   { key: 'profile', label: '소개·연락처' }, { key: 'projects', label: '프로젝트' }, { key: 'ways', label: '해 온 일' },
   { key: 'openSource', label: '오픈소스' }, { key: 'activities', label: '활동' }, { key: 'skills', label: '기술' },
+  { key: 'now', label: '요즘' }, { key: 'writing', label: '글' }, { key: 'interests', label: '관심사' },
 ]
 const COLOR_OPTIONS = [
   { value: '#e3b183', label: '주황' }, { value: '#9cc3e6', label: '파랑' }, { value: '#c0b0e3', label: '보라' }, { value: '#dce2f0', label: '명함 라벤더' },
 ]
 const profileFields: FieldDefinition[] = [
-  { key: 'name', label: '이름' }, { key: 'englishName', label: '영문 이름 (메타데이터용)' }, { key: 'role', label: '직무' },
+  { key: 'name', label: '이름' }, { key: 'englishName', label: '영문 이름' }, { key: 'role', label: '정체성·역할 (한국어)' }, { key: 'roleEn', label: '정체성·역할 (영어)' },
   { key: 'tagline', label: '첫 소개 문장' }, { key: 'introduction', label: '첫 소개 둘째 문장', kind: 'long' },
+  { key: 'taglineEn', label: '첫 소개 문장 (영어)' }, { key: 'introductionEn', label: '첫 소개 둘째 문장 (영어)', kind: 'long' },
   { key: 'school', label: '학교 (첫 화면, 학교·학과·재학 상태 전체)' }, { key: 'schoolShort', label: '학교 (짧게, 연락 카드)' },
+  { key: 'schoolEn', label: '학교 (영어)' },
+  { key: 'interestSummary', label: '관심 분야 요약 (한국어)' }, { key: 'interestSummaryEn', label: '관심 분야 요약 (영어)' },
   { key: 'email', label: '공개 이메일 (비우면 숨김)', kind: 'email' }, { key: 'github', label: 'GitHub URL', kind: 'url' },
   { key: 'linkedin', label: 'LinkedIn URL (비우면 숨김)', kind: 'url' },
-  { key: 'website', label: '사이트 URL (https://exijn.com 형태)', kind: 'url' }, { key: 'domain', label: '표시할 도메인' }, { key: 'contactText', label: '연락 문구' },
+  { key: 'website', label: '사이트 URL (https://exijn.com 형태)', kind: 'url' }, { key: 'domain', label: '표시할 도메인' }, { key: 'contactText', label: '연락 문구' }, { key: 'contactTextEn', label: '연락 문구 (영어)' },
 ]
 const projectFields: FieldDefinition[] = [
   { key: 'id', label: '고유 ID' }, { key: 'name', label: '프로젝트명' }, { key: 'headline', label: '한 줄 설명' },
+  { key: 'headlineEn', label: '한 줄 설명 (영어)' }, { key: 'category', label: '구분', kind: 'category' },
   { key: 'team', label: '팀 규모 (예: 약 8명)' }, { key: 'role', label: '내 역할' },
+  { key: 'roleEn', label: '내 역할 (영어)' }, { key: 'period', label: '확인된 참여 기간' },
   { key: 'status', label: '현재 상태 (직접 확인했을 때만 입력, 비우면 공개 화면에 표시 안 됨)' }, { key: 'color', label: '표시 색', kind: 'color' },
+  { key: 'statusEn', label: '현재 상태 (영어)' }, { key: 'serviceUrl', label: '확인된 공개 서비스 URL', kind: 'url' },
   { key: 'technologies', label: '기술 (한 줄에 하나)', kind: 'list' },
   { key: 'work', label: '맡은 일 (한 줄에 하나)', kind: 'list' }, { key: 'note', label: '강조 문장 (선택)', kind: 'long' },
   { key: 'github', label: 'GitHub 저장소 URL', kind: 'url' },
@@ -45,7 +52,13 @@ const wayFields: FieldDefinition[] = [
 const contributionFields: FieldDefinition[] = [
   { key: 'id', label: '고유 ID' }, { key: 'name', label: '프로젝트명' }, { key: 'repo', label: '저장소 (owner/name)' },
   { key: 'number', label: 'PR 번호', kind: 'number' }, { key: 'description', label: '바꾼 내용', kind: 'long' },
+  { key: 'descriptionEn', label: '바꾼 내용 (영어)', kind: 'long' },
   { key: 'status', label: 'PR 상태', kind: 'status' }, { key: 'url', label: 'PR URL', kind: 'url' },
+]
+const linkFields: FieldDefinition[] = [
+  { key: 'id', label: '고유 ID' }, { key: 'platform', label: '플랫폼', kind: 'platform' }, { key: 'label', label: '라벨 (한국어)' },
+  { key: 'labelEn', label: '라벨 (영어)' }, { key: 'description', label: '설명 (한국어)' }, { key: 'descriptionEn', label: '설명 (영어)' },
+  { key: 'url', label: '공개 URL', kind: 'url' },
 ]
 const uploadKey = (target: { kind: UploadKind; projectId?: string; screenshotId?: string }) => `${target.kind}:${target.projectId ?? ''}:${target.screenshotId ?? ''}`
 
@@ -56,6 +69,8 @@ function Field({ field, value, change }: { field: FieldDefinition; value: unknow
   return <label className={'editor-field ' + (field.kind === 'long' || list ? 'wide' : '')} htmlFor={id}><span>{field.label}</span>
     {field.kind === 'status' ? <select id={id} value={displayed} onChange={(event) => change(event.target.value)}><option value="merged">병합됨</option><option value="open">검토 중</option><option value="closed">종료됨</option><option value="reverted">되돌려짐 (공개 제외)</option></select>
       : field.kind === 'color' ? <select id={id} value={displayed} onChange={(event) => change(event.target.value)}>{COLOR_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label} ({option.value})</option>)}</select>
+        : field.kind === 'category' ? <select id={id} value={displayed || 'main'} onChange={(event) => change(event.target.value)}><option value="main">대표 서비스</option><option value="side">작은 프로젝트</option></select>
+          : field.kind === 'platform' ? <select id={id} value={displayed || 'other'} onChange={(event) => change(event.target.value)}>{['github', 'linkedin', 'tistory', 'instagram', 'discord', 'email', 'other'].map((platform) => <option key={platform} value={platform}>{platform}</option>)}</select>
         : field.kind === 'long' || list ? <textarea id={id} rows={list ? 4 : 3} value={displayed} onChange={(event) => change(list ? event.target.value.split('\n') : event.target.value)} />
           : <input id={id} type={field.kind === 'number' ? 'number' : field.kind === 'email' ? 'email' : field.kind === 'url' ? 'url' : 'text'}
               inputMode={field.kind === 'email' ? 'email' : field.kind === 'url' ? 'url' : undefined}
@@ -90,6 +105,8 @@ export function Editor() {
   const [busy, setBusy] = useState(false)
   const [preview, setPreview] = useState(false)
   const [previewMobile, setPreviewMobile] = useState(false)
+  const [previewLanguage, setPreviewLanguage] = useState<'ko' | 'en'>('ko')
+  const [previewTheme, setPreviewTheme] = useState<'light' | 'dark'>('light')
   const [dirty, setDirty] = useState(false)
   const [imageNotice, setImageNotice] = useState('')
   const [pdfBusy, setPdfBusy] = useState(false)
@@ -198,9 +215,9 @@ export function Editor() {
     {!content || !previewContent ? button('다시 불러오기', () => void load()) : <>
       <div className="editor-toolbar">{button(preview ? '편집으로 돌아가기' : '변경 미리보기', () => setPreview(!preview))}{button('최신 내용 다시 불러오기', () => { if (!dirty || window.confirm('로컬 초안을 덮어쓸까요? 필요하면 먼저 초안을 내보내세요.')) void load() })}{button('초안 내보내기', exportDraft)}<span>{dirty ? '저장하지 않은 변경 있음' : '변경 없음'}</span></div>
       {preview ? <section className="editor-preview" aria-label="공개 화면 미리보기">
-        <div className="editor-preview-tools"><span>미리보기 폭</span>{button('데스크톱', () => setPreviewMobile(false), false)}{button('390px', () => setPreviewMobile(true), false)}</div>
+        <div className="editor-preview-tools"><span>미리보기 폭·언어·테마</span>{button('데스크톱', () => setPreviewMobile(false), false)}{button('390px', () => setPreviewMobile(true), false)}{button('한국어', () => setPreviewLanguage('ko'))}{button('English', () => setPreviewLanguage('en'))}{button('라이트', () => setPreviewTheme('light'))}{button('다크', () => setPreviewTheme('dark'))}</div>
         <div className={'editor-preview-frame' + (previewMobile ? ' mobile' : '')}>
-          <Site preview content={previewContent} />
+          <Site preview content={previewContent} previewLanguage={previewLanguage} previewTheme={previewTheme} />
         </div>
       </section> : <>
         <nav className="editor-tabs" aria-label="편집 항목">{tabs.map((item) => <button type="button" key={item.key} aria-pressed={tab === item.key} onClick={() => setTab(item.key)}>{item.label}</button>)}</nav>
@@ -210,12 +227,16 @@ export function Editor() {
             <legend className="sr-only">콘텐츠 필드</legend>
             {tab === 'profile' && <>
               <div className="field-grid">{profileFields.map((field) => <Field key={field.key} field={field} value={content.profile[field.key as keyof SiteContent['profile']]} change={(value) => update({ ...content, profile: { ...content.profile, [field.key]: value } })} />)}</div>
+              <h3>공개 링크</h3>
+              <p>공개 프로필만 등록하세요. 표시 순서는 아래 항목 순서와 같습니다.</p>
+              <Collection title="링크" items={content.profile.links ?? []} fields={linkFields} change={(links) => update({ ...content, profile: { ...content.profile, links } })} make={() => ({ id: newId(), published: false, platform: 'other' as const, label: '', labelEn: '', description: '', descriptionEn: '', url: '', icon: 'link' as const })} />
               <div className="upload-field">
                 <h3>증명사진</h3>
-                {content.profile.photo.image ? <p>현재 사진: {content.profile.photo.image}</p> : <p>사진이 없습니다. 연락 카드에는 이니셜이 표시됩니다.</p>}
+                {content.profile.photo.image ? <p>현재 사진: {content.profile.photo.image}</p> : <p>사진이 없습니다. 공개 화면에서는 사진 영역이 표시되지 않습니다.</p>}
                 <label>사진 업로드<input type="file" accept="image/png,image/jpeg,image/webp,image/avif" onChange={(event) => void uploadImage({ kind: 'profilePhoto' }, null, event.target.files?.[0])} /></label>
                 <Field field={{ key: 'alt', label: '사진 설명 (alt)' }} value={content.profile.photo.alt} change={(value) => update({ ...content, profile: { ...content.profile, photo: { ...content.profile.photo, alt: String(value) } } })} />
-                <p>최대 2 MB. 서버에서 최대 800×800 안에서 비율을 유지해 WebP로 변환합니다. 화면에는 정사각형으로 채워 표시됩니다.</p>
+                <Field field={{ key: 'altEn', label: '사진 설명 (영어 alt)' }} value={content.profile.photo.altEn ?? ''} change={(value) => update({ ...content, profile: { ...content.profile, photo: { ...content.profile.photo, altEn: String(value) } } })} />
+                <p>3:4 세로 사진을 권장합니다. 최대 2 MB. 서버에서 최대 600×800 안에서 비율을 유지해 메타데이터 없는 WebP로 변환합니다. 화면의 3:4 틀에 맞게 중앙이 표시됩니다.</p>
                 {uploads.find((item) => item.kind === 'profilePhoto') && <>
                   <p>새 사진 선택됨 · PR 저장 시 반영</p>
                   {button('선택한 사진 취소', () => setUploads(uploads.filter((item) => item.kind !== 'profilePhoto')))}
@@ -237,7 +258,7 @@ export function Editor() {
                 </>}
               </div>
             </>}
-            {tab === 'projects' && <Collection title="프로젝트" items={content.projects} fields={projectFields} change={(projects) => update({ ...content, projects })} make={() => ({ id: newId(), published: false, name: '', headline: '', team: '', role: '', status: '', color: '#dce2f0', technologies: [], work: [''], note: '', image: '', imageAlt: '', github: '', screenshots: [], documents: [] })} extra={(project, projectIndex) => <>
+            {tab === 'projects' && <Collection title="프로젝트" items={content.projects} fields={projectFields} change={(projects) => update({ ...content, projects })} make={() => ({ id: newId(), published: false, name: '', headline: '', headlineEn: '', category: 'main' as const, team: '', role: '', roleEn: '', period: '', status: '', statusEn: '', serviceUrl: '', color: '#dce2f0', technologies: [], work: [], note: '', image: '', imageAlt: '', github: '', screenshots: [], documents: [] })} extra={(project, projectIndex) => <>
               <div className="upload-field">
                 {project.image ? <p>현재 이미지: {project.image}</p> : <p>이미지가 없습니다. 공개 화면에서는 이미지 영역 없이 표시됩니다.</p>}
                 <label>프로젝트 16:9 이미지 업로드<input type="file" accept="image/png,image/jpeg,image/webp,image/avif" onChange={(event) => void uploadImage({ kind: 'projectImage', projectId: project.id }, 16 / 9, event.target.files?.[0])} /></label>
@@ -266,8 +287,11 @@ export function Editor() {
               </div>
             </>} />}
             {tab === 'ways' && <Collection title="항목" items={content.ways} fields={wayFields} change={(ways) => update({ ...content, ways })} make={() => ({ id: newId(), published: false, title: '', sub: '', text: '' })} />}
-            {tab === 'openSource' && <><div className="field-grid"><Field field={{ key: 'checkedAt', label: '공개 기록 확인일 (YYYY-MM-DD)' }} value={content.openSource.checkedAt} change={(value) => update({ ...content, openSource: { ...content.openSource, checkedAt: String(value) } })} /></div><Collection title="기여" items={content.openSource.contributions} fields={contributionFields} change={(contributions) => update({ ...content, openSource: { ...content.openSource, contributions } })} make={() => ({ id: newId(), published: false, name: '', repo: '', number: 1, description: '', status: 'open' as const, url: '' })} /></>}
-            {tab === 'activities' && <Collection title="활동" items={content.activities} fields={[{ key: 'id', label: '고유 ID' }, { key: 'period', label: '기간' }, { key: 'title', label: '활동명' }, { key: 'description', label: '설명', kind: 'long' }]} change={(activities) => update({ ...content, activities })} make={() => ({ id: newId(), published: false, period: '', title: '', description: '' })} />}
+            {tab === 'openSource' && <><div className="field-grid"><Field field={{ key: 'checkedAt', label: '공개 기록 확인일 (YYYY-MM-DD)' }} value={content.openSource.checkedAt} change={(value) => update({ ...content, openSource: { ...content.openSource, checkedAt: String(value) } })} /></div><h3>직접 만든 공개 도구</h3><Collection title="공개 도구" items={content.openSource.owned ?? []} fields={[{ key: 'id', label: '고유 ID' }, { key: 'name', label: '이름' }, { key: 'description', label: '설명 (한국어)', kind: 'long' }, { key: 'descriptionEn', label: '설명 (영어)', kind: 'long' }, { key: 'url', label: '저장소 URL', kind: 'url' }]} change={(owned) => update({ ...content, openSource: { ...content.openSource, owned } })} make={() => ({ id: newId(), published: false, name: '', description: '', descriptionEn: '', url: '' })} /><h3>외부 기여</h3><Collection title="기여" items={content.openSource.contributions} fields={contributionFields} change={(contributions) => update({ ...content, openSource: { ...content.openSource, contributions } })} make={() => ({ id: newId(), published: false, name: '', repo: '', number: 1, description: '', descriptionEn: '', status: 'open' as const, url: '' })} /></>}
+            {tab === 'activities' && <Collection title="활동" items={content.activities} fields={[{ key: 'id', label: '고유 ID' }, { key: 'period', label: '기간' }, { key: 'title', label: '활동명' }, { key: 'titleEn', label: '활동명 (영어)' }, { key: 'description', label: '설명', kind: 'long' }, { key: 'descriptionEn', label: '설명 (영어)', kind: 'long' }]} change={(activities) => update({ ...content, activities })} make={() => ({ id: newId(), published: false, period: '', title: '', titleEn: '', description: '', descriptionEn: '' })} />}
+            {tab === 'now' && <><div className="field-grid"><Field field={{ key: 'nowUpdatedAt', label: '마지막 확인일 (YYYY-MM-DD, 선택)' }} value={content.nowUpdatedAt ?? ''} change={(value) => update({ ...content, nowUpdatedAt: String(value) })} /></div><Collection title="요즘" items={content.now ?? []} fields={[{ key: 'id', label: '고유 ID' }, { key: 'title', label: '제목' }, { key: 'titleEn', label: '제목 (영어)' }, { key: 'description', label: '설명', kind: 'long' }, { key: 'descriptionEn', label: '설명 (영어)', kind: 'long' }]} change={(now) => update({ ...content, now })} make={() => ({ id: newId(), published: false, title: '', titleEn: '', description: '', descriptionEn: '' })} /></>}
+            {tab === 'writing' && <Collection title="글" items={content.writing ?? []} fields={[{ key: 'id', label: '고유 ID' }, { key: 'title', label: '제목' }, { key: 'titleEn', label: '제목 (영어)' }, { key: 'description', label: '설명' }, { key: 'descriptionEn', label: '설명 (영어)' }, { key: 'publishedAt', label: '발행일 (YYYY-MM-DD)' }, { key: 'url', label: '원문 URL', kind: 'url' }]} change={(writing) => update({ ...content, writing })} make={() => ({ id: newId(), published: false, title: '', titleEn: '', description: '', descriptionEn: '', publishedAt: '2026-01-01', url: '' })} />}
+            {tab === 'interests' && <Collection title="관심사" items={content.interests ?? []} fields={[{ key: 'id', label: '고유 ID' }, { key: 'title', label: '제목' }, { key: 'titleEn', label: '제목 (영어)' }, { key: 'description', label: '설명' }, { key: 'descriptionEn', label: '설명 (영어)' }]} change={(interests) => update({ ...content, interests })} make={() => ({ id: newId(), published: false, title: '', titleEn: '', description: '', descriptionEn: '' })} />}
             {tab === 'skills' && <Collection title="기술 분류" items={content.skills} fields={[{ key: 'id', label: '고유 ID' }, { key: 'name', label: '분류명' }, { key: 'items', label: '기술 (한 줄에 하나)', kind: 'list' }]} change={(skills) => update({ ...content, skills })} make={() => ({ id: newId(), published: false, name: '', items: [] })} />}
           </fieldset><div className="editor-save"><button className="primary" type="submit" disabled={busy || !dirty}>변경 내용 검토</button><p>저장 전 입력 검증과 최신 SHA 확인을 수행합니다.</p></div>
         </form>

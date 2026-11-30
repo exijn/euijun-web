@@ -4,13 +4,13 @@
 .editor-header h1 { font-size: var(--fs-2xl); margin: 8px 0; }
 .editor-kicker, .editor-header p, .editor-toolbar span { color: var(--muted); font-size: var(--fs-3xs); }
 .editor-shell button { min-height: 44px; min-width: 44px; padding: 10px 15px; color: var(--text); background: var(--surface2); border: 1px solid var(--line-strong); border-radius: var(--radius-xs); font-size: var(--fs-2xs); }
-.editor-shell button:hover { border-color: var(--brand-1); }
+.editor-shell button:hover { border-color: var(--brand-2); }
 .editor-shell button:disabled { opacity: .5; cursor: not-allowed; }
 .editor-shell .primary { color: var(--on-brand); background: var(--brand-1); border-color: var(--brand-1); }
-.editor-notice { padding: 18px; border-left: 2px solid var(--brand-1); background: var(--surface); color: var(--muted); font-size: var(--fs-2xs); line-height: 1.9; margin-block: 20px; }
+.editor-notice { padding: 18px; border-left: 2px solid var(--brand-2); background: var(--surface); color: var(--muted); font-size: var(--fs-2xs); line-height: 1.9; margin-block: 20px; }
 .editor-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-block: 25px; }
 .editor-tabs { display: flex; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid var(--line); padding-bottom: 20px; }
-.editor-tabs button[aria-pressed="true"] { color: var(--brand-1); border-color: var(--brand-1); }
+.editor-tabs button[aria-pressed="true"] { color: var(--brand-2); border-color: var(--brand-2); }
 .editor-section-title { font-size: var(--fs-lg); margin-block: 27px; }
 .editor-form { border: 0; padding: 0; margin: 0; min-width: 0; }
 .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
@@ -22,7 +22,7 @@
 .editor-item legend { font-size: var(--fs-md); padding-right: 15px; }
 .item-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 12px 0 24px; }
 .checkbox-label { min-height: 44px; display: inline-flex; align-items: center; gap: 10px; font-size: var(--fs-2xs); margin-right: 10px; }
-.checkbox-label input { width: 22px; height: 22px; accent-color: var(--brand-1); }
+.checkbox-label input { width: 22px; height: 22px; accent-color: var(--brand-2); }
 .editor-shell .danger { color: var(--danger); }
 .upload-field { margin-top: 20px; padding-block: 18px; border-top: 1px solid var(--line); }
 .upload-field > label { display: block; font-size: var(--fs-2xs); margin-block: 12px; }
@@ -45,9 +45,11 @@
 .diff-columns h3 { font-size: var(--fs-3xs); color: var(--muted); }
 .diff-columns pre { max-height: 400px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: var(--fs-3xs)/1.8 Consolas, monospace; }
 .editor-preview { border: 1px solid var(--line); overflow: hidden; }
-.editor-preview-tools { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.editor-preview-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
 .editor-preview-frame { max-width: 100%; margin: 0 auto; }
 .editor-preview-frame.mobile { max-width: 390px; }
+:root[data-theme='dark'] .editor-tabs button[aria-pressed="true"] { color: var(--brand-1); border-color: var(--brand-1); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']):not([data-theme='dark']) .editor-tabs button[aria-pressed="true"] { color: var(--brand-1); border-color: var(--brand-1); } }
 @media (max-width: 599px) {
   .editor-shell { padding: 24px 20px; }
   .editor-header { align-items: flex-start; }

@@ -7,7 +7,7 @@ export default defineConfig({
   workers: 2,
   reporter: 'list',
   use: { baseURL: 'http://localhost:4175', browserName: 'chromium', trace: 'retain-on-failure' },
-  projects: [320, 375, 768, 1024, 1440].map((width) => ({
+  projects: [320, 375, 390, 430, 768, 1024, 1366, 1440].map((width) => ({
     name: `${width}px`,
     use: { viewport: { width, height: width >= 1000 ? 1000 : 812 }, deviceScaleFactor: 1 },
   })),

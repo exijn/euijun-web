@@ -15,7 +15,8 @@
     "test:e2e": "playwright test",
     "test": "node --test tests/server/*.test.ts",
     "start": "node --env-file-if-exists=.env server/index.ts",
-    "fonts:subset": "node scripts/subset-pretendard.mjs"
+    "fonts:subset": "node scripts/subset-pretendard.mjs",
+    "og:generate": "node scripts/generate-og.mjs"
   },
   "dependencies": {
     "@vercel/blob": "^2.9.0",

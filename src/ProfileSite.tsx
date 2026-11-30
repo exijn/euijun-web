@@ -1,0 +1,211 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { SiteContent, Project } from '../shared/content'
+import { publicContent } from '../shared/content'
+import { copyText, saveVCard, shareProfile } from './contact'
+
+type Language = 'ko' | 'en'
+type Theme = 'light' | 'dark' | 'system'
+const copy = {
+  ko: { skip: '본문으로 바로가기', about: '소개', focus: '관심을 두는 일', now: '요즘', projects: '만든 서비스', side: '작은 프로젝트', journey: '함께한 일', oss: '오픈소스', writing: '글', interests: '관심사', connect: '연락하기', menu: '메뉴', close: '메뉴 닫기', portfolio: '포트폴리오 PDF', koreanPdf: '한국어 PDF', open: '열기', repository: '저장소', links: '바로가기', owned: '직접 만든 도구', contributed: '기여한 프로젝트', contact: '연락과 공유', email: '이메일 복사', saved: '이메일을 복사했습니다.', copyFailed: '복사하지 못했습니다. 이메일 링크를 사용해 주세요.', save: '연락처 저장', share: '프로필 공유', shared: '공유했습니다.', linkCopied: '프로필 링크를 복사했습니다.', shareFailed: '공유하지 못했습니다. 주소를 직접 복사해 주세요.', theme: '화면 테마', system: '시스템', light: '라이트', dark: '다크', top: '맨 위로', updated: '업데이트', role: '역할', status: '상태', more: '자세히 보기', school: '재학', getInTouch: '프로젝트나 오픈소스 이야기를 나누고 싶다면 연락 주세요.' },
+  en: { skip: 'Skip to content', about: 'About', focus: 'What I focus on', now: 'Now', projects: 'Services', side: 'Side projects', journey: 'Along the way', oss: 'Open source', writing: 'Writing', interests: 'Interests', connect: 'Connect', menu: 'Menu', close: 'Close menu', portfolio: 'Portfolio PDF', koreanPdf: 'Korean PDF', open: 'Open', repository: 'Repository', links: 'Links', owned: 'A tool I built', contributed: 'Contributions', contact: 'Contact and share', email: 'Copy email', saved: 'Email copied.', copyFailed: 'Could not copy. Please use the email link.', save: 'Save contact', share: 'Share profile', shared: 'Profile shared.', linkCopied: 'Profile link copied.', shareFailed: 'Could not share. Please copy the URL directly.', theme: 'Theme', system: 'System', light: 'Light', dark: 'Dark', top: 'Back to top', updated: 'Updated', role: 'Role', status: 'Status', more: 'Learn more', school: 'Student', getInTouch: 'Get in touch about projects or open source.' },
+} as const
+
+function useLanguage(forced?: Language) {
+  const [language, setLanguage] = useState<Language>(forced ?? (typeof location !== 'undefined' && location.pathname.startsWith('/en') ? 'en' : 'ko'))
+  useEffect(() => {
+    if (forced) { document.documentElement.lang = forced; return }
+    const sync = () => setLanguage(location.pathname.startsWith('/en') ? 'en' : 'ko')
+    addEventListener('popstate', sync)
+    return () => removeEventListener('popstate', sync)
+  }, [forced])
+  const current = forced ?? language
+  useEffect(() => { document.documentElement.lang = current }, [current])
+  const switchLanguage = (next: Language) => {
+    if (forced) { setLanguage(next); return }
+    const url = (next === 'en' ? '/en' : '/') + location.hash
+    history.pushState(null, '', url)
+    try { localStorage.setItem('profile-language', next) } catch { /* Navigation still works when storage is unavailable. */ }
+    setLanguage(next)
+  }
+  return [current, switchLanguage] as const
+}
+
+function useTheme(forced?: Theme) {
+  const [theme, setTheme] = useState<Theme>(() => {
+    if (forced) return forced
+    try { const saved = localStorage.getItem('profile-theme'); return saved === 'light' || saved === 'dark' ? saved : 'system' } catch { return 'system' }
+  })
+  useEffect(() => {
+    const next = forced ?? theme
+    const media = matchMedia('(prefers-color-scheme: dark)')
+    const sync = () => {
+      document.documentElement.dataset.theme = next
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'dark' || (next === 'system' && media.matches) ? '#202124' : '#f3f4f6')
+    }
+    sync()
+    media.addEventListener('change', sync)
+    if (!forced) { try { localStorage.setItem('profile-theme', next) } catch { /* Keep the current page usable. */ } }
+    return () => media.removeEventListener('change', sync)
+  }, [theme, forced])
+  return [theme, setTheme] as const
+}
+
+function useScrollMotion(root: React.RefObject<HTMLDivElement | null>) {
+  useEffect(() => {
+    const parent = root.current
+    if (!parent) return
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const sections = parent.querySelectorAll<HTMLElement>('[data-unfold]')
+      sections.forEach((section) => {
+        if (reduced.matches) { section.style.setProperty('--progress', '1'); section.style.setProperty('--fold', '0'); return }
+        const rect = section.getBoundingClientRect()
+        const progress = Math.min(1, Math.max(0, (innerHeight - rect.top) / (innerHeight * .48)))
+        const fold = Math.min(1, Math.max(0, (innerHeight * .12 - rect.bottom) / (innerHeight * .32)))
+        section.style.setProperty('--progress', progress.toFixed(3))
+        section.style.setProperty('--fold', fold.toFixed(3))
+      })
+      parent.querySelectorAll<HTMLElement>('.project-row, .journey-list li, .contributions li').forEach((item) => {
+        if (reduced.matches) { item.style.setProperty('--item-progress', '1'); return }
+        const top = item.getBoundingClientRect().top
+        item.style.setProperty('--item-progress', Math.min(1, Math.max(0, (innerHeight - top) / (innerHeight * .32))).toFixed(3))
+      })
+    }
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update) }
+    schedule()
+    addEventListener('scroll', schedule, { passive: true })
+    addEventListener('resize', schedule)
+    reduced.addEventListener('change', schedule)
+    return () => { cancelAnimationFrame(frame); removeEventListener('scroll', schedule); removeEventListener('resize', schedule); reduced.removeEventListener('change', schedule) }
+  }, [root])
+}
+
+function localized(ko: string, en: string | undefined, language: Language) { return language === 'en' && en ? en : ko }
+function Outbound({ href, children, className = '' }: { href: string; children: React.ReactNode; className?: string }) { return <a className={className} href={href} target="_blank" rel="noopener noreferrer">{children}<span className="out-arrow" aria-hidden="true">↗</span></a> }
+
+export function Site({ content, preview = false, previewLanguage, previewTheme }: { content: SiteContent; preview?: boolean; previewLanguage?: Language; previewTheme?: Theme }) {
+  const publicData = useMemo(() => publicContent(content), [content])
+  const { profile } = publicData
+  const [language, setLanguage] = useLanguage(previewLanguage)
+  const [theme, setTheme] = useTheme(previewTheme)
+  const t = copy[language]
+  useEffect(() => {
+    if (preview) return
+    const name = language === 'en' ? profile.englishName : profile.name
+    const role = localized(profile.role, profile.roleEn, language)
+    const description = `${localized(profile.tagline, profile.taglineEn, language)} ${localized(profile.introduction, profile.introductionEn, language)}`
+    const url = profile.website.replace(/\/$/, '') + (language === 'en' ? '/en' : '/')
+    document.title = `${name} · ${role}`
+    const set = (selector: string, value: string, attribute = 'content') => document.querySelector(selector)?.setAttribute(attribute, value)
+    set('meta[name="description"]', description)
+    set('meta[property="og:title"]', document.title)
+    set('meta[property="og:description"]', description)
+    set('meta[property="og:url"]', url)
+    set('meta[property="og:locale"]', language === 'en' ? 'en_US' : 'ko_KR')
+    set('link[rel="canonical"]', url, 'href')
+  }, [language, preview, profile])
+  const root = useRef<HTMLDivElement>(null)
+  useScrollMotion(root)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+  const [message, setMessage] = useState('')
+  useEffect(() => {
+    const update = () => setScrolled(scrollY > 24)
+    update(); addEventListener('scroll', update, { passive: true })
+    return () => removeEventListener('scroll', update)
+  }, [])
+  useEffect(() => { if (!message) return; const timer = setTimeout(() => setMessage(''), 4000); return () => clearTimeout(timer) }, [message])
+  const main = publicData.projects.filter((item) => item.category !== 'side')
+  const side = publicData.projects.filter((item) => item.category === 'side')
+  const activities = publicData.activities
+  const now = publicData.now ?? []
+  const writing = publicData.writing ?? []
+  const interests = publicData.interests ?? []
+  const owned = publicData.openSource.owned ?? []
+  const contributions = publicData.openSource.contributions.filter((item) => item.status === 'merged').slice(0, 4)
+  const links = (profile.links ?? []).filter((item) => item.published)
+  const nav = [{ id: 'about', label: t.about }, { id: 'projects', label: t.projects }, ...(activities.length ? [{ id: 'journey', label: t.journey }] : []), { id: 'connect', label: t.connect }]
+  const name = language === 'ko' ? profile.name : profile.englishName
+  const otherName = language === 'ko' ? profile.englishName : profile.name
+  const profileUrl = profile.website.replace(/\/$/, '') + (language === 'en' ? '/en' : '/')
+  const notify = (value: string) => setMessage(value)
+  const copyEmail = async () => { try { await copyText(profile.email); notify(t.saved) } catch { notify(t.copyFailed) } }
+  const share = async () => { try { const result = await shareProfile(name, profileUrl); if (result === 'shared') notify(t.shared); if (result === 'copied') notify(t.linkCopied) } catch { notify(t.shareFailed) } }
+  const switchTo = (next: Language) => { setLanguage(next); setMenuOpen(false) }
+
+  return <div className="profile-site" ref={root}>
+    {!preview && <a className="profile-skip" href="#main">{t.skip}</a>}
+    {!preview && <header className={'profile-header' + (scrolled ? ' is-scrolled' : '')}>
+      <div className="profile-wrap header-inner">
+        <a className="header-name" href="#top" aria-label={`${name}, ${t.top}`}>{name}</a>
+        <nav className="desktop-nav" aria-label={t.menu}>{nav.map((item) => <a key={item.id} href={'#' + item.id}>{item.label}</a>)}</nav>
+        <div className="header-controls">
+          <div className="language-control" aria-label={language === 'ko' ? '언어 선택' : 'Language'}><button type="button" className={language === 'ko' ? 'active' : ''} aria-pressed={language === 'ko'} onClick={() => switchTo('ko')}>KO</button><button type="button" className={language === 'en' ? 'active' : ''} aria-pressed={language === 'en'} onClick={() => switchTo('en')}>EN</button></div>
+          <label className="theme-control"><span className="sr-only">{t.theme}</span><select aria-label={t.theme} value={theme} onChange={(event) => setTheme(event.target.value as Theme)}><option value="system">{t.system}</option><option value="light">{t.light}</option><option value="dark">{t.dark}</option></select></label>
+          <button className="mobile-menu-button" type="button" aria-label={menuOpen ? t.close : t.menu} aria-expanded={menuOpen} aria-controls="profile-mobile-menu" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? '×' : '☰'}</button>
+        </div>
+      </div>
+      {menuOpen && <nav className="mobile-nav" id="profile-mobile-menu" aria-label={t.menu}>{nav.map((item) => <a key={item.id} href={'#' + item.id} onClick={() => setMenuOpen(false)}>{item.label}</a>)}</nav>}
+    </header>}
+
+    <main id="main" tabIndex={-1}>
+      <section className="profile-wrap hero-section" id="top" aria-labelledby="profile-name">
+        <div className="hero-card">
+          {profile.photo.image && <div className="portrait-frame assembly assembly-photo"><img src={profile.photo.image} alt={localized(profile.photo.alt, profile.photo.altEn, language)} width="360" height="480" fetchPriority="high" /></div>}
+          <div className="hero-copy">
+            <p className="eyebrow assembly assembly-1">{localized(profile.school, profile.schoolEn, language)} <span aria-hidden="true">/</span> {t.school}</p>
+            <h1 id="profile-name" className="assembly assembly-2"><span className="name-mask">{name}</span></h1>
+            <p className="secondary-name assembly assembly-3">{otherName}</p>
+            <p className="hero-role assembly assembly-3">{localized(profile.role, profile.roleEn, language)}</p>
+            <p className="hero-intro assembly assembly-4">{localized(profile.tagline, profile.taglineEn, language)}</p>
+            <div className="hero-links assembly assembly-5">
+              {links.slice(0, 3).map((link) => <Outbound key={link.id} href={link.url} className="hero-social">{localized(link.label, link.labelEn, language)}</Outbound>)}
+              {profile.email && <a className="hero-social" href={'mailto:' + profile.email}>Email <span aria-hidden="true">↗</span></a>}
+            </div>
+          </div>
+        </div>
+        <div className="quick-actions assembly assembly-5">
+          {profile.portfolio.url && <Outbound href={profile.portfolio.url} className="quick-portfolio"><span>{t.portfolio}<small>PDF · {t.koreanPdf}{profile.portfolio.updatedAt ? ` · ${profile.portfolio.updatedAt}` : ''}</small></span></Outbound>}
+          {profile.email && <button type="button" onClick={() => void copyEmail()}>{t.email}<span aria-hidden="true">↗</span></button>}
+          <button type="button" onClick={() => saveVCard(profile)}>{t.save}<span aria-hidden="true">↓</span></button>
+          <button type="button" onClick={() => void share()}>{t.share}<span aria-hidden="true">↗</span></button>
+        </div>
+      </section>
+
+      <section className="profile-wrap editorial-section about-section" id="about" data-unfold aria-labelledby="about-title">
+        <div className="section-label"><span>{t.about}</span></div>
+        <div className="about-content unfold-inner"><h2 id="about-title">{t.focus}</h2><p>{localized(profile.introduction, profile.introductionEn, language)}</p>{profile.interestSummary && <p className="about-interests">{localized(profile.interestSummary, profile.interestSummaryEn, language)}</p>}</div>
+      </section>
+
+      {now.length > 0 && <section className="profile-wrap editorial-section" id="now" data-unfold aria-labelledby="now-title"><div className="section-label"><span>{t.now}</span>{publicData.nowUpdatedAt && <small>{t.updated} {publicData.nowUpdatedAt}</small>}</div><div className="unfold-inner"><h2 id="now-title">{t.now}</h2><ul className="now-list">{now.map((item) => <li key={item.id}><strong>{localized(item.title, item.titleEn, language)}</strong>{localized(item.description, item.descriptionEn, language) && <span>{localized(item.description, item.descriptionEn, language)}</span>}</li>)}</ul></div></section>}
+
+      {main.length > 0 && <section className="profile-wrap editorial-section projects-section" id="projects" data-unfold aria-labelledby="projects-title">
+        <div className="section-label"><span>{t.projects}</span></div>
+        <div className="unfold-inner"><h2 id="projects-title">{t.projects}</h2><div className="project-list">{main.map((project, index) => <ProjectRow key={project.id} project={project} index={index} language={language} t={t} />)}</div></div>
+      </section>}
+
+      {activities.length > 0 && <section className="profile-wrap editorial-section journey-section" id="journey" data-unfold aria-labelledby="journey-title"><div className="section-label"><span>{t.journey}</span></div><div className="unfold-inner"><h2 id="journey-title">{t.journey}</h2><ol className="journey-list">{activities.map((item) => <li key={item.id}><span className="journey-date">{item.period}</span><div><strong>{localized(item.title, item.titleEn, language)}</strong>{localized(item.description, item.descriptionEn, language) && <p>{localized(item.description, item.descriptionEn, language)}</p>}</div></li>)}</ol></div></section>}
+
+      {side.length > 0 && <section className="profile-wrap editorial-section side-section" id="side" data-unfold aria-labelledby="side-title"><div className="section-label"><span>{t.side}</span></div><div className="unfold-inner"><h2 id="side-title">{t.side}</h2><div className="side-list">{side.map((project) => <details key={project.id}><summary><span>{project.name}</span><small>{localized(project.headline, project.headlineEn, language)}</small><span className="detail-plus" aria-hidden="true">+</span></summary><div className="side-detail"><p>{localized(project.role, project.roleEn, language)}</p>{project.github && <Outbound href={project.github}>{t.repository}</Outbound>}</div></details>)}</div></div></section>}
+
+      {(owned.length > 0 || contributions.length > 0) && <section className="profile-wrap editorial-section oss-section" id="oss" data-unfold aria-labelledby="oss-title"><div className="section-label"><span>{t.oss}</span></div><div className="unfold-inner"><h2 id="oss-title">{t.oss}</h2>{owned.map((item) => <Outbound key={item.id} href={item.url} className="owned-oss"><span><small>{t.owned}</small><strong>{item.name}</strong><span>{localized(item.description, item.descriptionEn, language)}</span></span></Outbound>)}{contributions.length > 0 && <div className="contributions"><h3>{t.contributed}</h3><ul>{contributions.map((item) => <li key={item.id}><Outbound href={item.url}><strong>{item.name}</strong><span>{localized(item.description, item.descriptionEn, language)}</span></Outbound></li>)}</ul></div>}</div></section>}
+
+      {writing.length > 0 && <section className="profile-wrap editorial-section" id="writing" data-unfold aria-labelledby="writing-title"><div className="section-label"><span>{t.writing}</span></div><div className="unfold-inner"><h2 id="writing-title">{t.writing}</h2><ul className="writing-list">{writing.map((item) => <li key={item.id}><Outbound href={item.url}><strong>{localized(item.title, item.titleEn, language)}</strong><time dateTime={item.publishedAt}>{item.publishedAt}</time></Outbound></li>)}</ul></div></section>}
+      {interests.length > 0 && <section className="profile-wrap editorial-section" id="interests" data-unfold aria-labelledby="interests-title"><div className="section-label"><span>{t.interests}</span></div><div className="unfold-inner"><h2 id="interests-title">{t.interests}</h2><ul className="interest-list">{interests.map((item) => <li key={item.id}><strong>{localized(item.title, item.titleEn, language)}</strong><span>{localized(item.description, item.descriptionEn, language)}</span></li>)}</ul></div></section>}
+
+      <section className="connect-section" id="connect" data-unfold aria-labelledby="connect-title"><div className="profile-wrap connect-inner unfold-inner"><div><p className="eyebrow">{t.contact}</p><h2 id="connect-title">{t.connect}</h2><p>{localized(profile.contactText, profile.contactTextEn, language)}</p></div><div className="connect-actions">{profile.email && <a className="connect-email" href={'mailto:' + profile.email}>{profile.email}<span aria-hidden="true">↗</span></a>}{links.map((item) => <Outbound key={item.id} href={item.url} className="connect-link"><span><strong>{localized(item.label, item.labelEn, language)}</strong><small>{localized(item.description, item.descriptionEn, language)}</small></span></Outbound>)}</div></div></section>
+    </main>
+    {!preview && <footer className="profile-wrap profile-footer"><span>© {profile.name} · {profile.domain}</span><a href="#top">{t.top} ↑</a></footer>}
+    {message && <div className="profile-toast" role="status">{message}</div>}
+  </div>
+}
+
+function ProjectRow({ project, index, language, t }: { project: Project; index: number; language: Language; t: typeof copy[Language] }) {
+  return <article className="project-row" style={{ '--row-index': index } as React.CSSProperties}>
+    <div className="project-heading"><span className="project-index">{String(index + 1).padStart(2, '0')}</span><h3>{project.name}</h3></div>
+    <div className="project-info"><p>{localized(project.headline, project.headlineEn, language)}</p><div className="project-meta"><span>{localized(project.role, project.roleEn, language)}</span>{project.period && <span>{project.period}</span>}{project.status && <span>{localized(project.status, project.statusEn, language)}</span>}</div></div>
+    <div className="project-actions">{project.serviceUrl && <Outbound href={project.serviceUrl}>{t.open}</Outbound>}{project.github && <Outbound href={project.github}>{t.repository}</Outbound>}</div>
+  </article>
+}

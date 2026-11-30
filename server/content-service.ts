@@ -7,7 +7,7 @@ import { verifyPortfolioUrl, type Fetcher } from './blob.ts'
 import type { Config } from './config.ts'
 
 const RESIZE: Record<string, { width: number; height: number }> = {
-  profilePhoto: { width: 800, height: 800 },
+  profilePhoto: { width: 600, height: 800 },
   projectImage: { width: 1600, height: 900 },
   // A square bounding box with fit:'inside' caps whichever side is longer at 1600px, which is the
   // generic way to enforce "longest edge <= 1600" for both portrait (app) and landscape (web) captures.

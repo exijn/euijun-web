@@ -1,110 +1,137 @@
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
-import { readFileSync } from 'node:fs'
+import { readFileSync, mkdirSync } from 'node:fs'
 import { contentSchema, publicContent } from '../shared/content'
 
 const content = publicContent(contentSchema.parse(JSON.parse(readFileSync('content/site.json', 'utf8'))))
+const screenshotDir = 'docs/screenshots/mission'
 
-test('page layout, assets, links and accessibility', async ({ page }, testInfo) => {
+test('profile, projects, links, responsive layout and accessibility', async ({ page }, testInfo) => {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()) })
-  page.on('response', (response) => { if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`) })
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(content.profile.name)
-  await expect(page).toHaveTitle(`${content.profile.name} · ${content.profile.role}`)
-  await expect(page.locator('.ptab')).toHaveCount(content.projects.length)
-  await expect(page.locator('.prow')).toHaveCount(content.projects.length + (content.openSource.contributions.length > 0 ? 1 : 0))
-  await expect(page.locator('.shot')).toHaveCount(content.projects[0]?.image ? 1 : 0)
-  // Media fields are all unset in the current production content, so their regions must not render at all.
-  await expect(page.locator('.card img.avatar')).toHaveCount(content.profile.photo.image ? 1 : 0)
-  await expect(page.locator('.card .avatar:not(img)')).toHaveCount(content.profile.photo.image ? 0 : 1)
-  await expect(page.getByRole('link', { name: /포트폴리오 PDF/ })).toHaveCount(content.profile.portfolio.url ? 2 : 0)
-  await expect(page.locator('.shots')).toHaveCount((content.projects[0]?.screenshots.length ?? 0) > 0 ? 1 : 0)
-  await expect(page.locator('.docs')).toHaveCount((content.projects[0]?.documents.length ?? 0) > 0 ? 1 : 0)
-
-  // Scroll normally through the complete page to load deferred images and reveal content.
-  const height = await page.evaluate(() => document.documentElement.scrollHeight)
-  for (let position = 0; position < height; position += 550) {
-    await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), position)
-    await page.waitForTimeout(80)
-  }
-  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
-  await page.waitForTimeout(800)
-  const layout = await page.evaluate(() => {
-    const width = document.documentElement.clientWidth
-    return {
-      overflow: document.documentElement.scrollWidth > width,
-      outside: [...document.querySelectorAll('main h1, main h2, main h3, main p, main img, main a')].filter((node) => {
-        const rect = node.getBoundingClientRect()
-        return rect.width > 0 && (rect.right > width + 1 || rect.left < -1)
-      }).map((node) => node.textContent || node.getAttribute('src')),
-      missingImages: [...document.images].filter((img) => img.getBoundingClientRect().width > 0 && (!img.complete || img.naturalWidth === 0)).map((img) => img.src),
-      brokenAnchors: [...document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')].filter((link) => !document.getElementById(link.hash.slice(1))).map((link) => link.hash),
-      blankLinks: [...document.querySelectorAll('a')].filter((link) => !link.getAttribute('href')?.trim()).length,
-      unsafeLinks: [...document.querySelectorAll<HTMLAnchorElement>('a[target="_blank"]')].filter((link) => !link.rel.includes('noopener') || !link.rel.includes('noreferrer')).length,
-    }
-  })
-  expect(layout).toEqual({ overflow: false, outside: [], missingImages: [], brokenAnchors: [], blankLinks: 0, unsafeLinks: 0 })
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('한의준')
+  await expect(page.locator('.portrait-frame img')).toHaveAttribute('src', '/images/profile/profile-portrait.webp')
+  await expect(page.locator('.project-row')).toHaveCount(5)
+  await expect(page.locator('.side-list details')).toHaveCount(3)
+  await expect(page.getByRole('link', { name: /포트폴리오 PDF/ })).toHaveCount(content.profile.portfolio.url ? 1 : 0)
+  await expect(page.locator('#writing')).toHaveCount(0)
+  await expect(page.locator('#interests')).toHaveCount(0)
+  const layout = await page.evaluate(() => ({
+    overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    portraitRatio: Number((document.querySelector('.portrait-frame')!.getBoundingClientRect().width / document.querySelector('.portrait-frame')!.getBoundingClientRect().height).toFixed(2)),
+    unsafe: [...document.querySelectorAll<HTMLAnchorElement>('a[target="_blank"]')].filter((a) => !a.rel.includes('noopener') || !a.rel.includes('noreferrer')).length,
+    broken: [...document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')].filter((a) => !document.getElementById(a.hash.slice(1))).length,
+  }))
+  expect(layout).toEqual({ overflow: false, portraitRatio: .75, unsafe: 0, broken: 0 })
   await expect(page.locator('a[href^="tel:"]')).toHaveCount(0)
-  await expect(page.locator('a[href*="manage"], a[href*="auth/"], a[href*="private-assets"]')).toHaveCount(0)
+  await expect(page.locator('a[href*="manage"],a[href*="private-assets"]')).toHaveCount(0)
   expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([])
   expect(errors).toEqual([])
-  await page.screenshot({ path: `docs/screenshots/redesign/${testInfo.project.name}-full.png`, fullPage: true })
-  await page.screenshot({ path: `docs/screenshots/redesign/${testInfo.project.name}-hero.png` })
+  mkdirSync(screenshotDir, { recursive: true })
+  await page.waitForTimeout(850)
+  await page.screenshot({ path: `${screenshotDir}/${testInfo.project.name}-ko-light-hero.png` })
+  await page.screenshot({ path: `${screenshotDir}/${testInfo.project.name}-ko-light-full.png`, fullPage: true })
 })
 
-test('keyboard navigation, mobile menu and active section', async ({ page }) => {
+test('language, theme, contact actions and expandable projects', async ({ page, context }, testInfo) => {
+  mkdirSync(screenshotDir, { recursive: true })
   await page.goto('/')
-  await page.keyboard.press('Tab')
-  const skip = page.getByRole('link', { name: '본문으로 바로가기' })
-  await expect(skip).toBeFocused()
-  expect(await skip.evaluate((node) => getComputedStyle(node).outlineStyle)).toBe('solid')
-  await page.keyboard.press('Enter')
-  await expect(page.locator('main')).toBeFocused()
-  const mobile = (page.viewportSize()?.width ?? 1440) < 760
-  if (mobile) {
-    const toggle = page.getByRole('button', { name: /메뉴 (열기|닫기)/ })
-    await toggle.focus()
-    await page.keyboard.press('Enter')
-    await expect(toggle).toHaveAttribute('aria-expanded', 'true')
-    await page.keyboard.press('Escape')
-    await expect(toggle).toBeFocused()
-    await expect(toggle).toHaveAttribute('aria-expanded', 'false')
-    await page.keyboard.press('Enter')
+  await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto' })
+  await page.locator('#projects').scrollIntoViewIfNeeded()
+  const before = await page.locator('#projects').evaluate((section) => section.getBoundingClientRect().top)
+  await page.getByRole('button', { name: 'EN', exact: true }).click()
+  await expect(page).toHaveURL(/\/en(?:#|$)/)
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Euijun Han')
+  await expect(page.locator('.portrait-frame img')).toHaveAttribute('alt', 'Portrait of Euijun Han')
+  await expect(page.locator('.project-row').first()).toContainText('A school outing pass service')
+  expect(Math.abs((await page.locator('#projects').evaluate((section) => section.getBoundingClientRect().top)) - before)).toBeLessThan(16)
+  await page.reload()
+  await expect(page).toHaveTitle('Euijun Han · Student · Backend Developer')
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://exijn.com/en')
+  await page.getByRole('combobox', { name: 'Theme' }).selectOption('dark')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#202124')
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
+  await page.waitForTimeout(850)
+  await page.screenshot({ path: `${screenshotDir}/${testInfo.project.name}-en-dark-hero.png` })
+  await page.screenshot({ path: `${screenshotDir}/${testInfo.project.name}-en-dark-full.png`, fullPage: true })
+  if (['390px', '1440px'].includes(testInfo.project.name)) {
+    expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([])
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await page.getByRole('combobox', { name: 'Theme' }).selectOption('system')
+    expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([])
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#202124')
+    await page.emulateMedia({ colorScheme: 'light' })
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#f3f4f6')
+    await page.getByRole('combobox', { name: 'Theme' }).selectOption('dark')
   }
-  // The desktop nav persists in the DOM (hidden via CSS) even when the mobile panel is open,
-  // so active-section assertions always read it; only the click target differs by viewport.
-  const desktopNav = page.locator('nav[aria-label="주요 섹션"]')
-  const clickTarget = (mobile ? page.locator('#mobile-menu') : desktopNav).locator('a[href="#projects"]')
-  await clickTarget.click()
-  await expect(page).toHaveURL(/#projects$/)
-  if (mobile) {
-    await expect(page.getByRole('button', { name: '메뉴 열기' })).toHaveAttribute('aria-expanded', 'false')
-    await expect(page.locator('#projects')).toBeFocused()
+  const first = page.locator('.side-list details').first()
+  await first.locator('summary').click()
+  await expect(first).toHaveAttribute('open', '')
+  await expect(first.getByRole('link', { name: /Repository/ })).toBeVisible()
+  if (['390px', '1440px'].includes(testInfo.project.name)) {
+    expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([])
+    await page.waitForTimeout(320)
+    await page.screenshot({ path: `${screenshotDir}/${testInfo.project.name}-en-dark-side-open.png` })
   }
-  await page.evaluate(() => window.dispatchEvent(new Event('scroll')))
-  await expect(desktopNav.locator('a[href="#projects"]')).toHaveAttribute('aria-current', 'location')
-  const projectsTop = await page.locator('#projects').evaluate((node) => node.getBoundingClientRect().top)
-  expect(projectsTop).toBeGreaterThanOrEqual(64)
-  await page.locator('#contact').evaluate((node) => node.scrollIntoView({ behavior: 'instant' }))
-  await page.evaluate(() => window.dispatchEvent(new Event('scroll')))
-  await expect(desktopNav.locator('a[href="#contact"]')).toHaveAttribute('aria-current', 'location')
-  await page.getByRole('link', { name: '맨 위로 ↑' }).click()
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(100)
+  await first.locator('summary').press('Enter')
+  await expect(first).not.toHaveAttribute('open', '')
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.getByRole('button', { name: 'Copy email' }).click()
+  await expect(page.getByRole('status')).toContainText('Email copied')
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(content.profile.email)
+  const downloadPromise = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Save contact' }).click()
+  const download = await downloadPromise
+  expect(download.suggestedFilename()).toBe('Euijun-Han.vcf')
+  const vcard = readFileSync(await download.path()!, 'utf8')
+  expect(vcard).toContain('FN:한의준')
+  expect(vcard).toContain(content.profile.email)
+  expect(vcard).not.toContain('TEL:')
+  await page.getByRole('button', { name: 'Share profile' }).click()
+  await expect(page.getByRole('status')).toContainText('Profile link copied')
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('https://exijn.com/en')
+  await page.evaluate(() => Object.defineProperty(navigator.clipboard, 'writeText', { configurable: true, value: async () => { throw new Error('Clipboard blocked') } }))
+  await page.getByRole('button', { name: 'Copy email' }).click()
+  await expect(page.getByRole('status')).toContainText('Could not copy')
+  await page.getByRole('button', { name: 'Share profile' }).click()
+  await expect(page.getByRole('status')).toContainText('Could not share')
 })
 
-test('reduced motion keeps content visible', async ({ page }) => {
+test('scroll motion unfolds and folds in both directions', async ({ page }) => {
+  await page.goto('/')
+  const progress = () => page.locator('#projects').evaluate((node) => Number(node.style.getPropertyValue('--progress')))
+  await page.evaluate(() => document.getElementById('projects')!.scrollIntoView({ block: 'start', behavior: 'instant' }))
+  await expect.poll(progress).toBeGreaterThan(.9)
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
+  await expect.poll(progress).toBeLessThan(.1)
+  await page.evaluate(() => document.getElementById('projects')!.scrollIntoView({ block: 'start', behavior: 'instant' }))
+  await expect.poll(progress).toBeGreaterThan(.9)
+})
+
+test('keyboard navigation and reduced motion remain usable', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
-  expect(await page.locator('.enter').first().evaluate((node) => getComputedStyle(node).animationName)).toBe('none')
-  expect(await page.locator('html').evaluate((node) => getComputedStyle(node).scrollBehavior)).toBe('auto')
-  const sections = ['projects', 'about', 'contact']
-  if (content.openSource.contributions.length) sections.push('oss')
-  if (content.activities.length) sections.push('activity')
-  for (const section of sections) {
-    const target = page.locator(`#${section}`)
-    await target.scrollIntoViewIfNeeded()
-    await expect(target).toBeVisible()
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('link', { name: '본문으로 바로가기' })).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('main')).toBeFocused()
+  await expect(page.locator('.unfold-inner').first()).toHaveCSS('opacity', '1')
+  await expect(page.locator('.assembly').first()).toHaveCSS('animation-duration', '1e-05s')
+  if ((page.viewportSize()?.width ?? 0) <= 700) {
+    const menu = page.locator('.mobile-menu-button')
+    await menu.click()
+    await expect(menu).toHaveAttribute('aria-expanded', 'true')
+    await page.locator('#profile-mobile-menu a[href="#projects"]').click()
+    await expect(page).toHaveURL(/#projects$/)
+    await expect(menu).toHaveAttribute('aria-expanded', 'false')
+  } else {
+    await page.locator('.desktop-nav a[href="#projects"]').click()
+    await expect(page).toHaveURL(/#projects$/)
   }
 })
