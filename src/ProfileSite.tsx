@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { SiteContent, Project } from '../shared/content'
 import { publicContent } from '../shared/content'
 import { copyText, saveVCard, shareProfile } from './contact'
@@ -40,7 +40,7 @@ function useTheme(forced?: Theme) {
     const media = matchMedia('(prefers-color-scheme: dark)')
     const sync = () => {
       document.documentElement.dataset.theme = next
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'dark' || (next === 'system' && media.matches) ? '#202124' : '#f3f4f6')
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'dark' || (next === 'system' && media.matches) ? '#26272b' : '#edeef0')
     }
     sync()
     media.addEventListener('change', sync)
@@ -56,21 +56,24 @@ function useScrollMotion(root: React.RefObject<HTMLDivElement | null>) {
     if (!parent) return
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
     let frame = 0
+    const write = (element: HTMLElement, property: string, value: string) => {
+      if (element.style.getPropertyValue(property) !== value) element.style.setProperty(property, value)
+    }
     const update = () => {
       frame = 0
       const sections = parent.querySelectorAll<HTMLElement>('[data-unfold]')
       sections.forEach((section) => {
-        if (reduced.matches) { section.style.setProperty('--progress', '1'); section.style.setProperty('--fold', '0'); return }
+        if (reduced.matches) { write(section, '--progress', '1'); write(section, '--fold', '0'); return }
         const rect = section.getBoundingClientRect()
-        const progress = Math.min(1, Math.max(0, (innerHeight - rect.top) / (innerHeight * .48)))
-        const fold = Math.min(1, Math.max(0, (innerHeight * .12 - rect.bottom) / (innerHeight * .32)))
-        section.style.setProperty('--progress', progress.toFixed(3))
-        section.style.setProperty('--fold', fold.toFixed(3))
+        const progress = Math.min(1, Math.max(0, (innerHeight * .94 - rect.top) / (innerHeight * .40)))
+        const fold = Math.min(1, Math.max(0, (innerHeight * .22 - rect.bottom) / (innerHeight * .22)))
+        write(section, '--progress', progress.toFixed(3))
+        write(section, '--fold', fold.toFixed(3))
       })
       parent.querySelectorAll<HTMLElement>('.project-row, .journey-list li, .contributions li').forEach((item) => {
-        if (reduced.matches) { item.style.setProperty('--item-progress', '1'); return }
+        if (reduced.matches) { write(item, '--item-progress', '1'); return }
         const top = item.getBoundingClientRect().top
-        item.style.setProperty('--item-progress', Math.min(1, Math.max(0, (innerHeight - top) / (innerHeight * .32))).toFixed(3))
+        write(item, '--item-progress', Math.min(1, Math.max(0, (innerHeight * .94 - top) / (innerHeight * .34))).toFixed(3))
       })
     }
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update) }
@@ -78,7 +81,9 @@ function useScrollMotion(root: React.RefObject<HTMLDivElement | null>) {
     addEventListener('scroll', schedule, { passive: true })
     addEventListener('resize', schedule)
     reduced.addEventListener('change', schedule)
-    return () => { cancelAnimationFrame(frame); removeEventListener('scroll', schedule); removeEventListener('resize', schedule); reduced.removeEventListener('change', schedule) }
+    const observer = new ResizeObserver(schedule)
+    observer.observe(parent)
+    return () => { cancelAnimationFrame(frame); observer.disconnect(); removeEventListener('scroll', schedule); removeEventListener('resize', schedule); reduced.removeEventListener('change', schedule) }
   }, [root])
 }
 
@@ -108,6 +113,14 @@ export function Site({ content, preview = false, previewLanguage, previewTheme }
   }, [language, preview, profile])
   const root = useRef<HTMLDivElement>(null)
   useScrollMotion(root)
+  const languageAnchor = useRef<{ id: string; top: number } | null>(null)
+  useLayoutEffect(() => {
+    const anchor = languageAnchor.current
+    languageAnchor.current = null
+    if (!anchor) return
+    const section = document.getElementById(anchor.id)
+    if (section) scrollBy({ top: section.getBoundingClientRect().top - anchor.top, behavior: 'instant' })
+  }, [language])
   const [menuOpen, setMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [message, setMessage] = useState('')
@@ -133,11 +146,20 @@ export function Site({ content, preview = false, previewLanguage, previewTheme }
   const notify = (value: string) => setMessage(value)
   const copyEmail = async () => { try { await copyText(profile.email); notify(t.saved) } catch { notify(t.copyFailed) } }
   const share = async () => { try { const result = await shareProfile(name, profileUrl); if (result === 'shared') notify(t.shared); if (result === 'copied') notify(t.linkCopied) } catch { notify(t.shareFailed) } }
-  const switchTo = (next: Language) => { setLanguage(next); setMenuOpen(false) }
+  const switchTo = (next: Language) => {
+    if (next !== language && scrollY > 24) {
+      const readingLine = innerHeight * .35
+      const sections = [...(root.current?.querySelectorAll<HTMLElement>('[data-unfold]') ?? [])]
+      const section = sections.find((item) => { const rect = item.getBoundingClientRect(); return rect.top <= readingLine && rect.bottom >= readingLine })
+      if (section) languageAnchor.current = { id: section.id, top: section.getBoundingClientRect().top }
+    }
+    setLanguage(next)
+    setMenuOpen(false)
+  }
 
   return <div className="profile-site" ref={root}>
     {!preview && <a className="profile-skip" href="#main">{t.skip}</a>}
-    {!preview && <header className={'profile-header' + (scrolled ? ' is-scrolled' : '')}>
+    {!preview && <header className={'profile-header assembly-header' + (scrolled ? ' is-scrolled' : '')}>
       <div className="profile-wrap header-inner">
         <a className="header-name" href="#top" aria-label={`${name}, ${t.top}`}>{name}</a>
         <nav className="desktop-nav" aria-label={t.menu}>{nav.map((item) => <a key={item.id} href={'#' + item.id}>{item.label}</a>)}</nav>
@@ -152,21 +174,21 @@ export function Site({ content, preview = false, previewLanguage, previewTheme }
 
     <main id="main" tabIndex={-1}>
       <section className="profile-wrap hero-section" id="top" aria-labelledby="profile-name">
-        <div className="hero-card">
+        <div className="hero-card assembly-card">
           {profile.photo.image && <div className="portrait-frame assembly assembly-photo"><img src={profile.photo.image} alt={localized(profile.photo.alt, profile.photo.altEn, language)} width="360" height="480" fetchPriority="high" /></div>}
           <div className="hero-copy">
             <p className="eyebrow assembly assembly-1">{localized(profile.school, profile.schoolEn, language)} <span aria-hidden="true">/</span> {t.school}</p>
-            <h1 id="profile-name" className="assembly assembly-2"><span className="name-mask">{name}</span></h1>
+            <h1 id="profile-name" className="name-reveal"><span className="name-mask">{name}</span></h1>
             <p className="secondary-name assembly assembly-3">{otherName}</p>
             <p className="hero-role assembly assembly-3">{localized(profile.role, profile.roleEn, language)}</p>
             <p className="hero-intro assembly assembly-4">{localized(profile.tagline, profile.taglineEn, language)}</p>
-            <div className="hero-links assembly assembly-5">
-              {links.slice(0, 3).map((link) => <Outbound key={link.id} href={link.url} className="hero-social">{localized(link.label, link.labelEn, language)}</Outbound>)}
-              {profile.email && <a className="hero-social" href={'mailto:' + profile.email}>Email <span aria-hidden="true">↗</span></a>}
+            <div className="hero-links">
+              {links.slice(0, 3).map((link, index) => <span key={link.id} className="assembly-link" style={{ '--assembly-index': index } as React.CSSProperties}><Outbound href={link.url} className="hero-social">{localized(link.label, link.labelEn, language)}</Outbound></span>)}
+              {profile.email && <span className="assembly-link" style={{ '--assembly-index': 3 } as React.CSSProperties}><a className="hero-social" href={'mailto:' + profile.email}>Email <span aria-hidden="true">↗</span></a></span>}
             </div>
           </div>
         </div>
-        <div className="quick-actions assembly assembly-5">
+        <div className="quick-actions">
           {profile.portfolio.url && <Outbound href={profile.portfolio.url} className="quick-portfolio"><span>{t.portfolio}<small>PDF · {t.koreanPdf}{profile.portfolio.updatedAt ? ` · ${profile.portfolio.updatedAt}` : ''}</small></span></Outbound>}
           {profile.email && <button type="button" onClick={() => void copyEmail()}>{t.email}<span aria-hidden="true">↗</span></button>}
           <button type="button" onClick={() => saveVCard(profile)}>{t.save}<span aria-hidden="true">↓</span></button>

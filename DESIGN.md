@@ -8,16 +8,18 @@ Soft monochrome with the business card colors. The portrait, name, short introdu
 
 | Token | Light | Dark | Use |
 | --- | --- | --- | --- |
-| Background | `#F3F4F6` | `#202124` | Page |
-| Surface | `#FAFAFB` | `#292B30` | Controls |
-| Text | `#25272D` | `#E8E9ED` | Main copy |
-| Muted | `#5C616B` | `#BDC0C9` | Supporting copy |
-| Line | `#DFE2E8` | `#3D4048` | Dividers |
-| Brand pale | `#DCE2F0` | `#DCE2F0` | Hero, highlights, focus |
-| Brand slate | `#53586A` | `#53586A` | Contact area, actions |
+| Background | `#EDEEF0` | `#26272B` | Page and browser theme color |
+| Surface | `#F7F7F8` | `#303137` | Controls and hero base |
+| Secondary surface | `#E4E6EA` | `#393B42` | Hover and quiet layers |
+| Text | `#282C36` | `#E5E7EB` | Main copy |
+| Muted | `#606570` | `#BDC0C9` | Supporting copy |
+| Line | `#D5D7DC` | `#454750` | Dividers |
+| Brand pale | `#DCE2F0` | `#DCE2F0` | Hero in light mode, focus and type accents in dark mode |
+| Brand surface | `#DCE2F0` | `#434958` | Profile and owned open source |
+| Brand slate | `#53586A` | `#53586A` | Contact area, actions and scroll accents |
 | Brand ink | `#282C36` | `#282C36` | Text on pale brand |
 
-The page is mostly neutral. Pale brand color anchors the profile and owned open-source item; slate anchors contact. No gradient, glow, glass, heavy shadow, decorative logo, or repetitive card grid.
+The page is mostly neutral. Pale brand color anchors the light profile and owned open-source item; a slate-derived surface fills those roles in dark mode. Slate also anchors contact, the portfolio action, timeline markers, and scroll-linked lines. Public color tokens live in `src/profile.css`; the older global sheet still supports legacy/admin elements and loads before the public sheet. Explicit dark and system dark share the same public variables, including hover and label colors. No gradient, glow, glass, heavy shadow, decorative logo, or repetitive card grid.
 
 ## Typography and layout
 
@@ -27,13 +29,15 @@ On phones the identity sits beside the portrait, while the introduction and acti
 
 ## Motion
 
-Central CSS tokens in `src/profile.css`: micro 180ms, content 300ms, hero 700ms, easing `cubic-bezier(.16, 1, .3, 1)`. The photograph, name, role, introduction, and links have small staged entry movements. A single passive scroll listener schedules one animation frame and updates progress CSS variables for incoming sections and their list items. Reversing scroll reverses those values. Layout height remains fixed and no scroll snapping or forced smooth-scroll engine is used.
+Central CSS tokens in `src/profile.css`: micro 180ms, content 300ms, hero 760ms, easing `cubic-bezier(.16, 1, .3, 1)`. The entrance overlaps a 460ms header reveal, an 820ms background reveal, a masked portrait, a vertical name reveal, secondary copy, individual social links at 65ms intervals, and individual actions. Text and actions remain usable from the first paint. The sequence finishes in roughly one second and does not restart on language or theme changes.
 
-At reduced motion, assembly, scroll movement, and transitions end immediately, and all content is fully visible. Focus within a section cancels its fold transform. Future motion changes must preserve text readability before the reading region and keep all controls reachable.
+A single passive scroll listener schedules one animation frame and writes CSS progress/fold variables; a `ResizeObserver` reschedules after content changes. Incoming sections move a restrained distance, headings reveal from a shallow bottom clip, and short brand lines grow from the reading edge. Activity and project rows move individually as they enter; their markers assemble with the row. Outgoing sections recede only near the upper viewport boundary. The same progress values reverse on upward scroll. Mobile distances are smaller. Layout height remains fixed and there is no scroll snapping or forced smooth-scroll engine.
+
+At reduced motion, assembly, clipping, scroll movement, and transitions end immediately, and all content is fully visible. Focus within a section cancels its fold transform and heading clip. Future motion changes must preserve text readability before the reading region and keep all controls reachable.
 
 ## Interaction and accessibility
 
-The header is name-only, with compact section navigation, KO/EN controls, and a Light/Dark/System selector. Mobile navigation is a small expandable list. Focus rings, 44px-class actions, semantic headings, native `<details>` side projects, status feedback, safe external links, and reduced-motion behavior are required. The first viewport remains useful while the entrance animation plays.
+The header is name-only, with compact section navigation, KO/EN controls, and a Light/Dark/System selector. Its background changes on scroll while its height stays fixed to avoid layout shifts. Language switching preserves the current reading section's position. Mobile navigation is a small expandable list. Focus rings, 44px-class actions, semantic headings, native `<details>` side projects, status feedback, safe external links, and reduced-motion behavior are required. The first viewport remains useful while the entrance animation plays.
 
 ## Localization and publication
 
