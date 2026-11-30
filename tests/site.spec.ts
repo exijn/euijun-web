@@ -40,10 +40,13 @@ test('language, theme, contact actions and expandable projects', async ({ page, 
   await page.goto('/')
   await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto' })
   await page.locator('#projects').scrollIntoViewIfNeeded()
-  // Playwright can scroll the sticky header control into view before clicking it.
-  await page.getByRole('button', { name: 'EN', exact: true }).click({ trial: true })
+  await page.locator('#projects').evaluate((section) => {
+    scrollTo({ top: scrollY + section.getBoundingClientRect().top - innerHeight * .25, behavior: 'instant' })
+  })
+  // Keyboard activation preserves the current scroll position before the language handler runs.
+  await page.getByRole('button', { name: 'EN', exact: true }).evaluate((button) => (button as HTMLButtonElement).focus({ preventScroll: true }))
   const before = await page.locator('#projects').evaluate((section) => section.getBoundingClientRect().top)
-  await page.getByRole('button', { name: 'EN', exact: true }).click()
+  await page.keyboard.press('Enter')
   await expect(page).toHaveURL(/\/en(?:#|$)/)
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Euijun Han')
