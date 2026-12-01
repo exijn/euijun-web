@@ -10,20 +10,22 @@ export function useOneTimeReveal(root: RefObject<HTMLDivElement | null>, preview
     if (reduced.matches) return
     const pending = new Set<HTMLElement>()
     const sections = [...host.querySelectorAll<HTMLElement>('[data-unfold]')]
-    const restore = (element: HTMLElement) => { element.classList.remove('reveal-pending'); element.classList.add('reveal-seen'); pending.delete(element); observer.unobserve(element) }
+    const restore = (element: HTMLElement, animate = true) => { if (!animate) element.classList.add('reveal-instant'); element.classList.remove('reveal-pending'); element.classList.add('reveal-seen'); pending.delete(element); observer.unobserve(element) }
     const observer = new IntersectionObserver((entries) => {
-      if (!exploring) return
-      for (const entry of entries) if (entry.isIntersecting) restore(entry.target as HTMLElement)
+      for (const entry of entries) if (entry.isIntersecting) restore(entry.target as HTMLElement, movingDown)
     }, { rootMargin: '0px 0px -12% 0px', threshold: 0 })
     let lastY = scrollY
-    let exploring = false
+    let movingDown = false
+    let idle: ReturnType<typeof setTimeout> | undefined
     const update = () => {
-      if (scrollY > lastY + 1) exploring = true
+      movingDown = scrollY > lastY + 1
       lastY = scrollY
-      if (!exploring) return
+      clearTimeout(idle)
+      idle = setTimeout(() => { movingDown = false }, 120)
       for (const element of pending) {
         const box = element.getBoundingClientRect()
-        if (box.top < innerHeight * .88 || box.bottom < 0) restore(element)
+        if (box.bottom < 0 || (!movingDown && box.top < innerHeight)) restore(element, false)
+        else if (movingDown && box.top < innerHeight * .88) restore(element)
       }
     }
     for (const element of sections) {
@@ -38,6 +40,6 @@ export function useOneTimeReveal(root: RefObject<HTMLDivElement | null>, preview
     const motionChange = () => { if (reduced.matches) for (const section of pending) restore(section) }
     addEventListener('scroll', update, { passive: true }); addEventListener('hashchange', hash)
     host.addEventListener('focusin', focus); reduced.addEventListener('change', motionChange)
-    return () => { observer.disconnect(); removeEventListener('scroll', update); removeEventListener('hashchange', hash); host.removeEventListener('focusin', focus); reduced.removeEventListener('change', motionChange); for (const section of pending) section.classList.remove('reveal-pending') }
+    return () => { observer.disconnect(); clearTimeout(idle); removeEventListener('scroll', update); removeEventListener('hashchange', hash); host.removeEventListener('focusin', focus); reduced.removeEventListener('change', motionChange); for (const section of pending) section.classList.remove('reveal-pending') }
   }, [root, preview])
 }

@@ -12,7 +12,7 @@ import { portfolioUploadConstraints } from './blob.ts'
 import { cookie, cookies, equal, HttpError, Limiter, OAUTH_COOKIE, random, readSession, seal, SESSION_COOKIE, unseal } from './security.ts'
 
 const MAX_BODY = 4 * 1024 * 1024
-const contentTypes: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8' }
+const contentTypes: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8' }
 function send(res: ServerResponse, status: number, value: unknown) {
   res.statusCode = status; res.setHeader('Content-Type', 'application/json; charset=utf-8'); res.end(JSON.stringify(value))
 }
@@ -62,7 +62,7 @@ export function createHandler({ config, root = process.cwd(), fetcher = fetch, b
           if (!content.projects.some((item) => item.slug === detail[1] && item.detailEnabled && item.published)) throw new HttpError(404, 'NOT_FOUND', 'Not found')
           return await serve(res, 'dist', `/${path.startsWith('/en/') ? 'en/' : ''}projects/${detail[1]}/index.html`, req.method === 'HEAD')
         }
-        if (!/^\/(?:$|en\/?$|index\.html$|favicon\.svg$|robots\.txt$|sitemap\.xml$|assets\/[a-zA-Z0-9_.-]+$|icons\/[a-zA-Z0-9_.-]+\.svg$|images\/[a-zA-Z0-9/_.-]+$|fonts\/[a-zA-Z0-9/_.-]+$)/.test(path) || path.includes('..') || path.includes('\\')) throw new HttpError(404, 'NOT_FOUND', 'Not found')
+        if (!/^\/(?:$|en\/?$|index\.html$|favicon\.(?:svg|ico)$|favicon-(?:16x16|32x32)\.png$|apple-touch-icon\.png$|robots\.txt$|sitemap\.xml$|assets\/[a-zA-Z0-9_.-]+$|icons\/[a-zA-Z0-9_.-]+\.svg$|images\/[a-zA-Z0-9/_.-]+$|fonts\/[a-zA-Z0-9/_.-]+$)/.test(path) || path.includes('..') || path.includes('\\')) throw new HttpError(404, 'NOT_FOUND', 'Not found')
         return await serve(res, 'dist', path === '/' ? '/index.html' : path === '/en' || path === '/en/' ? '/en/index.html' : path, req.method === 'HEAD')
       }
       res.setHeader('Cache-Control', 'private, no-store, max-age=0')

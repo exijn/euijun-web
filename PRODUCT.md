@@ -23,3 +23,7 @@ exijn.com은 한의준의 개인 프로필, 디지털 명함, 활동 기록과 �
 GitHub, LinkedIn, Instagram은 안전한 외부 링크다. Discord는 공개 사용자명 `e.jxn_2` 복사 동작이다. 공개 이메일 복사, 연락처 vCard, 공유, 포트폴리오 PDF 동작을 유지한다. 라이트·다크·시스템 테마와 한국어·영어를 지원한다.
 
 관리자 `/manage`는 GitHub OAuth, 세션, CSRF, 이미지 검증, Blob PDF 검증, 변경 검토, SHA 충돌 방지, GitHub PR 게시 방식을 유지한다. 일반 콘텐츠 수정은 코드 편집 없이 가능해야 한다. 실제 OAuth와 Blob 작업은 합성 로컬 테스트와 운영 인증 확인을 구분한다.
+
+## Refined browsing layout
+
+The public site uses a 1232px shared container and headings above section content. A subtle right-edge TOC appears on large screens, while smaller screens use the header TOC button. The theme selector is a keyboard-accessible popover shared by the homepage and project detail pages. Social icon hit targets remain accessible without permanent individual borders. Project rows favor a coherent logo-and-content group; detail pages use a consistent showcase width. The first downward exploration reveals content once from left to right, and previous sections remain settled.

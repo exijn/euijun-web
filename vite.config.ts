@@ -10,10 +10,8 @@ const detailProjects = siteContent.projects.filter((item) => item.published && i
 const inputs: Record<string, string> = { main: resolve('index.html'), en: resolve('en/index.html') }
 for (const project of detailProjects) for (const language of ['ko', 'en']) {
   const path = resolve(language === 'en' ? `en/projects/${project.slug}/index.html` : `projects/${project.slug}/index.html`)
-  if (!existsSync(path)) {
-    mkdirSync(dirname(path), { recursive: true })
-    copyFileSync(resolve(language === 'en' ? 'en/index.html' : 'index.html'), path)
-  }
+  mkdirSync(dirname(path), { recursive: true })
+  copyFileSync(resolve(language === 'en' ? 'en/index.html' : 'index.html'), path)
   inputs[`${language}-${project.slug}`] = path
 }
 

@@ -1,4 +1,4 @@
-export type IconName = 'sprout' | 'cap' | 'down' | 'external' | 'chevronRight' | 'chevronLeft' | 'arrowRight' | 'menu' | 'close' | 'link' | 'doc' | 'code' | 'server' | 'people' | 'layers' | 'branch' | 'terminal' | 'spark' | 'mail'
+export type IconName = 'sprout' | 'cap' | 'down' | 'external' | 'chevronRight' | 'chevronLeft' | 'chevronDown' | 'arrowRight' | 'menu' | 'close' | 'link' | 'doc' | 'code' | 'server' | 'people' | 'layers' | 'branch' | 'terminal' | 'spark' | 'mail' | 'monitor' | 'sun' | 'moon' | 'check'
 
 const paths: Record<IconName, string[]> = {
   sprout: ['M12 20v-8', 'M12 12c0-4 3-6 7-6 0 4-3 6-7 6z', 'M12 14c0-3-2.5-5-6-5 0 3 2.5 5 6 5z'],
@@ -7,6 +7,7 @@ const paths: Record<IconName, string[]> = {
   external: ['M7 17 17 7', 'M8 7h9v9'],
   chevronRight: ['m9 6 6 6-6 6'],
   chevronLeft: ['m15 6-6 6 6 6'],
+  chevronDown: ['m6 9 6 6 6-6'],
   arrowRight: ['M5 12h14', 'm13 6 6 6-6 6'],
   menu: ['M4 7h16', 'M4 12h16', 'M4 17h16'],
   close: ['m6 6 12 12', 'M18 6 6 18'],
@@ -20,6 +21,10 @@ const paths: Record<IconName, string[]> = {
   terminal: ['M3 4h18v16H3z', 'm7 9 3 3-3 3', 'M12 16h5'],
   spark: ['m12 2 2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2L12 2z'],
   mail: ['M3 5h18v14H3z', 'm3 8 9 7 9-7'],
+  monitor: ['M3 4h18v14H3z', 'M8 22h8', 'M12 18v4'],
+  sun: ['M12 4v2', 'M12 18v2', 'M4 12h2', 'M18 12h2', 'm6.3 6.3 1.4 1.4', 'm16.3 16.3 1.4 1.4', 'm17.7 6.3-1.4 1.4', 'm7.7 16.3-1.4 1.4', 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'],
+  moon: ['M20 15.5A8 8 0 0 1 8.5 4 8 8 0 1 0 20 15.5z'],
+  check: ['m5 12 4 4 10-10'],
 }
 
 export function Icon({ name, className }: { name: IconName; className?: string }) {

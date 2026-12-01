@@ -18,6 +18,8 @@ test('profile, projects, links, responsive layout and accessibility', async ({ p
   await expect(page.getByRole('link', { name: /포트폴리오 PDF/ })).toHaveCount(content.profile.portfolio.url ? 1 : 0)
   await expect(page.locator('#writing')).toHaveCount(0)
   await expect(page.locator('#interests')).toHaveCount(1)
+  await expect(page.locator('.section-label, .project-index')).toHaveCount(0)
+  await expect(page.locator('.connect-platform .brand-icon')).toHaveCount(4)
   const layout = await page.evaluate(() => ({
     overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
     portraitRatio: Number((document.querySelector('.portrait-frame')!.getBoundingClientRect().width / document.querySelector('.portrait-frame')!.getBoundingClientRect().height).toFixed(2)),
@@ -56,7 +58,7 @@ test('language, theme, contact actions and expandable projects', async ({ page, 
   await page.reload()
   await expect(page).toHaveTitle('Euijun Han · Student · Backend Developer')
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://exijn.com/en')
-  await page.getByRole('combobox', { name: 'Theme' }).selectOption('dark')
+  await page.locator('.theme-trigger').click(); await page.locator('[data-theme-choice="dark"]').click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
@@ -68,12 +70,12 @@ test('language, theme, contact actions and expandable projects', async ({ page, 
   if (['390px', '1440px'].includes(testInfo.project.name)) {
     expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([])
     await page.emulateMedia({ colorScheme: 'dark' })
-    await page.getByRole('combobox', { name: 'Theme' }).selectOption('system')
+    await page.locator('.theme-trigger').click(); await page.locator('[data-theme-choice="system"]').click()
     expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([])
     await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#17181b')
     await page.emulateMedia({ colorScheme: 'light' })
     await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#edeef0')
-    await page.getByRole('combobox', { name: 'Theme' }).selectOption('dark')
+    await page.locator('.theme-trigger').click(); await page.locator('[data-theme-choice="dark"]').click()
   }
   const first = page.locator('.side-list details').first()
   await first.locator('summary').click()
@@ -114,6 +116,7 @@ test('one-time downward reveal settles and does not reverse', async ({ page }) =
   await expect(page.locator('#about')).not.toHaveClass(/reveal-pending/)
   const target = page.locator('#projects')
   await expect(target).toHaveClass(/reveal-pending/)
+  expect(await target.locator('.unfold-inner').evaluate((node) => new DOMMatrixReadOnly(getComputedStyle(node).transform).m41)).toBeLessThan(0)
   await target.scrollIntoViewIfNeeded()
   await expect(target).toHaveClass(/reveal-seen/)
   await page.waitForTimeout(500)
@@ -122,11 +125,50 @@ test('one-time downward reveal settles and does not reverse', async ({ page }) =
   await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
   await page.waitForTimeout(100)
   await expect(target).toHaveClass(/reveal-seen/)
-  await page.getByRole('combobox', { name: '화면 테마' }).selectOption('dark')
+  await page.locator('.theme-trigger').click(); await page.locator('[data-theme-choice="dark"]').click()
   await page.getByRole('button', { name: 'EN', exact: true }).click()
   await expect(target).toHaveClass(/reveal-seen/)
   await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }))
   await expect.poll(() => page.locator('.reveal-pending').count()).toBe(0)
+})
+
+test('refined controls and section navigation work without layout shift', async ({ page }) => {
+  test.skip(![390, 1024, 1440].includes(page.viewportSize()?.width ?? 0))
+  await page.goto('/')
+  const width = page.viewportSize()!.width
+  const before = await page.locator('.profile-wrap').first().evaluate((node) => node.getBoundingClientRect().width)
+  if (width >= 1366) {
+    expect(before).toBeGreaterThan(1100)
+    const toc = page.locator('.profile-toc')
+    await expect(toc).toBeVisible()
+    expect(width - (await toc.boundingBox())!.x - (await toc.boundingBox())!.width).toBeLessThan(26)
+    await toc.locator('a[href="#projects"]').hover()
+    await expect(toc.locator('a[href="#projects"] .toc-label')).toHaveCSS('opacity', '1')
+  } else {
+    const menu = page.locator('.mobile-menu-button')
+    await expect(menu).toBeVisible()
+    await menu.click()
+    await expect(page.locator('.mobile-nav')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.mobile-nav')).toHaveCount(0)
+    await expect(menu).toBeFocused()
+  }
+  expect(await page.locator('.profile-wrap').first().evaluate((node) => node.getBoundingClientRect().width)).toBe(before)
+  const trigger = page.locator('.theme-trigger')
+  await trigger.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('radiogroup', { name: /화면 테마/ })).toBeVisible()
+  await expect(page.getByRole('radio', { name: '시스템' })).toBeFocused()
+  await page.keyboard.press('ArrowDown')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.theme-popover')).toHaveCount(0)
+  await expect(trigger).toBeFocused()
+  await trigger.click()
+  await page.locator('.hero-card').click({ position: { x: 10, y: 10 } })
+  await expect(page.locator('.theme-popover')).toHaveCount(0)
+  await page.goto('/projects/goms')
+  await expect(page.locator('.theme-trigger')).toBeVisible()
 })
 
 test('side projects open and close through rapid keyboard toggles', async ({ page }) => {
@@ -174,13 +216,13 @@ test('keyboard navigation and reduced motion remain usable', async ({ page }) =>
   await expect(page.locator('.unfold-inner').first()).toHaveCSS('opacity', '1')
   await expect(page.locator('.reveal-pending')).toHaveCount(0)
   await expect(page.locator('.name-mask')).toHaveCSS('animation-name', 'none')
-  await expect(page.locator('.project-row .project-heading').first()).toHaveCSS('transform', 'none')
+  await expect(page.locator('.project-row .project-info').first()).toHaveCSS('transform', 'none')
   expect(await page.locator('.journey-list').evaluate((node) => new DOMMatrixReadOnly(getComputedStyle(node, '::before').transform).m22)).toBe(1)
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await expect(page.locator('.profile-site')).not.toHaveAttribute('data-motion-ready', 'true')
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await expect(page.locator('.profile-site')).not.toHaveAttribute('data-motion-ready', 'true')
-  if ((page.viewportSize()?.width ?? 0) <= 700) {
+  if ((page.viewportSize()?.width ?? 0) <= 1300) {
     const menu = page.locator('.mobile-menu-button')
     await menu.click()
     await expect(menu).toHaveAttribute('aria-expanded', 'true')

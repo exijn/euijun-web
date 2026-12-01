@@ -66,3 +66,7 @@ git diff --check
 Pretendard는 `content/site.json`과 공개·관리자 UI 문자에 맞춰 서브셋합니다. 새로운 한글 문구를 추가한 뒤 `npm run fonts:subset`을 실행하세요. 이름·사진·소개가 바뀌면 `npm run og:generate`로 한국어·영어 공유 이미지를 다시 만듭니다. Playwright는 로컬 `localhost:4175` 합성 서버와 Chromium에서 공개/관리자 화면을 검증합니다. 실제 OAuth, Blob, 배포 결과는 로컬 합성 테스트와 별개입니다. 첫 화면은 애니메이션 없이 표시되며 새 섹션은 처음 아래로 탐색할 때 한 번만 나타납니다. 목차는 데스크톱 오른쪽과 모바일 헤더에 있습니다.
 
 디자인·제품 기준: [PRODUCT.md](PRODUCT.md), [DESIGN.md](DESIGN.md). 보안과 배포 설정은 [관리자 설정 안내](docs/admin-setup.md)를 확인하세요.
+
+## Browser icon
+
+The monochrome person silhouette in `public/favicon.svg` is the source for the browser icons. After editing it, run `npm run icons:generate` to update `favicon-16x16.png`, `favicon-32x32.png`, `favicon.ico`, and `apple-touch-icon.png`. The HTML uses a versioned icon query (`?v=2`) for cache separation. The site has no PWA manifest. Build and deploy to publish changed icons.

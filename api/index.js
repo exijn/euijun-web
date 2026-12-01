@@ -911,6 +911,7 @@ var contentTypes = {
 	".js": "text/javascript; charset=utf-8",
 	".css": "text/css; charset=utf-8",
 	".svg": "image/svg+xml",
+	".ico": "image/x-icon",
 	".png": "image/png",
 	".webp": "image/webp",
 	".avif": "image/avif",
@@ -977,7 +978,7 @@ function createHandler({ config, root = process.cwd(), fetcher = fetch, blobToke
 					if (!contentSchema.parse(JSON.parse(await readFile(resolve(root, "content/site.json"), "utf8"))).projects.some((item) => item.slug === detail[1] && item.detailEnabled && item.published)) throw new HttpError(404, "NOT_FOUND", "Not found");
 					return await serve(res, "dist", `/${path.startsWith("/en/") ? "en/" : ""}projects/${detail[1]}/index.html`, req.method === "HEAD");
 				}
-				if (!/^\/(?:$|en\/?$|index\.html$|favicon\.svg$|robots\.txt$|sitemap\.xml$|assets\/[a-zA-Z0-9_.-]+$|icons\/[a-zA-Z0-9_.-]+\.svg$|images\/[a-zA-Z0-9/_.-]+$|fonts\/[a-zA-Z0-9/_.-]+$)/.test(path) || path.includes("..") || path.includes("\\")) throw new HttpError(404, "NOT_FOUND", "Not found");
+				if (!/^\/(?:$|en\/?$|index\.html$|favicon\.(?:svg|ico)$|favicon-(?:16x16|32x32)\.png$|apple-touch-icon\.png$|robots\.txt$|sitemap\.xml$|assets\/[a-zA-Z0-9_.-]+$|icons\/[a-zA-Z0-9_.-]+\.svg$|images\/[a-zA-Z0-9/_.-]+$|fonts\/[a-zA-Z0-9/_.-]+$)/.test(path) || path.includes("..") || path.includes("\\")) throw new HttpError(404, "NOT_FOUND", "Not found");
 				return await serve(res, "dist", path === "/" ? "/index.html" : path === "/en" || path === "/en/" ? "/en/index.html" : path, req.method === "HEAD");
 			}
 			res.setHeader("Cache-Control", "private, no-store, max-age=0");

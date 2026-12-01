@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Project, SiteContent } from '../shared/content'
 import { publicContent } from '../shared/content'
 import { Icon, type IconName } from './components/Icon'
+import { ThemeSelector, type ThemeChoice } from './components/ThemeSelector'
 
 type Language = 'ko' | 'en'
 const localized = (ko: string, en: string | undefined, language: Language) => language === 'en' && en ? en : ko
@@ -17,7 +18,7 @@ const outbound = (url: string, label: string, key: string) => <a key={key} href=
 export function ProjectDetail({ content, slug, preview = false, previewLanguage, previewTheme }: { content: SiteContent; slug: string; preview?: boolean; previewLanguage?: Language; previewTheme?: 'light' | 'dark' }) {
   const data = preview ? content : publicContent(content)
   const [internalLanguage, setLanguage] = useState<Language>(location.pathname.startsWith('/en') ? 'en' : 'ko')
-  const [internalTheme, setTheme] = useState(() => localStorage.getItem('profile-theme') ?? 'system')
+  const [internalTheme, setTheme] = useState<ThemeChoice>(() => { const saved = localStorage.getItem('profile-theme'); return saved === 'light' || saved === 'dark' ? saved : 'system' })
   const language = previewLanguage ?? internalLanguage
   const theme = previewTheme ?? internalTheme
   useEffect(() => {
@@ -40,7 +41,7 @@ export function ProjectDetail({ content, slug, preview = false, previewLanguage,
   const links = [project.serviceUrl && outbound(project.serviceUrl, 'Website', 'service'), project.github && outbound(project.github, 'GitHub', 'github'), ...(project.links ?? []).map((item) => outbound(item.url, localized(item.label, item.labelEn, language) || linkName[item.type], item.id)), project.demoVideoUrl && outbound(project.demoVideoUrl, 'Demo video', 'video')].filter(Boolean)
   return <div className="profile-site project-site">
     {!preview && <a className="profile-skip" href="#project-main">{language === 'en' ? 'Skip to project' : '프로젝트 본문으로'}</a>}
-    <header className="profile-header"><div className="profile-wrap header-inner"><a className="header-name" href={home}>{language === 'en' ? data.profile.englishName : data.profile.name}</a><div className="header-controls"><div className="language-control" aria-label={language === 'en' ? 'Language' : '언어 선택'}>{(['ko','en'] as const).map((item) => preview ? <button key={item} type="button" aria-pressed={language === item} onClick={() => setLanguage(item)}>{item.toUpperCase()}</button> : <a key={item} className={language === item ? 'active' : ''} href={`${item === 'en' ? '/en' : ''}/projects/${slug}`} lang={item}>{item.toUpperCase()}</a>)}</div><label className="theme-control"><span className="sr-only">{t.theme}</span><select aria-label={t.theme} value={theme} onChange={(event) => setTheme(event.target.value)}><option value="system">{t.system}</option><option value="light">{t.light}</option><option value="dark">{t.dark}</option></select></label></div></div></header>
+    <header className="profile-header"><div className="profile-wrap header-inner"><a className="header-name" href={home}>{language === 'en' ? data.profile.englishName : data.profile.name}</a><div className="header-controls"><div className="language-control" aria-label={language === 'en' ? 'Language' : '언어 선택'}>{(['ko','en'] as const).map((item) => preview ? <button key={item} type="button" aria-pressed={language === item} onClick={() => setLanguage(item)}>{item.toUpperCase()}</button> : <a key={item} className={language === item ? 'active' : ''} href={`${item === 'en' ? '/en' : ''}/projects/${slug}`} lang={item}>{item.toUpperCase()}</a>)}</div><ThemeSelector value={theme} onChange={setTheme} language={language} /></div></div></header>
     <main id="project-main" className="profile-wrap project-detail-main">
       <a className="project-back" href={home + '#projects'}>← {t.back}</a>
       <div className="project-detail-heading"><img src={project.logo || `/images/projects/${slug}-logo.png`} alt={language === 'en' ? project.logoAltEn || `${project.name} placeholder logo` : project.logoAlt || `${project.name} 임시 로고`} width="100" height="100" /><div><p className="eyebrow">{localized(project.status, project.statusEn, language)}</p><h1>{project.name}</h1><p>{localized(project.headline, project.headlineEn, language)}</p></div></div>

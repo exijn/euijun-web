@@ -1,4 +1,4 @@
-﻿# Design — Content V2
+﻿# Design - Layout refinement
 
 ## 방향
 
@@ -20,17 +20,23 @@
 
 공개 토큰은 `src/profile.css`에 둔다. 첫 페인트 테마는 HTML 인라인 설정 스크립트가 저장 선호도를 적용한다. `src/ProfileSite.tsx`와 `src/ProjectDetail.tsx`가 시스템 변경 및 브라우저 theme-color를 갱신한다. 관리자 미리보기는 같은 공개 스타일을 사용한다.
 
-## 레이아웃
+## Layout
 
-홈페이지 콘텐츠 폭은 최대 1040px이다. 프로필은 모바일에서 사진과 이름을 나란히 놓고 핵심 동작을 바로 아래에 둔다. 대표 프로젝트는 1:1 로고가 있는 행, 작은 프로젝트는 두 열 또는 한 열의 접을 수 있는 목록이다. Now는 데스크톱 두 열, 모바일 한 열이다. Uses는 기본 접힘 상태다. 상세 페이지 목업은 항상 16:9 공간을 예약한다. 이미지에는 `object-fit: contain`을 사용해 늘어나지 않게 한다.
+The shared public container is 1232px wide at most, with 36px desktop side padding. The header, hero, sections, Connect, and footer share this boundary. Section headings sit above their content; the former permanent 190px label column and repeated labels are gone. General section padding is 46px above and 50px below; mobile uses 34px and 38px. About and Uses have their own smaller rhythms. Long prose retains a narrow reading measure. The hero portrait remains 3:4.
 
-데스크톱 목차는 약식 선 표시로 고정하며, 포커스 또는 해당 항목 호버 시 라벨을 보인다. 좁은 화면에서는 헤더의 목차 버튼으로 대체한다. 메뉴는 본문 배치를 밀지 않고 겹쳐 표시한다. `aria-current`는 현재 섹션을 가리킨다.
+Main projects are editorial rows with a 52px square logo, one coherent information group, and a stable detail link. No visible row number is used. Side projects retain two columns on desktop but place each description below its name. Now and Events use two columns where space permits; Interests uses up to three. Uses remains collapsed by default.
 
-## 모션 — 한 번만 나타나는 탐색
+Project detail pages share a left edge across the heading, 16:9 mockup, facts, section rules, links, and pagination, with a 1020px maximum. Long paragraphs alone stay within 730px. Images retain their intrinsic proportions with object-fit: contain.
 
-예전 Motion V3/V4의 GSAP·ScrollTrigger 연속 결합·분리와 첫 화면 진입 연출은 제거했다. 초기 뷰포트는 즉시 정지 상태로 보인다. `src/motion/useOneTimeReveal.ts`는 아래에 있는 섹션만 관찰하고, 방문 중 처음 아래로 탐색할 때 24px(모바일 10px)의 수평 이동을 약 430ms에 한 번 실행한다. 텍스트 대비를 유지하기 위해 섹션 불투명도는 낮추지 않는다. 이전 섹션으로 돌아가도 상태는 유지된다. 스크롤 위치를 빠르게 건너뛰거나 직접 앵커로 이동하면 이동 상태를 해제한다. Observer가 없거나 초기화하지 못해도 기본 CSS는 콘텐츠를 숨기지 않는다.
+The desktop TOC is independent of content width and fixed 14-24px from the actual viewport edge above 1300px. It has no permanent panel: 7px neutral lines and a 14px active line. Hover and focus reveal a small theme-colored label. At 1300px and below, a header button opens an overlay menu; at 700px and below it becomes a single column. The menu closes on Escape, outside click, or section selection. Active section links use aria-current.
 
-`prefers-reduced-motion`에서는 모든 reveal 변형을 제거한다. 포커스가 들어온 섹션도 강제로 보인다. 인물 사진과 글자는 스크롤 중 이동하지 않는다. 버튼과 disclosure의 사용자 작동 피드백만 유지한다. GSAP 의존성과 이전 모션 엔진 파일은 제거했다.
+The homepage and detail pages share ThemeSelector: System, Light, and Dark are displayed in a small themed radio popover. Arrow keys, Enter, Escape, outside dismissal, and focus restoration are supported. The KO/EN selector remains a compact segmented control. Shared focus-visible styling is retained. Hero social icons have 42px hit targets without permanent borders; Connect reuses the same platform SVGs.
+
+## Motion: one-time exploration
+
+The first viewport is immediately visible. The lightweight IntersectionObserver reveal affects only an inner content group, entering left to right by 20px on desktop and 9px on mobile over 400ms. The full-width section surface does not move. New animation starts only during downward exploration; skipped or visible content settles instantly on upward travel. Already revealed sections do not replay on theme or language changes. Direct anchors, focus, history restoration, reduced-motion preference, printing, and missing Observer support leave content available. GSAP and continuous scroll-linked motion are absent.
+
+The browser icon is a minimal monochrome head-and-shoulders silhouette, not initials. public/favicon.svg is the source. npm run icons:generate produces 16/32px PNGs, a two-size ICO, and a 180px Apple touch icon. The site has no PWA manifest. Icon links use ?v=2 to distinguish them from the earlier cached design.
 
 ## 접근성과 운영
 
