@@ -1,4 +1,4 @@
-export type IconName = 'sprout' | 'cap' | 'down' | 'external' | 'chevronRight' | 'chevronLeft' | 'chevronDown' | 'arrowRight' | 'menu' | 'close' | 'link' | 'doc' | 'code' | 'server' | 'people' | 'layers' | 'branch' | 'terminal' | 'spark' | 'mail' | 'monitor' | 'sun' | 'moon' | 'check'
+export type IconName = 'sprout' | 'cap' | 'down' | 'external' | 'chevronRight' | 'chevronLeft' | 'chevronDown' | 'arrowRight' | 'menu' | 'close' | 'link' | 'doc' | 'code' | 'server' | 'people' | 'layers' | 'branch' | 'terminal' | 'spark' | 'mail' | 'monitor' | 'sun' | 'moon' | 'check' | 'userRound' | 'fileText' | 'activity' | 'history' | 'folderCode' | 'gitPullRequest' | 'calendarDays' | 'compass' | 'laptop' | 'copy' | 'contactRound' | 'share2' | 'clock'
 
 const paths: Record<IconName, string[]> = {
   sprout: ['M12 20v-8', 'M12 12c0-4 3-6 7-6 0 4-3 6-7 6z', 'M12 14c0-3-2.5-5-6-5 0 3 2.5 5 6 5z'],
@@ -25,6 +25,19 @@ const paths: Record<IconName, string[]> = {
   sun: ['M12 4v2', 'M12 18v2', 'M4 12h2', 'M18 12h2', 'm6.3 6.3 1.4 1.4', 'm16.3 16.3 1.4 1.4', 'm17.7 6.3-1.4 1.4', 'm7.7 16.3-1.4 1.4', 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'],
   moon: ['M20 15.5A8 8 0 0 1 8.5 4 8 8 0 1 0 20 15.5z'],
   check: ['m5 12 4 4 10-10'],
+  userRound: ['M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', 'M5 21v-2a7 7 0 0 1 14 0v2'],
+  fileText: ['M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z', 'M14 3v5h5', 'M9 13h6', 'M9 17h6'],
+  activity: ['M2 12h4l3-8 6 16 3-8h4'],
+  history: ['M3 12a9 9 0 1 0 3-6.7', 'M3 3v5h5', 'M12 7v5l3 2'],
+  folderCode: ['M3 6h7l2 2h9v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z', 'm10 12-2 2 2 2', 'm14 12 2 2-2 2'],
+  gitPullRequest: ['M6 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4z', 'M6 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4z', 'M18 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4z', 'M6 7v10', 'M18 17v-5a5 5 0 0 0-5-5h-2', 'm13 4-3 3 3 3'],
+  calendarDays: ['M4 4h16v18H4z', 'M8 2v4', 'M16 2v4', 'M4 9h16', 'M8 13h2', 'M14 13h2', 'M8 17h2'],
+  compass: ['M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z', 'm16 8-2 6-6 2 2-6z'],
+  laptop: ['M4 4h16v12H4z', 'M2 20h20', 'm8 16-1 4', 'm8 16 1 4'],
+  copy: ['M8 8h11a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z', 'M4 16H3a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v1'],
+  contactRound: ['M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z', 'M12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z', 'M8 17a4 4 0 0 1 8 0', 'M3 7H1', 'M3 13H1', 'M3 19H1'],
+  share2: ['M18 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4z', 'M6 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4z', 'M18 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4z', 'm8 11 8-5', 'm8 13 8 5'],
+  clock: ['M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z', 'M12 6v6l4 2'],
 }
 
 export function Icon({ name, className }: { name: IconName; className?: string }) {

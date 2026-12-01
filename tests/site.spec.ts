@@ -113,7 +113,9 @@ test('language, theme, contact actions and expandable projects', async ({ page, 
 test('one-time downward reveal settles and does not reverse', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-  await expect(page.locator('#about')).not.toHaveClass(/reveal-pending/)
+  if (await page.locator('#about').evaluate((section) => section.getBoundingClientRect().top < innerHeight)) {
+    await expect(page.locator('#about')).not.toHaveClass(/reveal-pending/)
+  }
   const target = page.locator('#projects')
   await expect(target).toHaveClass(/reveal-pending/)
   expect(await target.locator('.unfold-inner').evaluate((node) => new DOMMatrixReadOnly(getComputedStyle(node).transform).m41)).toBeLessThan(0)

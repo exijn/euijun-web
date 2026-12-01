@@ -6,7 +6,7 @@ exijn.com은 한의준의 개인 프로필, 디지털 명함, 활동 기록과 �
 
 ## 정보 구조
 
-홈페이지 순서: Profile → About → Now → Main Projects → Journey → Side Projects → Open Source → Events & Community → Interests → Uses → Connect. Writing, Beyond Code, Gallery, Awards는 독립 공개 섹션으로 표시하지 않지만 기존 저장 콘텐츠는 유지한다. Uses는 기본 접힘 상태다. 오른쪽 데스크톱 목차와 모바일 헤더 목차는 실제 공개 섹션만 표시한다.
+홈페이지 순서: Profile → About → Portfolio → Now → Main Projects → Journey → Side Projects → Open Source → Events & Community → Interests → Uses → Connect. Writing, Beyond Code, Gallery, Awards는 독립 공개 섹션으로 표시하지 않지만 기존 저장 콘텐츠는 유지한다. Uses는 기본 접힘 상태다. 오른쪽 데스크톱 목차와 모바일 헤더 목차는 실제 공개 섹션만 표시한다. Portfolio는 PDF가 준비 중일 때 상태만 보여주며 보기·다운로드 작업은 제공하지 않는다.
 
 대표 프로젝트는 GOMS, Washer, GSMC, GSMSV, Poppy 순서다. 홈페이지에는 로고, 짧은 서비스 설명, 역할, 상태와 상세 이동을 표시한다. 각 프로젝트의 한국어 `/projects/:slug`와 영어 `/en/projects/:slug` 정적 페이지는 서비스 자체를 소개한다. 16:9 이미지와 선택적인 개요, 배경, 기능, 기술, 미디어, 다중 링크를 지원한다. 정보가 없으면 해당 선택 영역을 숨긴다. 승인받은 사실 외에 이용자 수, 운영 성과, 앱스토어 링크를 추측하지 않는다.
 
@@ -20,7 +20,7 @@ exijn.com은 한의준의 개인 프로필, 디지털 명함, 활동 기록과 �
 
 초기 화면은 애니메이션 없이 즉시 보인다. 아래로 처음 탐색할 때 새 섹션만 IntersectionObserver로 한 번 나타난다. 위로 이동하거나 재방문해도 사라지거나 다시 실행되지 않는다. JavaScript·Observer가 없거나 모션 감소 설정이면 콘텐츠는 그대로 보인다. 키보드 초점과 직접 앵커 이동도 숨김 상태를 해제한다.
 
-GitHub, LinkedIn, Instagram은 안전한 외부 링크다. Discord는 공개 사용자명 `e.jxn_2` 복사 동작이다. 공개 이메일 복사, 연락처 vCard, 공유, 포트폴리오 PDF 동작을 유지한다. 라이트·다크·시스템 테마와 한국어·영어를 지원한다.
+GitHub, LinkedIn, Instagram은 안전한 외부 링크다. Discord는 공개 사용자명 `e.jxn_2` 복사 동작이다. 프로필 카드의 오른쪽에 각 플랫폼 이름과 동작을 명시하고, 카드 안에 이메일 복사·연락처 vCard·공유 작업을 둔다. PDF 공개는 관리자의 명시적 상태 변경이 필요하다. 라이트·다크·시스템 테마와 한국어·영어를 지원하며 언어 전환 시 텍스트만 짧게 전환한다.
 
 관리자 `/manage`는 GitHub OAuth, 세션, CSRF, 이미지 검증, Blob PDF 검증, 변경 검토, SHA 충돌 방지, GitHub PR 게시 방식을 유지한다. 일반 콘텐츠 수정은 코드 편집 없이 가능해야 한다. 실제 OAuth와 Blob 작업은 합성 로컬 테스트와 운영 인증 확인을 구분한다.
 

@@ -22,7 +22,13 @@
     "portfolio": {
       "label": "",
       "url": "",
-      "updatedAt": ""
+      "updatedAt": "",
+      "title": "Developer Portfolio",
+      "titleEn": "Developer Portfolio",
+      "description": "프로젝트 경험, 기술적 성과 및 개발 활동을 정리한 포트폴리오입니다.",
+      "descriptionEn": "A portfolio covering my project experience, technical achievements, and development activities.",
+      "status": "preparing",
+      "defaultPath": "/portfolio/portfolio.pdf"
     },
     "roleEn": "Student · Backend Developer",
     "taglineEn": "I build and help run services people use.",

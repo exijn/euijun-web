@@ -41,8 +41,17 @@ export const waySchema = z.object({ ...base, title: required(100), sub: text(150
 
 const photoSchema = z.object({ image: imagePath('profile'), alt: text(200), altEn: text(200).optional() }).strict()
   .refine((value) => !value.image || Boolean(value.alt), { message: '사진 설명(alt)을 입력하세요.', path: ['alt'] })
-const portfolioSchema = z.object({ label: text(100), url: portfolioUrl, updatedAt: z.union([z.literal(''), z.iso.date()]) }).strict()
+export const defaultPortfolioPath = '/portfolio/portfolio.pdf'
+const portfolioSchema = z.object({
+  label: text(100), url: portfolioUrl, updatedAt: z.union([z.literal(''), z.iso.date()]),
+  title: text(100).optional(), titleEn: text(100).optional(), description: text(300).optional(), descriptionEn: text(300).optional(),
+  status: z.enum(['preparing', 'published', 'hidden']).optional(), defaultPath: z.literal(defaultPortfolioPath).optional(),
+}).strict()
   .refine((value) => !value.url || Boolean(value.label), { message: '포트폴리오 PDF 라벨을 입력하세요.', path: ['label'] })
+
+export type Portfolio = z.infer<typeof portfolioSchema>
+export const portfolioStatus = (value: Portfolio) => value.status ?? (value.url ? 'published' : 'preparing')
+export const portfolioDocumentUrl = (value: Portfolio) => portfolioStatus(value) === 'published' ? value.url || defaultPortfolioPath : ''
 
 export const contentSchema = z.object({
   schemaVersion: z.literal(3),
@@ -146,7 +155,7 @@ export function publicContent(content: SiteContent): SiteContent {
     openSource: { ...content.openSource, owned: content.openSource.owned?.filter((item) => item.published).map((item) => ({ ...item, links: item.links?.filter((link) => link.published) })), contributions: content.openSource.contributions.filter((item) => item.published && item.status !== 'reverted') },
     activities: content.activities.filter((item) => item.published),
     skills: content.skills.filter((item) => item.published),
-    profile: { ...content.profile, links: content.profile.links?.filter((item) => item.published) },
+    profile: { ...content.profile, links: content.profile.links?.filter((item) => item.published), portfolio: { ...content.profile.portfolio, url: portfolioStatus(content.profile.portfolio) === 'published' ? content.profile.portfolio.url : '' } },
     now: content.now?.filter((item) => item.published),
     writing: content.writing?.filter((item) => item.published),
     interests: content.interests?.filter((item) => item.published),

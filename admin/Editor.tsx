@@ -205,7 +205,7 @@ export function Editor() {
         access: 'public', handleUploadUrl: '/api/manage/blob-upload', headers: { 'X-CSRF-Token': csrf },
         onUploadProgress: ({ percentage }) => setPdfProgress(percentage),
       })
-      update({ ...content, profile: { ...content.profile, portfolio: { label: content.profile.portfolio.label || file.name.replace(/\.pdf$/i, ''), url: result.url, updatedAt: new Date().toISOString().slice(0, 10) } } })
+      update({ ...content, profile: { ...content.profile, portfolio: { ...content.profile.portfolio, label: content.profile.portfolio.label || file.name.replace(/\.pdf$/i, ''), url: result.url, updatedAt: new Date().toISOString().slice(0, 10) } } })
     } catch (error) { setErrors([error instanceof Error ? error.message : 'PDF 업로드에 실패했습니다.']) } finally { setPdfBusy(false) }
   }
   function exportDraft() {
@@ -263,6 +263,13 @@ export function Editor() {
               </div>
               <div className="upload-field">
                 <h3>포트폴리오 PDF</h3>
+                <p>기본 경로: /portfolio/portfolio.pdf. 공개 폴더의 파일은 준비 중에도 주소를 알면 직접 열 수 있습니다. 실제 비공개 문서를 여기에 두지 마세요.</p>
+                <label>공개 상태<select value={content.profile.portfolio.status ?? (content.profile.portfolio.url ? 'published' : 'preparing')} onChange={(event) => update({ ...content, profile: { ...content.profile, portfolio: { ...content.profile.portfolio, status: event.target.value as 'preparing' | 'published' | 'hidden' } } })}><option value="preparing">준비 중</option><option value="published">공개</option><option value="hidden">숨김</option></select></label>
+                <Field field={{ key: 'title', label: '제목 (한국어)' }} value={content.profile.portfolio.title ?? ''} change={(value) => update({ ...content, profile: { ...content.profile, portfolio: { ...content.profile.portfolio, title: String(value) } } })} />
+                <Field field={{ key: 'titleEn', label: '제목 (영어)' }} value={content.profile.portfolio.titleEn ?? ''} change={(value) => update({ ...content, profile: { ...content.profile, portfolio: { ...content.profile.portfolio, titleEn: String(value) } } })} />
+                <Field field={{ key: 'description', label: '설명 (한국어)' }} value={content.profile.portfolio.description ?? ''} change={(value) => update({ ...content, profile: { ...content.profile, portfolio: { ...content.profile.portfolio, description: String(value) } } })} />
+                <Field field={{ key: 'descriptionEn', label: '설명 (영어)' }} value={content.profile.portfolio.descriptionEn ?? ''} change={(value) => update({ ...content, profile: { ...content.profile, portfolio: { ...content.profile.portfolio, descriptionEn: String(value) } } })} />
+                <Field field={{ key: 'updatedAt', label: '최근 수정 날짜 (YYYY-MM-DD)' }} value={content.profile.portfolio.updatedAt} change={(value) => update({ ...content, profile: { ...content.profile, portfolio: { ...content.profile.portfolio, updatedAt: String(value) } } })} />
                 {!blobEnabled ? <p>스토리지 미설정 — 서버에 BLOB_READ_WRITE_TOKEN이 설정되지 않아 PDF 업로드를 사용할 수 없습니다. 나머지 편집 기능은 정상 동작합니다.</p> : <>
                   <label>PDF 업로드<input type="file" accept="application/pdf" disabled={pdfBusy} onChange={(event) => void uploadPortfolio(event.target.files?.[0])} /></label>
                   <p>최대 20 MB. 업로드는 서버를 거치지 않고 Blob 저장소로 바로 전송됩니다.</p>
@@ -271,7 +278,7 @@ export function Editor() {
                 {content.profile.portfolio.url && <>
                   <Field field={{ key: 'label', label: 'PDF 버튼 라벨' }} value={content.profile.portfolio.label} change={(value) => update({ ...content, profile: { ...content.profile, portfolio: { ...content.profile.portfolio, label: String(value) } } })} />
                   <p>등록일 {content.profile.portfolio.updatedAt || '—'} · <a href={content.profile.portfolio.url} target="_blank" rel="noopener noreferrer">현재 파일 보기 (새 탭)</a></p>
-                  {button('포트폴리오 PDF 빼기', () => update({ ...content, profile: { ...content.profile, portfolio: { label: '', url: '', updatedAt: '' } } }))}
+                  {button('업로드 덮어쓰기 해제 · 기본 경로 사용', () => update({ ...content, profile: { ...content.profile, portfolio: { ...content.profile.portfolio, url: '' } } }))}
                   <p>예전에 올린 PDF 파일은 자동으로 지워지지 않습니다.</p>
                 </>}
               </div>

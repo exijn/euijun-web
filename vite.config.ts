@@ -6,6 +6,7 @@ import { contentSchema, publicContent } from './shared/content.ts'
 import { renderMetadata } from './shared/metadata.ts'
 
 const siteContent = contentSchema.parse(JSON.parse(readFileSync('content/site.json', 'utf8')))
+if (!existsSync('public/portfolio/portfolio.pdf')) throw new Error('Missing default portfolio PDF')
 const detailProjects = siteContent.projects.filter((item) => item.published && item.detailEnabled && item.slug)
 const inputs: Record<string, string> = { main: resolve('index.html'), en: resolve('en/index.html') }
 for (const project of detailProjects) for (const language of ['ko', 'en']) {

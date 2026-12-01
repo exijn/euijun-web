@@ -27,6 +27,10 @@ test('private editor: keyboard, validation, CRUD, ordering, preview, review and 
   if (testInfo.project.name === '1440px') {
     await expect(page.getByLabel('PDF 업로드', { exact: true })).toBeVisible()
     await expect(page.getByText('스토리지 미설정')).toHaveCount(0)
+    await expect(page.getByLabel('공개 상태')).toHaveValue('preparing')
+    await page.getByLabel('제목 (한국어)').fill('Developer Portfolio')
+    await page.getByLabel('설명 (영어)').fill('A test portfolio description')
+    await page.getByLabel('공개 상태').selectOption('published')
     await page.getByLabel('사진 설명 (alt)', { exact: true }).fill('증명사진')
     await page.getByLabel('사진 업로드', { exact: true }).setInputFiles({ name: 'photo.png', mimeType: 'image/png', buffer: await png(8, 8) })
     await expect(page.locator('.upload-field').filter({ hasText: '증명사진' })).toContainText('새 사진 선택됨')
@@ -70,6 +74,7 @@ test('private editor: keyboard, validation, CRUD, ordering, preview, review and 
   if (testInfo.project.name === '1440px') {
     const previewRegion = page.getByRole('region', { name: '공개 화면 미리보기' })
     await expect(previewRegion.locator('.portrait-frame img')).toBeVisible()
+    await expect(previewRegion.locator('#portfolio a[href="/portfolio/portfolio.pdf"]')).toHaveCount(2)
     await page.getByRole('button', { name: 'English' }).click()
     await expect(previewRegion.getByRole('heading', { level: 1 })).toHaveText('EUIJUN HAN')
     await page.getByRole('button', { name: '다크' }).click()

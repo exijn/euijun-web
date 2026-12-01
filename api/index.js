@@ -161,7 +161,17 @@ var photoSchema = z.object({
 var portfolioSchema = z.object({
 	label: text(100),
 	url: portfolioUrl,
-	updatedAt: z.union([z.literal(""), z.iso.date()])
+	updatedAt: z.union([z.literal(""), z.iso.date()]),
+	title: text(100).optional(),
+	titleEn: text(100).optional(),
+	description: text(300).optional(),
+	descriptionEn: text(300).optional(),
+	status: z.enum([
+		"preparing",
+		"published",
+		"hidden"
+	]).optional(),
+	defaultPath: z.literal("/portfolio/portfolio.pdf").optional()
 }).strict().refine((value) => !value.url || Boolean(value.label), {
 	message: "포트폴리오 PDF 라벨을 입력하세요.",
 	path: ["label"]
@@ -913,6 +923,7 @@ var contentTypes = {
 	".svg": "image/svg+xml",
 	".ico": "image/x-icon",
 	".png": "image/png",
+	".pdf": "application/pdf",
 	".webp": "image/webp",
 	".avif": "image/avif",
 	".jpg": "image/jpeg",
@@ -978,7 +989,7 @@ function createHandler({ config, root = process.cwd(), fetcher = fetch, blobToke
 					if (!contentSchema.parse(JSON.parse(await readFile(resolve(root, "content/site.json"), "utf8"))).projects.some((item) => item.slug === detail[1] && item.detailEnabled && item.published)) throw new HttpError(404, "NOT_FOUND", "Not found");
 					return await serve(res, "dist", `/${path.startsWith("/en/") ? "en/" : ""}projects/${detail[1]}/index.html`, req.method === "HEAD");
 				}
-				if (!/^\/(?:$|en\/?$|index\.html$|favicon\.(?:svg|ico)$|favicon-(?:16x16|32x32)\.png$|apple-touch-icon\.png$|robots\.txt$|sitemap\.xml$|assets\/[a-zA-Z0-9_.-]+$|icons\/[a-zA-Z0-9_.-]+\.svg$|images\/[a-zA-Z0-9/_.-]+$|fonts\/[a-zA-Z0-9/_.-]+$)/.test(path) || path.includes("..") || path.includes("\\")) throw new HttpError(404, "NOT_FOUND", "Not found");
+				if (!/^\/(?:$|en\/?$|index\.html$|favicon\.(?:svg|ico)$|favicon-(?:16x16|32x32)\.png$|apple-touch-icon\.png$|portfolio\/portfolio\.pdf$|robots\.txt$|sitemap\.xml$|assets\/[a-zA-Z0-9_.-]+$|icons\/[a-zA-Z0-9_.-]+\.svg$|images\/[a-zA-Z0-9/_.-]+$|fonts\/[a-zA-Z0-9/_.-]+$)/.test(path) || path.includes("..") || path.includes("\\")) throw new HttpError(404, "NOT_FOUND", "Not found");
 				return await serve(res, "dist", path === "/" ? "/index.html" : path === "/en" || path === "/en/" ? "/en/index.html" : path, req.method === "HEAD");
 			}
 			res.setHeader("Cache-Control", "private, no-store, max-age=0");

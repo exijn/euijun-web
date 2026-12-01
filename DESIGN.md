@@ -22,7 +22,7 @@
 
 ## Layout
 
-The shared public container is 1232px wide at most, with 36px desktop side padding. The header, hero, sections, Connect, and footer share this boundary. Section headings sit above their content; the former permanent 190px label column and repeated labels are gone. General section padding is 46px above and 50px below; mobile uses 34px and 38px. About and Uses have their own smaller rhythms. Long prose retains a narrow reading measure. The hero portrait remains 3:4.
+The shared public container is 1232px wide at most, with 36px desktop side padding. The header, hero, sections, Connect, and footer share this boundary. Section headings sit above their content with one restrained line icon. General section padding is 67px above and 72px below; mobile uses 43px and 48px. About and Uses have their own rhythms. Long prose retains a narrow reading measure. The hero portrait remains 3:4. The desktop profile card groups identity and labeled social rows, with Copy, ContactRound, and Share2 actions inside its lower edge. On mobile the social rows form two columns when space permits.
 
 Main projects are editorial rows with a 52px square logo, one coherent information group, and a stable detail link. No visible row number is used. Side projects retain two columns on desktop but place each description below its name. Now and Events use two columns where space permits; Interests uses up to three. Uses remains collapsed by default.
 
@@ -35,6 +35,8 @@ The homepage and detail pages share ThemeSelector: System, Light, and Dark are d
 ## Motion: one-time exploration
 
 The first viewport is immediately visible. The lightweight IntersectionObserver reveal affects only an inner content group, entering left to right by 20px on desktop and 9px on mobile over 400ms. The full-width section surface does not move. New animation starts only during downward exploration; skipped or visible content settles instantly on upward travel. Already revealed sections do not replay on theme or language changes. Direct anchors, focus, history restoration, reduced-motion preference, printing, and missing Observer support leave content available. GSAP and continuous scroll-linked motion are absent.
+
+Language selection fades localized text out over 115ms with a 5px upward offset, then fades the new text in over 180ms. Portraits, project images, icons, surfaces, dividers, and the TOC rail stay in place. Rapid choices cancel pending timers; reduced-motion selection applies immediately. The Portfolio section follows About and uses the fixed `/portfolio/portfolio.pdf` asset only after an explicit published state. Preparing shows a status without an active PDF link. Uploaded Blob PDFs may override the fixed path; removing the override restores it. Files in `public/` remain directly accessible even when the UI is preparing.
 
 The browser icon is a minimal monochrome head-and-shoulders silhouette, not initials. public/favicon.svg is the source. npm run icons:generate produces 16/32px PNGs, a two-size ICO, and a 180px Apple touch icon. The site has no PWA manifest. Icon links use ?v=2 to distinguish them from the earlier cached design.
 

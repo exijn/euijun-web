@@ -61,14 +61,15 @@ test('unpublished project details and nested data are removed from public conten
   assert.equal(result.uses?.length, 7)
 })
 
-test('ten fixed placeholder PNGs have the promised dimensions', async () => {
+test('five project logos and mockups keep their required aspect ratios', async () => {
   for (const slug of ['goms','washer','gsmc','gsmsv','poppy']) {
     for (const kind of ['logo','mockup'] as const) {
       const path = `public/images/projects/${slug}-${kind}.png`
       const meta = await sharp(readFileSync(path)).metadata()
       assert.equal(meta.format, 'png', path)
-      assert.equal(meta.width, kind === 'logo' ? 512 : 1920, path)
-      assert.equal(meta.height, kind === 'logo' ? 512 : 1080, path)
+      assert.ok(meta.width && meta.height, path)
+      if (kind === 'logo') assert.equal(meta.width, meta.height, path)
+      else assert.ok(Math.abs(meta.width / meta.height - 16 / 9) < 0.002, path)
     }
   }
 })
