@@ -74,6 +74,9 @@ test('private editor: keyboard, validation, CRUD, ordering, preview, review and 
     await expect(previewRegion.getByRole('heading', { level: 1 })).toHaveText('EUIJUN HAN')
     await page.getByRole('button', { name: '다크' }).click()
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+    await previewRegion.locator('.editor-preview-tools select').selectOption('goms')
+    await expect(previewRegion.getByRole('heading', { level: 1 })).toHaveText('GOMS')
+    await expect(previewRegion.locator('.project-mockup img')).toHaveAttribute('src', '/images/projects/goms-mockup.png')
   }
   await page.getByRole('button', { name: '편집으로 돌아가기' }).click()
   await page.getByRole('button', { name: '소개·연락처', exact: true }).click()

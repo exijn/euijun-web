@@ -56,7 +56,13 @@ export function createHandler({ config, root = process.cwd(), fetcher = fetch, b
       const privateRoute = path === '/manage' || path.startsWith('/manage/') || path.startsWith('/api/') || path.startsWith('/auth/') || path.startsWith('/private-assets/')
       if (!privateRoute) {
         if (!['GET', 'HEAD'].includes(req.method ?? '')) throw new HttpError(405, 'METHOD', 'Method not allowed')
-        if (!/^\/(?:$|en\/?$|index\.html$|favicon\.svg$|robots\.txt$|sitemap\.xml$|assets\/[a-zA-Z0-9_.-]+$|images\/[a-zA-Z0-9/_.-]+$|fonts\/[a-zA-Z0-9/_.-]+$)/.test(path) || path.includes('..') || path.includes('\\')) throw new HttpError(404, 'NOT_FOUND', 'Not found')
+        const detail = path.match(/^\/(?:en\/)?projects\/([a-z0-9-]+)\/?$/)
+        if (detail) {
+          const content = contentSchema.parse(JSON.parse(await readFile(resolve(root, 'content/site.json'), 'utf8')))
+          if (!content.projects.some((item) => item.slug === detail[1] && item.detailEnabled && item.published)) throw new HttpError(404, 'NOT_FOUND', 'Not found')
+          return await serve(res, 'dist', `/${path.startsWith('/en/') ? 'en/' : ''}projects/${detail[1]}/index.html`, req.method === 'HEAD')
+        }
+        if (!/^\/(?:$|en\/?$|index\.html$|favicon\.svg$|robots\.txt$|sitemap\.xml$|assets\/[a-zA-Z0-9_.-]+$|icons\/[a-zA-Z0-9_.-]+\.svg$|images\/[a-zA-Z0-9/_.-]+$|fonts\/[a-zA-Z0-9/_.-]+$)/.test(path) || path.includes('..') || path.includes('\\')) throw new HttpError(404, 'NOT_FOUND', 'Not found')
         return await serve(res, 'dist', path === '/' ? '/index.html' : path === '/en' || path === '/en/' ? '/en/index.html' : path, req.method === 'HEAD')
       }
       res.setHeader('Cache-Control', 'private, no-store, max-age=0')

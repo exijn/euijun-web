@@ -1,59 +1,37 @@
-# Design — A profile in motion
+﻿# Design — Content V2
 
-## Direction
+## 방향
 
-Soft monochrome with the business card colors. The portrait, name, short introduction, and actions assemble on entry. Subsequent sections unfold into a restrained editorial page. Motion adds continuity to reading; the page is complete without it. Attio informed the layered timing, typography, and reversible scroll progression, not the site's graphics, copy, or layout.
+명함 QR에서 출발하는 개인 프로필과 서비스 쇼케이스. 홈페이지는 편집형 행과 간결한 목록을 사용한다. 다섯 상세 페이지는 같은 템플릿으로 프로젝트 자체를 설명한다. Pretendard의 한국어 가독성, 3:4 인물 사진, 기존 명함 색상 `#DCE2F0`, `#53586A`, `#282C36`을 유지한다. 실제 서비스 화면이 도착하기 전에는 명확히 PLACEHOLDER로 표시한 PNG를 쓴다.
 
-## Tokens
+## 색상
 
-| Token | Light | Dark | Use |
-| --- | --- | --- | --- |
-| Background | `#EDEEF0` | `#26272B` | Page and browser theme color |
-| Surface | `#F7F7F8` | `#303137` | Controls and hero base |
-| Secondary surface | `#E4E6EA` | `#393B42` | Hover and quiet layers |
-| Text | `#282C36` | `#E5E7EB` | Main copy |
-| Muted | `#606570` | `#BDC0C9` | Supporting copy |
-| Line | `#D5D7DC` | `#454750` | Dividers |
-| Brand pale | `#DCE2F0` | `#DCE2F0` | Hero in light mode, focus and type accents in dark mode |
-| Brand surface | `#DCE2F0` | `#434958` | Profile and owned open source |
-| Brand slate | `#53586A` | `#53586A` | Contact area, actions and scroll accents |
-| Brand ink | `#282C36` | `#282C36` | Text on pale brand |
+| 용도 | 라이트 | 다크 |
+| --- | --- | --- |
+| 배경 | `#EDEEF0` | `#17181B` |
+| 기본 표면 | `#F7F7F8` | `#222328` |
+| 보조 표면 | `#E4E6EA` | `#2B2D33` |
+| 경계 | `#D5D7DC` | `#34363D` |
+| 주 텍스트 | `#282C36` | `#E5E7EB` |
+| 보조 텍스트 | `#606570` | `#BDC0C9` |
+| 브랜드 밝은 색 | `#DCE2F0` | `#DCE2F0` |
+| 브랜드 표면 | `#DCE2F0` | `#303543` |
+| 브랜드 슬레이트 | `#53586A` | `#53586A` |
 
-The page is mostly neutral. Pale brand color anchors the light profile and owned open-source item; a slate-derived surface fills those roles in dark mode. Slate also anchors contact, the portfolio action, timeline markers, and scroll-linked lines. Public color tokens live in `src/profile.css`; the older global sheet still supports legacy/admin elements and loads before the public sheet. Explicit dark and system dark share the same public variables, including hover and label colors. No gradient, glow, glass, heavy shadow, decorative logo, or repetitive card grid.
+공개 토큰은 `src/profile.css`에 둔다. 첫 페인트 테마는 HTML 인라인 설정 스크립트가 저장 선호도를 적용한다. `src/ProfileSite.tsx`와 `src/ProjectDetail.tsx`가 시스템 변경 및 브라우저 theme-color를 갱신한다. 관리자 미리보기는 같은 공개 스타일을 사용한다.
 
-## Typography and layout
+## 레이아웃
 
-Self-hosted Pretendard, with Korean first. The font subset is regenerated with `npm run fonts:subset` when UI or content text changes. The content width is 1040px including side padding, with a narrower reading column inside editorial sections. The 3:4 portrait is 174px wide on laptop and 104–122px on mobile. The original square source is preserved; the derived portrait is a center crop with no face retouch or stretch.
+홈페이지 콘텐츠 폭은 최대 1040px이다. 프로필은 모바일에서 사진과 이름을 나란히 놓고 핵심 동작을 바로 아래에 둔다. 대표 프로젝트는 1:1 로고가 있는 행, 작은 프로젝트는 두 열 또는 한 열의 접을 수 있는 목록이다. Now는 데스크톱 두 열, 모바일 한 열이다. Uses는 기본 접힘 상태다. 상세 페이지 목업은 항상 16:9 공간을 예약한다. 이미지에는 `object-fit: contain`을 사용해 늘어나지 않게 한다.
 
-On phones the identity sits beside the portrait, while the introduction and actions span the width below. On laptops the portrait, identity, and primary actions occupy one compact profile composition. Service rows, a light timeline, and a compact expandable side-project list provide distinct section rhythms.
+데스크톱 목차는 약식 선 표시로 고정하며, 포커스 또는 해당 항목 호버 시 라벨을 보인다. 좁은 화면에서는 헤더의 목차 버튼으로 대체한다. 메뉴는 본문 배치를 밀지 않고 겹쳐 표시한다. `aria-current`는 현재 섹션을 가리킨다.
 
-## Motion Design V3
+## 모션 — 한 번만 나타나는 탐색
 
-The motion direction is scroll-driven assembly → stable reading → disassembly. Each scene has a natural-flow trigger and an untransformed measurement boundary. The same scrubbed timeline maps scroll position to state, so reverse scrolling retraces the scene instead of relying on one-way entrance state. There is no pinning, snapping, scroll hijacking, or animated document height.
+예전 Motion V3/V4의 GSAP·ScrollTrigger 연속 결합·분리와 첫 화면 진입 연출은 제거했다. 초기 뷰포트는 즉시 정지 상태로 보인다. `src/motion/useOneTimeReveal.ts`는 아래에 있는 섹션만 관찰하고, 방문 중 처음 아래로 탐색할 때 24px(모바일 10px)의 수평 이동을 약 430ms에 한 번 실행한다. 텍스트 대비를 유지하기 위해 섹션 불투명도는 낮추지 않는다. 이전 섹션으로 돌아가도 상태는 유지된다. 스크롤 위치를 빠르게 건너뛰거나 직접 앵커로 이동하면 이동 상태를 해제한다. Observer가 없거나 초기화하지 못해도 기본 CSS는 콘텐츠를 숨기지 않는다.
 
-The existing CSS entrance sequence remains responsible for the first 700–1000ms: header, expanding hero surface, masked 3:4 portrait, masked name, staggered identity, links, and actions. The page is readable and usable from first paint. Scroll motion uses GSAP 3.15.1 with ScrollTrigger; `src/motion/useProfileMotion.ts` loads the engine asynchronously, and `src/motion/engine.ts` scopes all timelines to the profile root with `gsap.context()`. The engine is split into a lazy Vite chunk so the QR landing path does not pay its transfer cost before mount. ScrollTrigger's scrubbed timelines use no smoothing lag, keeping states tied to the current scroll position.
+`prefers-reduced-motion`에서는 모든 reveal 변형을 제거한다. 포커스가 들어온 섹션도 강제로 보인다. 인물 사진과 글자는 스크롤 중 이동하지 않는다. 버튼과 disclosure의 사용자 작동 피드백만 유지한다. GSAP 의존성과 이전 모션 엔진 파일은 제거했다.
 
-Scene choreography is intentionally distinct:
+## 접근성과 운영
 
-- **Hero:** portrait, name, supporting identity, introduction, individual social links, and actions follow separate paths as the profile leaves view; the pale surface contracts with a clipped edge. Returning to the top restores the settled composition.
-- **About and other editorial sections:** section labels approach from the reading edge; headings reveal vertically; paragraphs and list items move on their own shorter timelines. A brand rule grows and recedes with its section.
-- **Projects:** each row is its own trigger. Number/name, service description, metadata, and links assemble from left, below, and right. Row rules and accent markers grow with the row, then retract as the row exits.
-- **Journey:** dates and descriptions move from opposite directions. The line draws in proportion to section progress and timeline markers connect in sequence.
-- **Side projects:** native `details/summary` semantics remain. A cancellable Web Animations API height transition handles both opening and closing; `aria-expanded` tracks the control state. Layout changes schedule a safe ScrollTrigger refresh.
-- **Open source and contact:** owned work uses a restrained clipped brand surface; representative contribution links settle individually. The contact scene assembles without an exit phase at the bottom edge.
-
-Desktop movement tokens: hero ±25–56px, major section 20–48px, project labels ±34–52px, project descriptions 20px, links ±35–52px, timeline columns ±46px. Mobile uses 8–17px lateral travel and 16–26px vertical travel. Micro feedback remains 180ms; the entrance uses overlapping 460–820ms CSS timings; side-project expansion uses 320ms. `cubic-bezier(.16, 1, .3, 1)` remains the CSS settle curve. Scroll timelines use linear easing because their progress is directly scrubbed by position.
-
-Responsive timelines are rebuilt at the 700px composition breakpoint. A `ResizeObserver`, portrait load, font readiness, language change, reduced-motion preference change, and explicit side-project layout event refresh the scoped setup. Each React effect reverts only its own GSAP context and removes its observers/listeners; StrictMode may mount and clean the same context safely. The editor preview uses the same renderer and a root-scoped context, with the document viewport as its scroller.
-
-At `prefers-reduced-motion: reduce`, the engine does not initialize. CSS removes the intro masks/transitions and restores complete, visible content. Focus inside a scene overrides transformed/hidden presentation for that scene. Important links are never disabled or removed from the accessibility tree. Readable text uses translation and opacity only; no text `scaleY` is used.
-
-The mobile-first implementation avoids per-frame application code and React scroll rerenders. ScrollTrigger batches scroll processing and updates timelines against stable section/row geometry. Transforms, opacity, one masked hero surface, and a clipped owned-project surface carry the motion. The lazy GSAP chunk is approximately 118KB raw / 46.1KB gzip; the public entry chunk remains approximately 349KB raw / 108.4KB gzip. Recheck these values after dependency or asset changes.
-
-## Interaction and accessibility
-
-The header is name-only, with compact section navigation, KO/EN controls, and a Light/Dark/System selector. Its background changes on scroll while its height stays fixed to avoid layout shifts. Language switching preserves the current reading section's position. Mobile navigation is a small expandable list. Focus rings, 44px-class actions, semantic headings, native `<details>` side projects, status feedback, safe external links, and reduced-motion behavior are required. The first viewport remains useful while the entrance animation plays.
-
-## Localization and publication
-
-Korean `/` and English `/en` are separate static HTML entry points produced by Vite, each with title, description, canonical, hreflang, Open Graph, and JSON-LD metadata. Client language switching updates visible copy and metadata without a full-page jump. All published content is validated in `shared/content.ts`; optional new fields allow older version-3 content to load without dropping its verified data. Editors should enter both language fields before publishing a new item. Admin authentication and private-bundle boundaries are unchanged.
+섹션 순서와 헤딩 구조, 스킵 링크, 상태 메시지, 3:4 사진 alt, 1:1 로고와 16:9 목업, 안전한 외부 링크, native details, 키보드 목차, 모션 감소, 두 언어의 UI 문구를 유지한다. 사이트맵과 정적 HTML 메타데이터는 게시된 프로젝트 상세 경로를 포함한다. 이미지를 교체한 뒤에는 빌드와 배포가 필요하다. 실제 이미지와 상세 설명이 오기 전에는 선택 항목을 비워 두며 허위 내용을 넣지 않는다.

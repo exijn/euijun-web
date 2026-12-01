@@ -31,12 +31,46 @@ var requiredUrl = (max = 500) => text(max).min(1, "필수 항목입니다.").ref
 var id = z.string().regex(/^[a-z0-9][a-z0-9-]{0,39}$/, "ID는 영문 소문자·숫자·하이픈 40자 이내입니다.");
 var imagePath = (prefix) => z.string().max(200).refine((value) => !value || new RegExp(`^/images/${prefix}/[a-z0-9/_-]+\\.(webp|avif|png|jpe?g)$`).test(value), "이미지 경로를 확인하세요.");
 var image = imagePath("projects");
-var color = z.string().regex(/^#[0-9a-f]{6}$/i, "색상은 #rrggbb 형식의 16진수입니다.");
-var portfolioUrl = z.string().max(500).refine((value) => !value || /^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\/portfolio\/[a-zA-Z0-9/_.-]+\.pdf$/.test(value), "Vercel Blob의 portfolio/ 경로 PDF 주소만 허용합니다.");
+var eventImage = z.string().max(200).refine((value) => !value || /^\/images\/(?:events|projects)\/[a-z0-9/_-]+\.(?:webp|avif|png|jpe?g)$/.test(value), "행사 이미지 경로를 확인하세요.");
 var base = {
 	id,
 	published: z.boolean()
 };
+var localizedItem = {
+	title: required(150),
+	titleEn: required(150),
+	description: text(600),
+	descriptionEn: text(600)
+};
+var projectLinkSchema = z.object({
+	...base,
+	type: z.enum([
+		"website",
+		"app-store",
+		"google-play",
+		"github-server",
+		"github-web",
+		"github-app",
+		"github-agent",
+		"github-other",
+		"documentation",
+		"demo",
+		"other"
+	]),
+	label: required(100),
+	labelEn: text(100),
+	url: requiredUrl()
+}).strict();
+var mediaSchema = z.object({
+	...base,
+	image,
+	alt: required(200),
+	altEn: text(200),
+	caption: text(300),
+	captionEn: text(300)
+}).strict();
+var color = z.string().regex(/^#[0-9a-f]{6}$/i, "색상은 #rrggbb 형식의 16진수입니다.");
+var portfolioUrl = z.string().max(500).refine((value) => !value || /^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\/portfolio\/[a-zA-Z0-9/_.-]+\.pdf$/.test(value), "Vercel Blob의 portfolio/ 경로 PDF 주소만 허용합니다.");
 var projectSchema = z.object({
 	...base,
 	name: required(60),
@@ -48,6 +82,44 @@ var projectSchema = z.object({
 	category: z.enum(["main", "side"]).optional(),
 	headlineEn: text(150).optional(),
 	roleEn: text(150).optional(),
+	slug: id.optional(),
+	detailEnabled: z.boolean().optional(),
+	logo: image.optional(),
+	logoAlt: text(200).optional(),
+	logoAltEn: text(200).optional(),
+	mockup: image.optional(),
+	mockupAlt: text(200).optional(),
+	mockupAltEn: text(200).optional(),
+	overview: text(2e3).optional(),
+	overviewEn: text(2e3).optional(),
+	background: text(2e3).optional(),
+	backgroundEn: text(2e3).optional(),
+	platforms: z.array(z.enum([
+		"web",
+		"android",
+		"ios",
+		"desktop",
+		"robot",
+		"other"
+	])).max(6).optional(),
+	teamSize: text(80).optional(),
+	teamSizeEn: text(80).optional(),
+	features: z.array(z.object({
+		...base,
+		...localizedItem,
+		icon: text(50).optional(),
+		image: image.optional(),
+		imageAlt: text(200).optional(),
+		imageAltEn: text(200).optional(),
+		status: text(80).optional(),
+		statusEn: text(80).optional()
+	}).strict().refine((value) => !value.image || Boolean(value.imageAlt), {
+		message: "기능 이미지 설명이 필요합니다.",
+		path: ["imageAlt"]
+	})).max(12).optional(),
+	links: z.array(projectLinkSchema).max(20).optional(),
+	media: z.array(mediaSchema).max(12).optional(),
+	demoVideoUrl: link.optional(),
 	statusEn: text(60).optional(),
 	period: text(80).optional(),
 	serviceUrl: link.optional(),
@@ -126,7 +198,9 @@ var contentSchema = z.object({
 			labelEn: required(80),
 			description: text(160),
 			descriptionEn: text(160),
-			url: required(500),
+			url: text(500),
+			username: text(100).optional(),
+			action: z.enum(["link", "copy"]).optional(),
 			icon: z.enum([
 				"github",
 				"linkedin",
@@ -136,7 +210,7 @@ var contentSchema = z.object({
 				"instagram",
 				"discord"
 			]).optional()
-		}).strict().refine((item) => item.platform === "email" ? /^mailto:[^\s@?]+@[^\s@?]+\.[^\s@?]+$/.test(item.url) : requiredUrl().safeParse(item.url).success, {
+		}).strict().refine((item) => item.action === "copy" ? Boolean(item.username) && !item.url : item.platform === "email" ? /^mailto:[^\s@?]+@[^\s@?]+\.[^\s@?]+$/.test(item.url) : requiredUrl().safeParse(item.url).success, {
 			message: "이메일은 mailto:주소, 다른 링크는 안전한 https:// 주소를 입력하세요.",
 			path: ["url"]
 		})).max(20).optional(),
@@ -156,16 +230,26 @@ var contentSchema = z.object({
 		photo: photoSchema,
 		portfolio: portfolioSchema
 	}).strict(),
-	projects: z.array(projectSchema).max(12),
+	projects: z.array(projectSchema).max(30),
 	ways: z.array(waySchema).max(6),
 	openSource: z.object({
 		checkedAt: z.iso.date(),
+		verifiedCount: z.number().int().nonnegative().optional(),
+		displayThreshold: z.enum([
+			"5+",
+			"10+",
+			"20+",
+			"30+",
+			"50+"
+		]).optional(),
+		representativeIds: z.array(id).max(10).optional(),
 		owned: z.array(z.object({
 			...base,
 			name: required(100),
 			description: required(300),
 			descriptionEn: required(300),
-			url: requiredUrl()
+			url: requiredUrl(),
+			links: z.array(projectLinkSchema).max(10).optional()
 		}).strict()).max(10).optional(),
 		contributions: z.array(z.object({
 			...base,
@@ -202,6 +286,38 @@ var contentSchema = z.object({
 		descriptionEn: text(400)
 	}).strict()).max(8).optional(),
 	nowUpdatedAt: z.union([z.literal(""), z.iso.date()]).optional(),
+	about: z.object({
+		heading: required(200),
+		headingEn: required(200),
+		introduction: required(800),
+		introductionEn: required(800),
+		identity: z.array(z.object({
+			...base,
+			...localizedItem,
+			icon: text(50)
+		}).strict()).max(6),
+		leadership: z.array(z.object({
+			...base,
+			...localizedItem
+		}).strict()).max(6)
+	}).strict().optional(),
+	events: z.array(z.object({
+		...base,
+		...localizedItem,
+		year: z.number().int().min(2e3).max(2100),
+		role: required(150),
+		roleEn: required(150),
+		image: eventImage.optional(),
+		imageAlt: text(200).optional(),
+		imageAltEn: text(200).optional(),
+		url: link.optional()
+	}).strict()).max(30).optional(),
+	uses: z.array(z.object({
+		...base,
+		name: required(100),
+		nameEn: required(100),
+		items: z.array(required(80)).min(1).max(30)
+	}).strict()).max(20).optional(),
 	writing: z.array(z.object({
 		...base,
 		title: required(180),
@@ -216,7 +332,8 @@ var contentSchema = z.object({
 		title: required(100),
 		titleEn: required(100),
 		description: text(300),
-		descriptionEn: text(300)
+		descriptionEn: text(300),
+		icon: text(50).optional()
 	}).strict()).max(12).optional(),
 	skills: z.array(z.object({
 		...base,
@@ -224,6 +341,17 @@ var contentSchema = z.object({
 		items: z.array(required(60)).min(1).max(20)
 	}).strict()).max(8)
 }).strict().superRefine((content, ctx) => {
+	if (Number.parseInt(content.openSource.displayThreshold ?? "0", 10) > (content.openSource.verifiedCount ?? 0)) ctx.addIssue({
+		code: "custom",
+		path: ["openSource", "displayThreshold"],
+		message: "표시 하한은 확인된 병합 PR 수를 넘을 수 없습니다."
+	});
+	const representative = content.openSource.representativeIds ?? [];
+	if (new Set(representative).size !== representative.length || representative.some((id) => !content.openSource.contributions.some((item) => item.id === id && item.status === "merged" && item.published))) ctx.addIssue({
+		code: "custom",
+		path: ["openSource", "representativeIds"],
+		message: "대표 기여는 중복 없는 공개 병합 PR ID여야 합니다."
+	});
 	for (const [path, items] of [
 		[["projects"], content.projects],
 		[["ways"], content.ways],
@@ -234,7 +362,11 @@ var contentSchema = z.object({
 		[["openSource", "owned"], content.openSource.owned ?? []],
 		[["now"], content.now ?? []],
 		[["writing"], content.writing ?? []],
-		[["interests"], content.interests ?? []]
+		[["interests"], content.interests ?? []],
+		[["events"], content.events ?? []],
+		[["uses"], content.uses ?? []],
+		[["about", "identity"], content.about?.identity ?? []],
+		[["about", "leadership"], content.about?.leadership ?? []]
 	]) {
 		const ids = /* @__PURE__ */ new Set();
 		items.forEach((item, index) => {
@@ -250,8 +382,80 @@ var contentSchema = z.object({
 			ids.add(item.id);
 		});
 	}
+	content.openSource.owned?.forEach((item, index) => {
+		const ids = /* @__PURE__ */ new Set();
+		item.links?.forEach((link, linkIndex) => {
+			if (ids.has(link.id)) ctx.addIssue({
+				code: "custom",
+				path: [
+					"openSource",
+					"owned",
+					index,
+					"links",
+					linkIndex,
+					"id"
+				],
+				message: "ID가 중복되었습니다."
+			});
+			ids.add(link.id);
+		});
+	});
 	content.projects.forEach((project, projectIndex) => {
-		for (const [key, items] of [["screenshots", project.screenshots], ["documents", project.documents]]) {
+		if (project.detailEnabled && !project.slug) ctx.addIssue({
+			code: "custom",
+			path: [
+				"projects",
+				projectIndex,
+				"slug"
+			],
+			message: "상세 페이지에는 slug가 필요합니다."
+		});
+		if (project.published && project.detailEnabled && project.slug && ![
+			"goms",
+			"washer",
+			"gsmc",
+			"gsmsv",
+			"poppy"
+		].includes(project.slug) && (!project.logo || !project.mockup)) ctx.addIssue({
+			code: "custom",
+			path: [
+				"projects",
+				projectIndex,
+				"mockup"
+			],
+			message: "기본 자리표시자가 없는 상세 페이지에는 로고와 목업이 필요합니다."
+		});
+		if (project.slug && content.projects.some((other, index) => index !== projectIndex && other.slug === project.slug)) ctx.addIssue({
+			code: "custom",
+			path: [
+				"projects",
+				projectIndex,
+				"slug"
+			],
+			message: "프로젝트 경로가 중복되었습니다."
+		});
+		const urls = [
+			project.github,
+			project.serviceUrl,
+			project.demoVideoUrl,
+			...(project.links ?? []).map((item) => item.url)
+		].filter(Boolean);
+		if (new Set(urls).size !== urls.length) ctx.addIssue({
+			code: "custom",
+			path: [
+				"projects",
+				projectIndex,
+				"links"
+			],
+			message: "프로젝트 링크 URL이 중복되었습니다."
+		});
+		for (const [key, items] of [
+			["screenshots", project.screenshots],
+			["documents", project.documents],
+			["links", project.links ?? []],
+			["features", project.features ?? []],
+			["media", project.media ?? []]
+		]) {
 			const ids = /* @__PURE__ */ new Set();
 			items.forEach((item, index) => {
 				if (ids.has(item.id)) ctx.addIssue({
@@ -481,6 +685,14 @@ var RESIZE = {
 		width: 1600,
 		height: 900
 	},
+	projectLogo: {
+		width: 512,
+		height: 512
+	},
+	projectMockup: {
+		width: 1920,
+		height: 1080
+	},
 	projectScreenshot: {
 		width: 1600,
 		height: 1600
@@ -490,16 +702,18 @@ var uploadItemSchema = z.object({
 	kind: z.enum([
 		"profilePhoto",
 		"projectImage",
-		"projectScreenshot"
+		"projectScreenshot",
+		"projectLogo",
+		"projectMockup"
 	]),
 	projectId: z.string().regex(/^[a-z0-9-]{1,40}$/).optional(),
 	screenshotId: z.string().regex(/^[a-z0-9-]{1,40}$/).optional(),
-	data: z.string().max(18e5).regex(/^[A-Za-z0-9+/]+={0,2}$/)
+	data: z.string().max(28e5).regex(/^[A-Za-z0-9+/]+={0,2}$/)
 }).strict();
 var inputSchema = z.object({
 	baseSha: z.string().regex(/^[a-f0-9]{40}$/),
 	content: contentSchema,
-	uploads: z.array(uploadItemSchema).max(6),
+	uploads: z.array(uploadItemSchema).max(16),
 	reviewToken: z.string().max(4096).optional()
 }).strict();
 function differences(before, after, path = "") {
@@ -523,7 +737,7 @@ async function prepare(value, blobToken = null, fetcher = fetch) {
 	const files = [];
 	const seen = /* @__PURE__ */ new Set();
 	for (const upload of input.uploads) {
-		const dedupeKey = upload.kind === "profilePhoto" ? "profilePhoto" : upload.kind === "projectImage" ? `projectImage:${upload.projectId}` : `projectScreenshot:${upload.projectId}:${upload.screenshotId}`;
+		const dedupeKey = upload.kind === "profilePhoto" ? "profilePhoto" : `${upload.kind}:${upload.projectId}:${upload.screenshotId ?? ""}`;
 		if (seen.has(dedupeKey)) throw new HttpError(422, "IMAGE_TARGET", "같은 이미지 대상에 중복된 업로드가 있습니다.");
 		seen.add(dedupeKey);
 		const bytes = Buffer.from(upload.data, "base64");
@@ -553,6 +767,8 @@ async function prepare(value, blobToken = null, fetcher = fetch) {
 				"avif",
 				"heif"
 			].includes(meta.format ?? "") || (meta.pages ?? 1) > 1) throw new Error("Invalid format");
+			const targetRatio = upload.kind === "projectLogo" ? 1 : upload.kind === "projectMockup" ? 16 / 9 : null;
+			if (targetRatio && (!meta.width || !meta.height || Math.abs(meta.width / meta.height - targetRatio) > .02)) throw new Error("Invalid aspect ratio");
 			const bounds = RESIZE[upload.kind];
 			data = await image.rotate().resize({
 				width: bounds.width,
@@ -574,6 +790,8 @@ async function prepare(value, blobToken = null, fetcher = fetch) {
 			const project = content.projects.find((item) => item.id === upload.projectId);
 			if (!project) throw new HttpError(422, "IMAGE_PROJECT", "이미지의 프로젝트 ID를 찾을 수 없습니다.");
 			if (upload.kind === "projectImage") project.image = publicPath;
+			else if (upload.kind === "projectLogo") project.logo = publicPath;
+			else if (upload.kind === "projectMockup") project.mockup = publicPath;
 			else {
 				const shot = project.screenshots.find((item) => item.id === upload.screenshotId);
 				if (!shot) throw new HttpError(422, "IMAGE_PROJECT", "이미지의 캡처 항목을 찾을 수 없습니다.");
@@ -754,7 +972,12 @@ function createHandler({ config, root = process.cwd(), fetcher = fetch, blobToke
 			const path = decodeURIComponent(url.pathname);
 			if (!(path === "/manage" || path.startsWith("/manage/") || path.startsWith("/api/") || path.startsWith("/auth/") || path.startsWith("/private-assets/"))) {
 				if (!["GET", "HEAD"].includes(req.method ?? "")) throw new HttpError(405, "METHOD", "Method not allowed");
-				if (!/^\/(?:$|en\/?$|index\.html$|favicon\.svg$|robots\.txt$|sitemap\.xml$|assets\/[a-zA-Z0-9_.-]+$|images\/[a-zA-Z0-9/_.-]+$|fonts\/[a-zA-Z0-9/_.-]+$)/.test(path) || path.includes("..") || path.includes("\\")) throw new HttpError(404, "NOT_FOUND", "Not found");
+				const detail = path.match(/^\/(?:en\/)?projects\/([a-z0-9-]+)\/?$/);
+				if (detail) {
+					if (!contentSchema.parse(JSON.parse(await readFile(resolve(root, "content/site.json"), "utf8"))).projects.some((item) => item.slug === detail[1] && item.detailEnabled && item.published)) throw new HttpError(404, "NOT_FOUND", "Not found");
+					return await serve(res, "dist", `/${path.startsWith("/en/") ? "en/" : ""}projects/${detail[1]}/index.html`, req.method === "HEAD");
+				}
+				if (!/^\/(?:$|en\/?$|index\.html$|favicon\.svg$|robots\.txt$|sitemap\.xml$|assets\/[a-zA-Z0-9_.-]+$|icons\/[a-zA-Z0-9_.-]+\.svg$|images\/[a-zA-Z0-9/_.-]+$|fonts\/[a-zA-Z0-9/_.-]+$)/.test(path) || path.includes("..") || path.includes("\\")) throw new HttpError(404, "NOT_FOUND", "Not found");
 				return await serve(res, "dist", path === "/" ? "/index.html" : path === "/en" || path === "/en/" ? "/en/index.html" : path, req.method === "HEAD");
 			}
 			res.setHeader("Cache-Control", "private, no-store, max-age=0");

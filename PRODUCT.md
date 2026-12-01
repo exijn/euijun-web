@@ -1,30 +1,25 @@
-# Product — exijn.com
+﻿# Product — exijn.com
 
-## Identity and audience
+## 역할과 방문자
 
-exijn.com is Han Euijun's personal profile, digital business card, and small activity hub. Many visitors arrive from a QR code on a physical card, often on a phone. They should quickly understand who he is, what he is doing, which services he has helped build, and how to contact him.
+exijn.com은 한의준의 개인 프로필, 디지털 명함, 활동 기록과 서비스 소개 사이트다. 명함 QR로 접속하는 모바일 방문자가 첫 화면에서 이름, 관심사, 공개 연락 수단을 바로 찾을 수 있어야 한다. 홈페이지는 간결하게 유지하고, 자세한 기술적 성과와 개인 기여는 별도 포트폴리오 PDF에 둔다.
 
-The site is for developers, recruiters, collaborators, people met at technology events, teachers, and acquaintances. It is not a résumé or a full technical portfolio. A separately maintained PDF can hold detailed experience when one is available.
+## 정보 구조
 
-## Information architecture
+홈페이지 순서: Profile → About → Now → Main Projects → Journey → Side Projects → Open Source → Events & Community → Interests → Uses → Connect. Writing, Beyond Code, Gallery, Awards는 독립 공개 섹션으로 표시하지 않지만 기존 저장 콘텐츠는 유지한다. Uses는 기본 접힘 상태다. 오른쪽 데스크톱 목차와 모바일 헤더 목차는 실제 공개 섹션만 표시한다.
 
-One page: profile and actions → about → current activities when verified → five main services → school and community activities → smaller projects → owned and external open source → verified writing and personal interests when available → contact. Empty or unverified categories stay hidden. `/` is Korean and `/en` is English. The printed QR entry URL remains `/`.
+대표 프로젝트는 GOMS, Washer, GSMC, GSMSV, Poppy 순서다. 홈페이지에는 로고, 짧은 서비스 설명, 역할, 상태와 상세 이동을 표시한다. 각 프로젝트의 한국어 `/projects/:slug`와 영어 `/en/projects/:slug` 정적 페이지는 서비스 자체를 소개한다. 16:9 이미지와 선택적인 개요, 배경, 기능, 기술, 미디어, 다중 링크를 지원한다. 정보가 없으면 해당 선택 영역을 숨긴다. 승인받은 사실 외에 이용자 수, 운영 성과, 앱스토어 링크를 추측하지 않는다.
 
-## Content rules
+## 데이터와 공개 기준
 
-- `content/site.json` is the editable source. `shared/content.ts` validates it and strips unpublished items before the public bundle is built. The editor preview uses the same public renderer.
-- Main projects are GOMS (외출제 관리), Washer, GSMC (교내 역량인증제 관리), GSMSV, and Poppy, in that order. The public view shows short descriptions, verified roles, optional status and period, and safe links. Earlier technical detail remains in the content file for later use.
-- School activities, open-source work, and project status must have evidence. A merged external PR is not an employment or maintainer claim. Do not infer production status from repository activity.
-- The public contact email and linked profiles come from existing authorized content. `published: false` controls website visibility but does not make repository data private.
-- The Now and writing sections are manually maintained. No live GitHub or blog call is needed to render the page. An empty portfolio PDF URL hides its action.
+`content/site.json`은 편집 기준이다. `shared/content.ts`는 Zod 검증과 공개 항목 필터를 담당한다. 기존 schemaVersion 3 항목은 새 선택 필드 없이도 로드된다. 공개 프로젝트만 상세 페이지·사이트맵에 포함한다. 비공개 항목은 공개 번들 이전에 제외한다. `published: false`는 공개 표시 제어이며 공개 Git 저장소에 저장한 비밀의 보호 수단이 아니다.
 
-## Product behaviors
+외부 오픈소스 `10+`는 작성자 exijn의 병합된 외부 PR 10건을 재확인한 하한이다. 대표 목록은 저장된 ID 순서의 6건이다. 내부 조직 및 개인 저장소의 PR은 이 하한에 포함하지 않는다. 행사 날짜는 검증되지 않은 일자를 만들지 않고 승인된 연도만 표시한다. 이미지 자리표시자는 실제 화면이나 로고라고 주장하지 않는다.
 
-- First-view contact actions include email copy, a public-only vCard, and Web Share with copy-link fallback.
-- Language choice changes the route without overriding a direct language-specific URL. Static HTML for both routes includes localized metadata; interactive switching updates client metadata too.
-- Light, dark, and system themes persist explicit selection. Reduced motion leaves every section readable and interactive.
-- The separate GitHub OAuth editor retains session, CSRF, upload validation, Blob PDF verification, review, SHA conflict prevention, and PR publishing. Local redesign work does not deploy.
+## 상호작용과 접근성
 
-## Success criteria
+초기 화면은 애니메이션 없이 즉시 보인다. 아래로 처음 탐색할 때 새 섹션만 IntersectionObserver로 한 번 나타난다. 위로 이동하거나 재방문해도 사라지거나 다시 실행되지 않는다. JavaScript·Observer가 없거나 모션 감소 설정이면 콘텐츠는 그대로 보인다. 키보드 초점과 직접 앵커 이동도 숨김 상태를 해제한다.
 
-A visitor can identify Euijun and choose a useful action in the first viewport. The page stays concise, factual, readable in Korean and English, keyboard accessible, and comfortable from 320px phones to laptop screens. The design remains suitable as roles and activities change over time.
+GitHub, LinkedIn, Instagram은 안전한 외부 링크다. Discord는 공개 사용자명 `e.jxn_2` 복사 동작이다. 공개 이메일 복사, 연락처 vCard, 공유, 포트폴리오 PDF 동작을 유지한다. 라이트·다크·시스템 테마와 한국어·영어를 지원한다.
+
+관리자 `/manage`는 GitHub OAuth, 세션, CSRF, 이미지 검증, Blob PDF 검증, 변경 검토, SHA 충돌 방지, GitHub PR 게시 방식을 유지한다. 일반 콘텐츠 수정은 코드 편집 없이 가능해야 한다. 실제 OAuth와 Blob 작업은 합성 로컬 테스트와 운영 인증 확인을 구분한다.

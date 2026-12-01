@@ -2,7 +2,7 @@
 
 ## 먼저 알아둘 점
 
-코드는 GitHub `exijn/euijun-web`의 `main` 브랜치에 있습니다. OAuth App 생성, 토큰 등록, Vercel 프로젝트·도메인 연결과 실제 배포는 아직 진행하지 않았습니다. 이 설정은 소유자가 직접 준비해야 합니다.
+코드는 GitHub `exijn/euijun-web`의 `main` 브랜치에 있습니다. OAuth App, 토큰, Vercel 프로젝트·도메인 설정 값은 이 문서나 Git에 저장하지 않습니다. 설정 상태는 운영 환경에서 별도로 확인해야 합니다.
 
 공개 화면은 정적 빌드입니다. 편집기는 서버에서 GitHub 기본 브랜치를 읽습니다. 브랜치에 이 코드와 `content/site.json`이 존재해야 사용할 수 있습니다. GitHub Pages에는 서버가 없어 안전한 편집 기능을 올릴 수 없습니다.
 
@@ -56,7 +56,9 @@ console.log(randomBytes(32).toString('base64'))
 8. API 응답의 `Cache-Control: private, no-store`, `Vary: Cookie`, `X-Robots-Tag: noindex`가 CDN에서 보존되는지 확인합니다.
 9. 실제 배포 후 비로그인으로 관리 API와 private-assets가 404인지, `dist`에만 정적 접근이 가능한지 확인합니다.
 
-관리 경로는 공개 sitemap·robots·navigation에 나열하지 않습니다. 해당 경로에만 noindex 헤더를 적용하므로 robots 파일로 경로를 공개하지 않습니다. Vercel 설정 파일은 준비했지만 실제 플랫폼 빌드·OAuth 왕복·DNS는 아직 검증하지 않았습니다.
+관리 경로는 공개 sitemap·robots·navigation에 나열하지 않습니다. 해당 경로에만 noindex 헤더를 적용하므로 robots 파일로 경로를 공개하지 않습니다. 공개 프로젝트 상세 경로는 게시된 slug만 정적 빌드와 sitemap에 포함하며, 관리 라우트와 공유하지 않습니다. 실제 OAuth 왕복·Blob 업로드는 인증된 운영 점검 전까지 로컬 합성 테스트와 구분합니다.
+
+Content V2 편집기는 대표 프로젝트의 1:1 로고와 16:9 목업을 검증해 WebP로 다시 저장합니다. `public/images/projects/{slug}-logo.png`, `{slug}-mockup.png`는 기본 정적 자리표시자입니다. 관리자에서 업로드한 이미지는 해시 경로가 콘텐츠 PR에 기록됩니다. 기본 경로로 되돌리려면 해당 프로젝트의 ‘기본 자리표시자로 재설정’을 선택하세요. 추가 기능·미디어·다중 서비스/스토어/저장소 링크, 행사, 관심사, Uses, 외부 기여 대표 ID와 표시 하한도 같은 PR 검토·SHA 충돌 방지 절차로 저장합니다.
 
 ## Vercel Blob (선택, 포트폴리오 PDF 업로드용)
 

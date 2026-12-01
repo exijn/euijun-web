@@ -16,7 +16,7 @@ export const fixtureContent: SiteContent = {
     website: 'https://example.com', domain: 'example.com', contactText: '테스트용 연락 문구입니다.',
     photo: { image: '', alt: '' }, portfolio: { label: '', url: '', updatedAt: '' },
   },
-  projects: [project('goms', 'GOMS'), project('gsmc', 'GSMC'), project('washer', 'Washer')],
+  projects: [{ ...project('goms', 'GOMS'), slug: 'goms', detailEnabled: true, logo: '/images/projects/goms-logo.png', mockup: '/images/projects/goms-mockup.png' }, project('gsmc', 'GSMC'), project('washer', 'Washer')],
   ways: [{ id: 'sample', published: true, title: '테스트 항목', sub: 'GOMS', text: '합성 항목 데이터입니다.' }],
   openSource: {
     checkedAt: '2026-10-01',

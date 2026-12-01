@@ -5,7 +5,7 @@
     "englishName": "Euijun Han",
     "role": "학생 · 백엔드 개발자",
     "tagline": "실제로 쓰이는 서비스를 만들고 운영하고 있습니다.",
-    "introduction": "백엔드 개발을 중심으로 팀과 제품을 함께 만들어 갑니다. 오픈소스와 서비스 운영에도 관심이 있습니다.",
+    "introduction": "백엔드 개발을 중심으로 실제 사용되는 서비스를 만들고 있습니다. 서비스 운영과 제품 기획에도 관심이 있으며, 팀과 함께 문제를 해결하는 과정을 중요하게 생각합니다.",
     "school": "광주소프트웨어마이스터고등학교",
     "schoolShort": "광주소프트웨어마이스터고",
     "email": "hanej090224@gmail.com",
@@ -26,7 +26,7 @@
     },
     "roleEn": "Student · Backend Developer",
     "taglineEn": "I build and help run services people use.",
-    "introductionEn": "I focus on backend engineering and enjoy working with teams to build useful products. I also care about open source and what happens after a service launches.",
+    "introductionEn": "I build services people use, with a focus on backend development. I am also interested in operating services and shaping products, and I value solving problems with a team.",
     "schoolEn": "Gwangju Software Meister High School",
     "contactTextEn": "Feel free to get in touch about projects or open source.",
     "interestSummary": "백엔드 엔지니어링 · 서비스 운영 · 제품 기획 · 오픈소스 · 팀 협업",
@@ -53,6 +53,32 @@
         "descriptionEn": "Profile",
         "url": "https://www.linkedin.com/in/uijun-han",
         "icon": "linkedin"
+      },
+      {
+        "id": "instagram",
+        "published": true,
+        "platform": "instagram",
+        "label": "Instagram",
+        "labelEn": "Instagram",
+        "description": "일상과 활동",
+        "descriptionEn": "Updates",
+        "url": "https://www.instagram.com/exi_jn/",
+        "username": "exi_jn",
+        "action": "link",
+        "icon": "instagram"
+      },
+      {
+        "id": "discord",
+        "published": true,
+        "platform": "discord",
+        "label": "Discord",
+        "labelEn": "Discord",
+        "description": "사용자명 복사",
+        "descriptionEn": "Copy username",
+        "url": "",
+        "username": "e.jxn_2",
+        "action": "copy",
+        "icon": "discord"
       }
     ]
   },
@@ -63,8 +89,8 @@
       "name": "GOMS",
       "headline": "교내 외출제 관리 서비스",
       "team": "약 8명",
-      "role": "백엔드 리드 → 프로젝트 매니저",
-      "status": "교내 운영",
+      "role": "팀 리더 · 백엔드 파트 리더",
+      "status": "운영 중",
       "color": "#e3b183",
       "technologies": [
         "Kotlin",
@@ -86,10 +112,26 @@
       "documents": [],
       "category": "main",
       "headlineEn": "A school outing pass service",
-      "roleEn": "Backend Lead → Project Manager",
-      "statusEn": "Used at school",
+      "roleEn": "Team Lead · Backend Lead",
+      "statusEn": "In Operation",
       "period": "",
-      "serviceUrl": ""
+      "serviceUrl": "",
+      "slug": "goms",
+      "detailEnabled": true,
+      "logo": "/images/projects/goms-logo.png",
+      "logoAlt": "GOMS 임시 로고",
+      "mockup": "/images/projects/goms-mockup.png",
+      "mockupAlt": "GOMS 이미지 자리표시자",
+      "overview": "교내 외출제 관리 서비스",
+      "overviewEn": "A school outing pass service",
+      "background": "",
+      "backgroundEn": "",
+      "platforms": [],
+      "teamSize": "",
+      "teamSizeEn": "About 8 people",
+      "features": [],
+      "links": [],
+      "media": []
     },
     {
       "id": "washer",
@@ -97,8 +139,8 @@
       "name": "Washer",
       "headline": "기숙사 세탁기·건조기 관리 서비스",
       "team": "약 6명",
-      "role": "팀 리드 · 백엔드 리드",
-      "status": "교내 운영",
+      "role": "팀 리더 · 백엔드 파트 리더",
+      "status": "운영 중",
       "color": "#9cc3e6",
       "technologies": [
         "Java",
@@ -120,9 +162,25 @@
       "category": "main",
       "headlineEn": "A dorm laundry management service",
       "roleEn": "Team Lead · Backend Lead",
-      "statusEn": "Used at school",
+      "statusEn": "In Operation",
       "period": "",
-      "serviceUrl": ""
+      "serviceUrl": "",
+      "slug": "washer",
+      "detailEnabled": true,
+      "logo": "/images/projects/washer-logo.png",
+      "logoAlt": "Washer 임시 로고",
+      "mockup": "/images/projects/washer-mockup.png",
+      "mockupAlt": "Washer 이미지 자리표시자",
+      "overview": "기숙사 세탁기·건조기 관리 서비스",
+      "overviewEn": "A dorm laundry management service",
+      "background": "",
+      "backgroundEn": "",
+      "platforms": [],
+      "teamSize": "",
+      "teamSizeEn": "About 6 people",
+      "features": [],
+      "links": [],
+      "media": []
     },
     {
       "id": "gsmc",
@@ -130,8 +188,8 @@
       "name": "GSMC",
       "headline": "교내 역량인증제 관리 서비스",
       "team": "약 10명",
-      "role": "프로젝트 리드",
-      "status": "개발 중",
+      "role": "팀 리더",
+      "status": "운영 중",
       "color": "#c0b0e3",
       "technologies": [
         "Kotlin",
@@ -153,10 +211,26 @@
       "documents": [],
       "category": "main",
       "headlineEn": "A school competency certification service",
-      "roleEn": "Project Lead",
-      "statusEn": "In development",
+      "roleEn": "Team Lead",
+      "statusEn": "In Operation",
       "period": "",
-      "serviceUrl": ""
+      "serviceUrl": "",
+      "slug": "gsmc",
+      "detailEnabled": true,
+      "logo": "/images/projects/gsmc-logo.png",
+      "logoAlt": "GSMC 임시 로고",
+      "mockup": "/images/projects/gsmc-mockup.png",
+      "mockupAlt": "GSMC 이미지 자리표시자",
+      "overview": "교내 역량인증제 관리 서비스",
+      "overviewEn": "A school competency certification service",
+      "background": "",
+      "backgroundEn": "",
+      "platforms": [],
+      "teamSize": "",
+      "teamSizeEn": "About 10 people",
+      "features": [],
+      "links": [],
+      "media": []
     },
     {
       "id": "gsmsv",
@@ -165,10 +239,10 @@
       "headline": "교내 클라우드 인프라 서비스",
       "headlineEn": "A school cloud infrastructure service",
       "team": "",
-      "role": "백엔드 개발",
-      "roleEn": "Backend development",
-      "status": "",
-      "statusEn": "",
+      "role": "백엔드 개발자",
+      "roleEn": "Backend Developer",
+      "status": "개발 중",
+      "statusEn": "In Development",
       "period": "",
       "serviceUrl": "",
       "category": "main",
@@ -180,7 +254,22 @@
       "imageAlt": "",
       "github": "https://github.com/GSMSV/GSMSV-Server-V2",
       "screenshots": [],
-      "documents": []
+      "documents": [],
+      "slug": "gsmsv",
+      "detailEnabled": true,
+      "logo": "/images/projects/gsmsv-logo.png",
+      "logoAlt": "GSMSV 임시 로고",
+      "mockup": "/images/projects/gsmsv-mockup.png",
+      "mockupAlt": "GSMSV 이미지 자리표시자",
+      "overview": "교내 클라우드 인프라 서비스",
+      "overviewEn": "A school cloud infrastructure service",
+      "background": "",
+      "backgroundEn": "",
+      "platforms": [],
+      "teamSize": "",
+      "features": [],
+      "links": [],
+      "media": []
     },
     {
       "id": "poppy",
@@ -189,10 +278,10 @@
       "headline": "블록 코딩 기반 로봇 교육 서비스",
       "headlineEn": "A block-based robot learning service",
       "team": "",
-      "role": "서버·웹 개발 참여",
-      "roleEn": "Server and web development",
-      "status": "",
-      "statusEn": "",
+      "role": "팀 리더 · 백엔드 파트 리더",
+      "roleEn": "Team Lead · Backend Lead",
+      "status": "운영 중",
+      "statusEn": "In Operation",
       "period": "",
       "serviceUrl": "",
       "category": "main",
@@ -203,6 +292,93 @@
       "image": "",
       "imageAlt": "",
       "github": "https://github.com/inryeok-office/Poppy-Server",
+      "screenshots": [],
+      "documents": [],
+      "slug": "poppy",
+      "detailEnabled": true,
+      "logo": "/images/projects/poppy-logo.png",
+      "logoAlt": "Poppy 임시 로고",
+      "mockup": "/images/projects/poppy-mockup.png",
+      "mockupAlt": "Poppy 이미지 자리표시자",
+      "overview": "블록 코딩 기반 로봇 교육 서비스",
+      "overviewEn": "A block-based robot learning service",
+      "background": "",
+      "backgroundEn": "",
+      "platforms": [],
+      "teamSize": "",
+      "features": [],
+      "links": [],
+      "media": []
+    },
+    {
+      "id": "inryeok-bot",
+      "published": true,
+      "name": "Inryeok Bot",
+      "headline": "AI 기반 GitHub PR 코드리뷰 자동화",
+      "headlineEn": "Codex-based GitHub pull request code review automation",
+      "team": "",
+      "role": "개인 프로젝트",
+      "roleEn": "Side project",
+      "status": "",
+      "statusEn": "",
+      "color": "#dce2f0",
+      "category": "side",
+      "period": "",
+      "serviceUrl": "",
+      "technologies": [],
+      "work": [],
+      "note": "",
+      "image": "",
+      "imageAlt": "",
+      "github": "https://github.com/inryeok-office/inryeok-bot",
+      "screenshots": [],
+      "documents": []
+    },
+    {
+      "id": "trace",
+      "published": true,
+      "name": "Trace",
+      "headline": "AI 기반 사내 문서 검색 서비스",
+      "headlineEn": "AI-powered internal document search",
+      "team": "",
+      "role": "개인 프로젝트",
+      "roleEn": "Side project",
+      "status": "",
+      "statusEn": "",
+      "color": "#dce2f0",
+      "category": "side",
+      "period": "",
+      "serviceUrl": "",
+      "technologies": [],
+      "work": [],
+      "note": "",
+      "image": "",
+      "imageAlt": "",
+      "github": "https://github.com/9-jodae/Trace-Server",
+      "screenshots": [],
+      "documents": []
+    },
+    {
+      "id": "gami",
+      "published": true,
+      "name": "GAMI (개미)",
+      "headline": "전공 고민 및 멘토링 지원 서비스",
+      "headlineEn": "A service for subject choices and mentoring",
+      "team": "",
+      "role": "개인 프로젝트",
+      "roleEn": "Side project",
+      "status": "",
+      "statusEn": "",
+      "color": "#dce2f0",
+      "category": "side",
+      "period": "",
+      "serviceUrl": "",
+      "technologies": [],
+      "work": [],
+      "note": "",
+      "image": "",
+      "imageAlt": "",
+      "github": "https://github.com/CKLOB/GAMI-Server",
       "screenshots": [],
       "documents": []
     },
@@ -226,7 +402,7 @@
       "note": "",
       "image": "",
       "imageAlt": "",
-      "github": "https://github.com/exijn/damapan",
+      "github": "",
       "screenshots": [],
       "documents": []
     },
@@ -235,7 +411,7 @@
       "published": true,
       "name": "FocusGuard",
       "headline": "집중을 돕는 Chrome 확장 프로그램",
-      "headlineEn": "A Chrome extension that helps reduce distractions",
+      "headlineEn": "A Chrome extension for focused browsing",
       "team": "",
       "role": "개인 프로젝트",
       "roleEn": "Personal project",
@@ -255,11 +431,83 @@
       "documents": []
     },
     {
+      "id": "metamong",
+      "published": true,
+      "name": "Metamong Bot",
+      "headline": "동아리 데일리 스크럼 작성 자동화 봇",
+      "headlineEn": "A bot that automates daily scrum entries for the club",
+      "team": "",
+      "role": "개인 프로젝트",
+      "roleEn": "Side project",
+      "status": "",
+      "statusEn": "",
+      "color": "#dce2f0",
+      "category": "side",
+      "period": "",
+      "serviceUrl": "",
+      "technologies": [],
+      "work": [],
+      "note": "",
+      "image": "",
+      "imageAlt": "",
+      "github": "https://github.com/inryeok-office/Metamong-bot",
+      "screenshots": [],
+      "documents": []
+    },
+    {
+      "id": "hcbc",
+      "published": true,
+      "name": "HCBC",
+      "headline": "랜덤 채팅 토이 프로젝트",
+      "headlineEn": "A random-chat toy project",
+      "team": "",
+      "role": "개인 프로젝트",
+      "roleEn": "Side project",
+      "status": "",
+      "statusEn": "",
+      "color": "#dce2f0",
+      "category": "side",
+      "period": "",
+      "serviceUrl": "",
+      "technologies": [],
+      "work": [],
+      "note": "",
+      "image": "",
+      "imageAlt": "",
+      "github": "https://github.com/HelloCarBotCube/HCBC-Back",
+      "screenshots": [],
+      "documents": []
+    },
+    {
+      "id": "goms-discord",
+      "published": true,
+      "name": "GOMS Discord Bot",
+      "headline": "외출제 운영 자동화 봇",
+      "headlineEn": "A bot for automating GOMS operations",
+      "team": "",
+      "role": "개인 프로젝트",
+      "roleEn": "Side project",
+      "status": "",
+      "statusEn": "",
+      "color": "#dce2f0",
+      "category": "side",
+      "period": "",
+      "serviceUrl": "",
+      "technologies": [],
+      "work": [],
+      "note": "",
+      "image": "",
+      "imageAlt": "",
+      "github": "",
+      "screenshots": [],
+      "documents": []
+    },
+    {
       "id": "euijun-web",
       "published": true,
       "name": "euijun-web",
-      "headline": "개인 프로필 웹사이트",
-      "headlineEn": "This personal profile website",
+      "headline": "개인 프로필 및 디지털 명함 웹",
+      "headlineEn": "A personal profile and digital business card",
       "team": "",
       "role": "개인 프로젝트",
       "roleEn": "Personal project",
@@ -362,7 +610,7 @@
       },
       {
         "id": "gradle",
-        "published": false,
+        "published": true,
         "name": "Gradle",
         "repo": "gradle/gradle",
         "description": "Worker API의 WorkParameters 지원 타입을 문서화했습니다.",
@@ -370,6 +618,50 @@
         "number": 38952,
         "status": "merged",
         "descriptionEn": "Documented supported WorkParameters types."
+      },
+      {
+        "id": "springdoc",
+        "published": true,
+        "name": "Springdoc OpenAPI",
+        "repo": "springdoc/springdoc-openapi",
+        "number": 3334,
+        "description": "Springdoc OpenAPI 개선",
+        "descriptionEn": "Improved Springdoc OpenAPI",
+        "url": "https://github.com/springdoc/springdoc-openapi/pull/3334",
+        "status": "merged"
+      },
+      {
+        "id": "ktlint",
+        "published": true,
+        "name": "ktlint",
+        "repo": "ktlint/ktlint",
+        "number": 3369,
+        "description": "ktlint 개선",
+        "descriptionEn": "Improved ktlint",
+        "url": "https://github.com/ktlint/ktlint/pull/3369",
+        "status": "merged"
+      },
+      {
+        "id": "vaadin",
+        "published": true,
+        "name": "Vaadin Flow",
+        "repo": "vaadin/flow",
+        "number": 25048,
+        "description": "Vaadin Flow 개선",
+        "descriptionEn": "Improved Vaadin Flow",
+        "url": "https://github.com/vaadin/flow/pull/25048",
+        "status": "merged"
+      },
+      {
+        "id": "josdk-second",
+        "published": true,
+        "name": "Java Operator SDK",
+        "repo": "operator-framework/java-operator-sdk",
+        "number": 3513,
+        "description": "Java Operator SDK 개선",
+        "descriptionEn": "Improved Java Operator SDK",
+        "url": "https://github.com/operator-framework/java-operator-sdk/pull/3513",
+        "status": "merged"
       }
     ],
     "owned": [
@@ -377,48 +669,86 @@
         "id": "spring-config-contract",
         "published": true,
         "name": "Spring Config Contract",
-        "description": "Spring Boot 앱과 배포 환경의 설정 불일치를 배포 전에 확인합니다.",
-        "descriptionEn": "Checks for configuration mismatches between Spring Boot apps and deployment environments before deployment.",
-        "url": "https://github.com/inryeok-office/spring-config-contract"
+        "description": "Spring Boot 애플리케이션과 배포 환경의 설정 불일치를 사전에 검증하는 오픈소스 개발 도구.",
+        "descriptionEn": "An open source tool that checks for configuration mismatches between Spring Boot applications and deployment environments before deployment.",
+        "url": "https://github.com/inryeok-office/spring-config-contract",
+        "links": [
+          {
+            "id": "gradle-plugin-portal",
+            "published": true,
+            "type": "other",
+            "label": "Gradle Plugin Portal",
+            "labelEn": "Gradle Plugin Portal",
+            "url": "https://plugins.gradle.org/plugin/io.github.inryeok-office.config-contract"
+          }
+        ]
       }
+    ],
+    "verifiedCount": 10,
+    "displayThreshold": "10+",
+    "representativeIds": [
+      "jackson",
+      "gradle",
+      "graphql-java",
+      "springdoc",
+      "josdk",
+      "ktlint"
     ]
   },
   "activities": [
     {
-      "id": "president",
+      "id": "education",
       "published": true,
-      "period": "2026.07 — 2027.07",
-      "title": "전교 학생회장",
-      "description": "광주소프트웨어마이스터고등학교",
-      "titleEn": "Student council president",
-      "descriptionEn": "Gwangju Software Meister High School"
+      "period": "2025.03 – Present",
+      "title": "광주소프트웨어마이스터고등학교",
+      "titleEn": "Gwangju Software Meister High School",
+      "description": "소프트웨어개발과 재학",
+      "descriptionEn": "Studying software development"
     },
     {
       "id": "club",
       "published": true,
-      "period": "",
+      "period": "2026 – 2027",
       "title": "전공 동아리 인력사무소",
-      "description": "",
       "titleEn": "Inryeok Office development club",
-      "descriptionEn": ""
+      "description": "동아리 리더 · 운영 및 후배 온보딩",
+      "descriptionEn": "Club lead · operations and onboarding"
     },
     {
-      "id": "talk",
+      "id": "president",
       "published": true,
-      "period": "2026.09",
-      "title": "「내가 회장이 된 방법」 교내 발표",
-      "description": "",
-      "titleEn": "School talk: “How I Became President”",
-      "descriptionEn": ""
+      "period": "2026.07 – 2027.07",
+      "title": "제9대 학생 자치회",
+      "titleEn": "Ninth Student Council",
+      "description": "전교 학생회장",
+      "descriptionEn": "Student body president"
     },
     {
-      "id": "festival",
-      "published": false,
-      "period": "2025",
-      "title": "AI·SW 축전 운영 도우미",
-      "description": "기술을 만나는 현장에서 행사의 원활한 운영 지원",
-      "titleEn": "AI and software festival support",
-      "descriptionEn": ""
+      "id": "oss-contribution",
+      "published": true,
+      "period": "2026.07 – Present",
+      "title": "Open Source Contributor",
+      "titleEn": "Open Source Contributor",
+      "description": "외부 오픈소스 프로젝트 기여",
+      "descriptionEn": "Contributing to external open source projects"
+    },
+    {
+      "id": "oss-development",
+      "published": true,
+      "period": "2026.09 – Present",
+      "title": "Open Source Developer",
+      "titleEn": "Open Source Developer",
+      "description": "오픈소스 개발 도구 제작 및 유지보수",
+      "descriptionEn": "Building and maintaining open source developer tools"
+    },
+    {
+      "id": "job-seeking",
+      "published": true,
+      "period": "Present",
+      "title": "구직 활동",
+      "titleEn": "Career preparation",
+      "description": "백엔드 개발자 취업 준비",
+      "descriptionEn": "Preparing for a backend developer career"
     }
   ],
   "skills": [
@@ -471,23 +801,291 @@
   ],
   "now": [
     {
-      "id": "school-services",
+      "id": "service",
       "published": true,
-      "title": "교내 서비스",
-      "titleEn": "School services",
-      "description": "GOMS와 Washer의 운영과 개선에 참여하고 있습니다.",
-      "descriptionEn": "Helping operate and improve GOMS and Washer."
+      "title": "서비스 개발 및 운영",
+      "titleEn": "Service development and operations",
+      "description": "교내외 서비스 개발 및 유지보수에 참여하고 있습니다.",
+      "descriptionEn": "I help build and maintain services in and beyond school."
     },
     {
-      "id": "student-council",
+      "id": "council",
       "published": true,
-      "title": "학생회",
+      "title": "학생 자치회",
       "titleEn": "Student council",
-      "description": "전교 학생회장으로 활동하고 있습니다.",
-      "descriptionEn": "Serving as student council president."
+      "description": "광주소프트웨어마이스터고등학교 제9대 전교 학생회장으로 학생 자치회를 이끌고 있습니다.",
+      "descriptionEn": "I lead the student council as the ninth student body president at Gwangju Software Meister High School."
+    },
+    {
+      "id": "oss",
+      "published": true,
+      "title": "오픈소스 활동",
+      "titleEn": "Open source",
+      "description": "외부 오픈소스 프로젝트에 기여하고, 개발에 필요한 오픈소스 도구를 직접 만들고 있습니다.",
+      "descriptionEn": "I contribute to external open source projects and build tools that support development."
+    },
+    {
+      "id": "career",
+      "published": true,
+      "title": "취업 및 진로 준비",
+      "titleEn": "Career preparation",
+      "description": "백엔드 개발자를 목표로 개발 역량을 쌓으며 취업을 준비하고 있습니다.",
+      "descriptionEn": "I am preparing for a backend development career while building my skills."
     }
   ],
   "nowUpdatedAt": "2026-11-30",
   "writing": [],
-  "interests": []
+  "interests": [
+    {
+      "id": "backend",
+      "published": true,
+      "title": "백엔드 엔지니어링",
+      "titleEn": "Backend Engineering",
+      "description": "",
+      "descriptionEn": "",
+      "icon": "code"
+    },
+    {
+      "id": "operations",
+      "published": true,
+      "title": "서비스 운영",
+      "titleEn": "Service Operations",
+      "description": "",
+      "descriptionEn": "",
+      "icon": "server"
+    },
+    {
+      "id": "product",
+      "published": true,
+      "title": "제품 관리",
+      "titleEn": "Product Management",
+      "description": "",
+      "descriptionEn": "",
+      "icon": "layers"
+    },
+    {
+      "id": "oss",
+      "published": true,
+      "title": "오픈소스",
+      "titleEn": "Open Source",
+      "description": "",
+      "descriptionEn": "",
+      "icon": "branch"
+    },
+    {
+      "id": "devops",
+      "published": true,
+      "title": "DevOps",
+      "titleEn": "DevOps",
+      "description": "",
+      "descriptionEn": "",
+      "icon": "terminal"
+    },
+    {
+      "id": "ai",
+      "published": true,
+      "title": "AI 엔지니어링",
+      "titleEn": "AI Engineering",
+      "description": "",
+      "descriptionEn": "",
+      "icon": "spark"
+    }
+  ],
+  "about": {
+    "heading": "만들고, 운영하며, 함께 성장합니다.",
+    "headingEn": "Building, running, and growing together.",
+    "introduction": "백엔드 개발을 중심으로 실제 사용되는 서비스를 만들고 있습니다. 서비스 운영과 제품 기획에도 관심이 있으며, 팀과 함께 문제를 해결하는 과정을 중요하게 생각합니다.",
+    "introductionEn": "I build services people use, with a focus on backend development. I am also interested in operating services and shaping products, and I value solving problems with a team.",
+    "identity": [
+      {
+        "id": "development",
+        "published": true,
+        "title": "서비스 개발",
+        "titleEn": "Development",
+        "description": "필요한 서비스를 만듭니다.",
+        "descriptionEn": "I build services people need.",
+        "icon": "code"
+      },
+      {
+        "id": "operations",
+        "published": true,
+        "title": "서비스 운영",
+        "titleEn": "Operations",
+        "description": "개발 이후의 운영도 고민합니다.",
+        "descriptionEn": "I care about what happens after launch.",
+        "icon": "server"
+      },
+      {
+        "id": "collaboration",
+        "published": true,
+        "title": "팀과 협업",
+        "titleEn": "Collaboration",
+        "description": "팀과 함께 성장합니다.",
+        "descriptionEn": "I grow through working with others.",
+        "icon": "people"
+      }
+    ],
+    "leadership": [
+      {
+        "id": "management",
+        "published": true,
+        "title": "프로젝트 관리",
+        "titleEn": "Project management",
+        "description": "프로젝트 요구사항 및 일정, 팀 협업 관리",
+        "descriptionEn": "Coordinating requirements, schedules, and teamwork."
+      },
+      {
+        "id": "team",
+        "published": true,
+        "title": "팀 리더십",
+        "titleEn": "Team leadership",
+        "description": "동아리 운영 및 후배 온보딩",
+        "descriptionEn": "Running a club and welcoming younger developers."
+      },
+      {
+        "id": "council",
+        "published": true,
+        "title": "학생 자치",
+        "titleEn": "Student leadership",
+        "description": "학생 자치회 운영 및 학생 의견 수렴",
+        "descriptionEn": "Leading student council work and listening to students."
+      }
+    ]
+  },
+  "events": [
+    {
+      "id": "hackathon",
+      "published": true,
+      "year": 2026,
+      "title": "SW마이스터고 연합 해커톤",
+      "titleEn": "Software Meister High Schools Hackathon",
+      "description": "전국 5개 소프트웨어마이스터고 연합 해커톤 참가",
+      "descriptionEn": "Joined a hackathon with five software meister high schools",
+      "role": "참가",
+      "roleEn": "Participant"
+    },
+    {
+      "id": "future-education",
+      "published": true,
+      "year": 2026,
+      "title": "AI미래교육박람회",
+      "titleEn": "AI Future Education Expo",
+      "description": "부스 운영",
+      "descriptionEn": "Operated a booth",
+      "role": "부스 운영",
+      "roleEn": "Booth operator"
+    },
+    {
+      "id": "softwave",
+      "published": true,
+      "year": 2025,
+      "title": "Softwave 2025",
+      "titleEn": "Softwave 2025",
+      "description": "부스 운영",
+      "descriptionEn": "Operated a booth",
+      "role": "부스 운영",
+      "roleEn": "Booth operator"
+    },
+    {
+      "id": "vocational",
+      "published": true,
+      "year": 2025,
+      "title": "광주 직업교육박람회",
+      "titleEn": "Gwangju Vocational Education Expo",
+      "description": "부스 운영",
+      "descriptionEn": "Operated a booth",
+      "role": "부스 운영",
+      "roleEn": "Booth operator"
+    },
+    {
+      "id": "aisw",
+      "published": true,
+      "year": 2025,
+      "title": "AI·SW체험축전",
+      "titleEn": "AI & Software Experience Festival",
+      "description": "부스 운영",
+      "descriptionEn": "Operated a booth",
+      "role": "부스 운영",
+      "roleEn": "Booth operator"
+    }
+  ],
+  "uses": [
+    {
+      "id": "languages",
+      "published": true,
+      "name": "언어",
+      "nameEn": "Languages",
+      "items": [
+        "Kotlin",
+        "Java"
+      ]
+    },
+    {
+      "id": "backend",
+      "published": true,
+      "name": "백엔드",
+      "nameEn": "Backend",
+      "items": [
+        "Spring Boot",
+        "Spring Security",
+        "JPA"
+      ]
+    },
+    {
+      "id": "data",
+      "published": true,
+      "name": "데이터",
+      "nameEn": "Data",
+      "items": [
+        "MySQL",
+        "MariaDB",
+        "PostgreSQL",
+        "Redis"
+      ]
+    },
+    {
+      "id": "infra",
+      "published": true,
+      "name": "인프라",
+      "nameEn": "Infrastructure",
+      "items": [
+        "Docker",
+        "Ubuntu",
+        "Nginx",
+        "GitHub Actions"
+      ]
+    },
+    {
+      "id": "development",
+      "published": true,
+      "name": "개발",
+      "nameEn": "Development",
+      "items": [
+        "IntelliJ IDEA",
+        "Windows",
+        "GitHub"
+      ]
+    },
+    {
+      "id": "ai",
+      "published": true,
+      "name": "AI 도구",
+      "nameEn": "AI tools",
+      "items": [
+        "Codex",
+        "Claude Code"
+      ]
+    },
+    {
+      "id": "collaboration",
+      "published": true,
+      "name": "협업",
+      "nameEn": "Collaboration",
+      "items": [
+        "Notion",
+        "Figma",
+        "Discord"
+      ]
+    }
+  ]
 }

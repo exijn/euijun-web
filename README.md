@@ -1,6 +1,6 @@
-# exijn.com
+﻿# exijn.com
 
-한의준의 개인 프로필·디지털 명함·활동 허브입니다. 명함 QR로 접속하는 모바일 방문자를 우선합니다. 공개 화면은 한국어 `/`와 영어 `/en`을 지원하고, 상세 기술 경험은 별도의 포트폴리오 PDF로 관리합니다.
+한의준의 개인 프로필·디지털 명함·활동 허브이자 간결한 프로젝트 쇼케이스입니다. 명함 QR로 접속하는 모바일 방문자를 우선합니다. 공개 홈페이지는 한국어 `/`와 영어 `/en`, 대표 프로젝트 상세는 `/projects/{slug}`와 `/en/projects/{slug}`를 지원합니다. 개인 기술 성과는 별도의 포트폴리오 PDF로 관리합니다.
 
 ## 실행
 
@@ -20,7 +20,8 @@ npm run dev
 | `content/site.json` | 공개 가능한 사실과 편집 초안의 기준 파일 |
 | `shared/content.ts` | Zod 검증과 빌드 전 비공개 항목 필터 |
 | `shared/metadata.ts` | 한국어·영어 정적 메타데이터 |
-| `src/ProfileSite.tsx`, `src/profile.css` | 공개 페이지와 관리자 미리보기 공통 렌더러·디자인 |
+| `src/ProfileSite.tsx`, `src/ProjectDetail.tsx`, `src/profile.css` | 공개 홈페이지·상세 페이지·관리자 미리보기 공통 렌더러·디자인 |
+| `src/motion/useOneTimeReveal.ts` | 처음 아래로 탐색할 때만 실행하는 섹션 reveal |
 | `src/contact.ts` | 이메일 복사·공유·vCard |
 | `admin/` | 별도 인증 뒤 제공되는 한국어 편집기 |
 | `server/` | OAuth, 세션, CSRF, 업로드 검증, GitHub PR 저장 |
@@ -31,7 +32,19 @@ npm run dev
 
 관리자 경로 `/manage`는 GitHub OAuth 인증 뒤에만 열립니다. 편집기는 `content/site.json`을 불러와 검증·미리보기·변경 검토를 거친 뒤 GitHub PR을 만듭니다. 최신 SHA가 달라지면 저장을 중단합니다. PR 병합 전 공개 화면은 바뀌지 않습니다. 로컬 파일을 직접 수정할 때도 동일한 Zod 검증을 통과해야 합니다.
 
-편집 가능한 항목: 한국어·영어 프로필, 3:4 사진, 공개 링크 순서·표시 여부, 대표/작은 프로젝트와 상태·링크, 요즘, 활동, 직접 만든 오픈소스와 외부 기여, 글, 관심사, PDF. 빈 글·관심사·PDF는 공개 화면에서 숨깁니다. 구형 버전-3 콘텐츠는 새 선택 필드 없이도 유효하며, 새 항목을 공개할 때는 두 언어를 모두 입력하는 것이 원칙입니다. `published: false`는 사이트 표시만 막으며 Git 저장소의 비밀 보호 기능이 아닙니다.
+편집 가능한 항목: 한국어·영어 프로필, 3:4 사진, 공개 링크·Discord 사용자명 복사, About, Now, 대표/작은 프로젝트, 상세 페이지·로고·목업·기능·다중 링크·미디어, Journey, 직접 만든 오픈소스와 외부 기여, 행사, 관심사, Uses, PDF. 미리보기에서 홈·상세, 모바일·노트북, 두 언어와 두 테마를 확인할 수 있습니다. 구형 버전-3 콘텐츠는 새 선택 필드 없이도 유효합니다. `published: false`는 사이트 표시만 막으며 Git 저장소의 비밀 보호 기능이 아닙니다.
+
+홈페이지 섹션 순서는 Profile → About → Now → Main Projects → Journey → Side Projects → Open Source → Events & Community → Interests → Uses → Connect입니다. Uses는 처음에 접혀 있습니다. 메인 프로젝트 5개의 상세 URL은 GOMS, Washer, GSMC, GSMSV, Poppy의 소문자 slug를 사용합니다. 상세 페이지는 게시 상태인 항목만 생성하고 공개합니다. 없는 기술·플랫폼·기능·서비스 링크는 비워 두면 화면에 표시되지 않습니다.
+
+새 프로젝트의 상세 페이지를 게시하면 빌드가 해당 slug의 한국어·영어 HTML 진입점을 자동 생성합니다. 추가 프로젝트는 로고와 16:9 목업 이미지를 먼저 등록해야 합니다. 생성된 진입점은 Git에 커밋하지 않으며 공개 URL과 메타데이터는 빌드된 파일에서 확인합니다.
+
+### 프로젝트 이미지 교체
+
+고정 자리표시자는 `public/images/projects/`에 있습니다. 각 slug에 `{slug}-logo.png`(512×512, 1:1)와 `{slug}-mockup.png`(1920×1080, 16:9)가 있습니다. slug는 `goms`, `washer`, `gsmc`, `gsmsv`, `poppy`입니다. 같은 파일명으로 실제 파일을 교체하면 React 코드나 JSON 수정 없이 새 빌드에 반영됩니다. 교체 후 `npm run build` 및 운영 배포가 필요하며, CDN·브라우저 캐시가 이전 이미지를 잠시 보일 수 있습니다. 동일 경로의 운영 이미지 캐시를 즉시 무효화해야 한다면 관리자 이미지 업로드로 해시가 붙은 별도 경로를 사용하세요. 관리자에서 로고·목업을 업로드하거나 기본 자리표시자 경로로 재설정할 수 있습니다. 현재 PNG는 실제 서비스 화면이 아닙니다.
+
+프로젝트 링크는 Website, Apple App Store, Google Play, GitHub Server/Web/App/Agent/Other, Documentation, Demo, Other 유형을 지원합니다. URL이 없으면 링크를 만들지 않습니다. 오픈소스 섹션의 `10+`는 확인된 외부 병합 PR 10건을 기준으로 한 하한이며 대표 기여 6건은 관리자에 저장된 ID 순서대로 표시합니다. 개인·교내 팀 PR은 포함하지 않습니다.
+
+공개 소셜 아이콘은 저장소에 포함된 SVG를 사용합니다. GitHub·Instagram·Discord는 [Simple Icons](https://simpleicons.org/), LinkedIn은 [Font Awesome Free의 LinkedIn 아이콘](https://fontawesome.com/icons/linkedin-in?f=brands&s=solid)(CC BY 4.0)에서 가져왔습니다. LinkedIn 아이콘의 저작권 표시는 SVG 파일에 남겨 두었습니다.
 
 사진 업로드는 서버가 정적 이미지 형식·크기·픽셀 수를 검사하고 메타데이터 없는 WebP로 다시 저장합니다. 최대 600×800 안에서 원래 비율을 유지하며 공개 화면은 3:4 틀에 중앙을 표시합니다. 포트폴리오 PDF는 Vercel Blob의 `portfolio/` URL과 파일 헤더를 서버가 확인한 뒤 반영합니다. Blob 저장소가 없으면 업로드만 비활성화됩니다. 한국어 PDF만 있을 때 영어 화면은 그 언어를 명시합니다.
 
@@ -50,6 +63,6 @@ npm run test:e2e
 git diff --check
 ```
 
-Pretendard는 `content/site.json`과 공개·관리자 UI 문자에 맞춰 서브셋합니다. 새로운 한글 문구를 추가한 뒤 `npm run fonts:subset`을 실행하세요. 이름·사진·소개가 바뀌면 `npm run og:generate`로 한국어·영어 공유 이미지를 다시 만듭니다. Playwright는 로컬 `localhost:4175` 합성 서버와 Chromium에서 공개/관리자 화면을 검증하며 스크린샷은 `docs/screenshots/mission/`에 저장합니다. 실제 OAuth, Blob, 배포 결과는 로컬 합성 테스트와 별개입니다.
+Pretendard는 `content/site.json`과 공개·관리자 UI 문자에 맞춰 서브셋합니다. 새로운 한글 문구를 추가한 뒤 `npm run fonts:subset`을 실행하세요. 이름·사진·소개가 바뀌면 `npm run og:generate`로 한국어·영어 공유 이미지를 다시 만듭니다. Playwright는 로컬 `localhost:4175` 합성 서버와 Chromium에서 공개/관리자 화면을 검증합니다. 실제 OAuth, Blob, 배포 결과는 로컬 합성 테스트와 별개입니다. 첫 화면은 애니메이션 없이 표시되며 새 섹션은 처음 아래로 탐색할 때 한 번만 나타납니다. 목차는 데스크톱 오른쪽과 모바일 헤더에 있습니다.
 
 디자인·제품 기준: [PRODUCT.md](PRODUCT.md), [DESIGN.md](DESIGN.md). 보안과 배포 설정은 [관리자 설정 안내](docs/admin-setup.md)를 확인하세요.

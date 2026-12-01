@@ -171,7 +171,7 @@ test('image upload checks file content, reencodes WebP and puts content+image in
   const tree = state.calls.find((call) => call.path === '/git/trees')?.body.tree as unknown[]
   assert.equal(tree.length, 2)
   draft.uploads[0].data = Buffer.from('<svg onload="alert(1)"></svg>').toString('base64')
-  await assert.rejects(prepare(draft), /이미지 형식/)
+  await assert.rejects(prepare(draft), { code: 'IMAGE_FORMAT' })
 })
 test('profile photo and project screenshot uploads resize to their own bounds and land at the right content path', async () => {
   const { draft } = fixture()
@@ -192,6 +192,20 @@ test('profile photo and project screenshot uploads resize to their own bounds an
   const shotMeta = await sharp(prepared.files.find((f) => f.path.includes('/projects/'))!.data).metadata()
   // Portrait capture: the long edge (height) must be capped at 1600 while aspect ratio is preserved.
   assert.ok(shotMeta.height! <= 1600 && shotMeta.width! < shotMeta.height!)
+})
+test('project logo and mockup overrides require their intended aspect ratios', async () => {
+  const { draft } = fixture()
+  const square = await sharp({ create: { width: 512, height: 512, channels: 3, background: '#dde2f0' } }).png().toBuffer()
+  const wide = await sharp({ create: { width: 1920, height: 1080, channels: 3, background: '#dde2f0' } }).png().toBuffer()
+  draft.uploads = [
+    { kind: 'projectLogo', projectId: draft.content.projects[0].id, data: square.toString('base64') },
+    { kind: 'projectMockup', projectId: draft.content.projects[0].id, data: wide.toString('base64') },
+  ]
+  const prepared = await prepare(draft)
+  assert.match(prepared.content.projects[0].logo ?? '', /^\/images\/projects\/uploads\/[a-f0-9]{64}\.webp$/)
+  assert.match(prepared.content.projects[0].mockup ?? '', /^\/images\/projects\/uploads\/[a-f0-9]{64}\.webp$/)
+  draft.uploads[0].data = wide.toString('base64')
+  await assert.rejects(prepare(draft), { code: 'IMAGE_FORMAT' })
 })
 test('uploads targeting the same screenshot or project twice in one save are rejected', async () => {
   const { draft } = fixture()

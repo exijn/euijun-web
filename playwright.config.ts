@@ -2,7 +2,7 @@ import { defineConfig } from '@playwright/test'
 
 export default defineConfig({
   testDir: './tests',
-  testMatch: ['site.spec.ts', 'admin.spec.ts'],
+  testMatch: ['site.spec.ts', 'admin.spec.ts', 'content-v2.spec.ts'],
   fullyParallel: true,
   workers: 2,
   reporter: 'list',

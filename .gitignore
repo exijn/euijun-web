@@ -10,3 +10,5 @@ playwright-report/
 .private/
 .vercel/
 .env.local
+projects/*/index.html
+en/projects/*/index.html

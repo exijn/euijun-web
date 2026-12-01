@@ -6,6 +6,8 @@
   "functions": { "api/index.js": { "includeFiles": ".private/**", "maxDuration": 60 } },
   "rewrites": [
     { "source": "/en", "destination": "/en/index.html" },
+    { "source": "/projects/:slug", "destination": "/projects/:slug/index.html" },
+    { "source": "/en/projects/:slug", "destination": "/en/projects/:slug/index.html" },
     { "source": "/manage", "destination": "/api/index" },
     { "source": "/manage/:path*", "destination": "/api/index" },
     { "source": "/auth/:path*", "destination": "/api/index" },

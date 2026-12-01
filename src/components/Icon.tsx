@@ -1,4 +1,4 @@
-type IconName = 'sprout' | 'cap' | 'down' | 'external' | 'chevronRight' | 'chevronLeft' | 'arrowRight' | 'menu' | 'close' | 'link' | 'doc'
+export type IconName = 'sprout' | 'cap' | 'down' | 'external' | 'chevronRight' | 'chevronLeft' | 'arrowRight' | 'menu' | 'close' | 'link' | 'doc' | 'code' | 'server' | 'people' | 'layers' | 'branch' | 'terminal' | 'spark' | 'mail'
 
 const paths: Record<IconName, string[]> = {
   sprout: ['M12 20v-8', 'M12 12c0-4 3-6 7-6 0 4-3 6-7 6z', 'M12 14c0-3-2.5-5-6-5 0 3 2.5 5 6 5z'],
@@ -12,6 +12,14 @@ const paths: Record<IconName, string[]> = {
   close: ['m6 6 12 12', 'M18 6 6 18'],
   link: ['M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1', 'M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1'],
   doc: ['M7 3h7l5 5v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z', 'M14 3v5h5'],
+  code: ['m8 8-4 4 4 4', 'm16 8 4 4-4 4', 'm14 5-4 14'],
+  server: ['M4 4h16v7H4z', 'M4 13h16v7H4z', 'M8 7h.01', 'M8 16h.01'],
+  people: ['M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', 'M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', 'M2 20v-2a5 5 0 0 1 10 0v2', 'M12 20v-2a5 5 0 0 1 10 0v2'],
+  layers: ['M12 3 2 8l10 5 10-5-10-5z', 'm2 12 10 5 10-5', 'm2 4 10 5 10-5'],
+  branch: ['M6 3v10a5 5 0 0 0 5 5h7', 'M6 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4z', 'M18 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z'],
+  terminal: ['M3 4h18v16H3z', 'm7 9 3 3-3 3', 'M12 16h5'],
+  spark: ['m12 2 2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2L12 2z'],
+  mail: ['M3 5h18v14H3z', 'm3 8 9 7 9-7'],
 }
 
 export function Icon({ name, className }: { name: IconName; className?: string }) {

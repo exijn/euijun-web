@@ -14,10 +14,10 @@ test('profile, projects, links, responsive layout and accessibility', async ({ p
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('한의준')
   await expect(page.locator('.portrait-frame img')).toHaveAttribute('src', '/images/profile/profile-portrait.webp')
   await expect(page.locator('.project-row')).toHaveCount(5)
-  await expect(page.locator('.side-list details')).toHaveCount(3)
+  await expect(page.locator('.side-list details')).toHaveCount(9)
   await expect(page.getByRole('link', { name: /포트폴리오 PDF/ })).toHaveCount(content.profile.portfolio.url ? 1 : 0)
   await expect(page.locator('#writing')).toHaveCount(0)
-  await expect(page.locator('#interests')).toHaveCount(0)
+  await expect(page.locator('#interests')).toHaveCount(1)
   const layout = await page.evaluate(() => ({
     overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
     portraitRatio: Number((document.querySelector('.portrait-frame')!.getBoundingClientRect().width / document.querySelector('.portrait-frame')!.getBoundingClientRect().height).toFixed(2)),
@@ -60,7 +60,7 @@ test('language, theme, contact actions and expandable projects', async ({ page, 
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
-  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#26272b')
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#17181b')
   await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
   await page.waitForTimeout(850)
   await page.screenshot({ path: `${screenshotDir}/${testInfo.project.name}-en-dark-hero.png` })
@@ -70,7 +70,7 @@ test('language, theme, contact actions and expandable projects', async ({ page, 
     await page.emulateMedia({ colorScheme: 'dark' })
     await page.getByRole('combobox', { name: 'Theme' }).selectOption('system')
     expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([])
-    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#26272b')
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#17181b')
     await page.emulateMedia({ colorScheme: 'light' })
     await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#edeef0')
     await page.getByRole('combobox', { name: 'Theme' }).selectOption('dark')
@@ -108,93 +108,25 @@ test('language, theme, contact actions and expandable projects', async ({ page, 
   await expect(page.getByRole('status')).toContainText('Could not share')
 })
 
-test('project parts assemble independently, settle, and reverse at the same scroll positions', async ({ page }) => {
+test('one-time downward reveal settles and does not reverse', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('.profile-site')).toHaveAttribute('data-motion-ready', 'true')
-  await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto' })
-  const position = async (edge: 'top' | 'bottom', ratio: number) => {
-    await page.locator('.project-row').first().evaluate((row, { edge, ratio }) => {
-      scrollTo({ top: scrollY + row.getBoundingClientRect()[edge] - innerHeight * ratio, behavior: 'instant' })
-    }, { edge, ratio })
-    await page.waitForTimeout(100)
-  }
-  const sample = () => page.locator('.project-row').first().evaluate((row) => {
-    const offset = (selector: string) => {
-      const element = row.querySelector(selector)!
-      const matrix = new DOMMatrixReadOnly(getComputedStyle(element).transform)
-      return { x: matrix.m41, y: matrix.m42 }
-    }
-    return { heading: offset('.project-heading'), description: offset('.project-info > p'), actions: offset('.project-actions') }
-  })
-  await position('top', .88)
-  const approaching = await sample()
-  expect(approaching.heading.x).toBeLessThan(-5)
-  await position('top', .7)
-  const assembling = await sample()
-  expect(assembling.description.y).toBeGreaterThan(6)
-  await position('top', .52)
-  const linksAssemble = await sample()
-  expect(linksAssemble.actions.x).toBeGreaterThan(1.5)
-  await position('top', .4)
-  const reading = await sample()
-  for (const part of Object.values(reading)) { expect(Math.abs(part.x)).toBeLessThan(2); expect(Math.abs(part.y)).toBeLessThan(2) }
-  expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false)
-  await expect(page.locator('.project-row').first().getByRole('link')).toBeVisible()
-  await position('bottom', .12)
-  const leaving = await sample()
-  expect(leaving.heading.x).toBeLessThan(-5)
-  expect(leaving.description.y).toBeLessThan(-5)
-  expect(leaving.actions.x).toBeGreaterThan(5)
-  await position('top', .4)
-  const restored = await sample()
-  for (const key of ['heading', 'description', 'actions'] as const) {
-    expect(Math.abs(restored[key].x - reading[key].x)).toBeLessThan(2)
-    expect(Math.abs(restored[key].y - reading[key].y)).toBeLessThan(2)
-  }
-  await position('top', .88)
-  const reversed = await sample()
-  expect(Math.abs(reversed.heading.x - approaching.heading.x)).toBeLessThan(3)
-})
-
-test('hero reassembles and journey line reverses on scroll', async ({ page }) => {
-  test.skip(![390, 1440].includes(page.viewportSize()?.width ?? 0))
-  await page.goto('/')
-  await expect(page.locator('.profile-site')).toHaveAttribute('data-motion-ready', 'true')
-  await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto' })
-  const hero = () => page.evaluate(() => {
-    const x = (selector: string) => new DOMMatrixReadOnly(getComputedStyle(document.querySelector(selector)!).transform).m41
-    return { portrait: x('.portrait-motion'), name: x('.name-reveal') }
-  })
-  const top = await hero()
-  expect(Math.abs(top.portrait)).toBeLessThan(2)
-  expect(Math.abs(top.name)).toBeLessThan(2)
-  await page.locator('#top').evaluate((section) => scrollTo({ top: scrollY + section.getBoundingClientRect().bottom - innerHeight * .18, behavior: 'instant' }))
-  await page.waitForTimeout(100)
-  const separated = await hero()
-  expect(separated.portrait).toBeLessThan(-5)
-  expect(separated.name).toBeGreaterThan(5)
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  await expect(page.locator('#about')).not.toHaveClass(/reveal-pending/)
+  const target = page.locator('#projects')
+  await expect(target).toHaveClass(/reveal-pending/)
+  await target.scrollIntoViewIfNeeded()
+  await expect(target).toHaveClass(/reveal-seen/)
+  await page.waitForTimeout(500)
+  const settled = await target.evaluate((node) => ({ opacity: getComputedStyle(node).opacity, transform: getComputedStyle(node).transform }))
+  expect(settled).toEqual({ opacity: '1', transform: 'none' })
   await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
   await page.waitForTimeout(100)
-  const returned = await hero()
-  expect(Math.abs(returned.portrait)).toBeLessThan(2)
-  expect(Math.abs(returned.name)).toBeLessThan(2)
-
-  const line = () => page.locator('.journey-list').evaluate((node) => Number(node.style.getPropertyValue('--journey-line')))
-  const journeyPosition = async (edge: 'top' | 'bottom', ratio: number) => {
-    await page.locator('#journey').evaluate((section, { edge, ratio }) => scrollTo({ top: scrollY + section.getBoundingClientRect()[edge] - innerHeight * ratio, behavior: 'instant' }), { edge, ratio })
-    await page.waitForTimeout(100)
-  }
-  await journeyPosition('top', .9)
-  const before = await line()
-  await journeyPosition('top', .25)
-  const middle = await line()
-  await journeyPosition('bottom', .28)
-  const complete = await line()
-  expect(before).toBeLessThan(.1)
-  expect(middle).toBeGreaterThan(before + .25)
-  expect(complete).toBeGreaterThan(.9)
-  await journeyPosition('top', .25)
-  expect(Math.abs((await line()) - middle)).toBeLessThan(.08)
+  await expect(target).toHaveClass(/reveal-seen/)
+  await page.getByRole('combobox', { name: '화면 테마' }).selectOption('dark')
+  await page.getByRole('button', { name: 'EN', exact: true }).click()
+  await expect(target).toHaveClass(/reveal-seen/)
+  await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }))
+  await expect.poll(() => page.locator('.reveal-pending').count()).toBe(0)
 })
 
 test('side projects open and close through rapid keyboard toggles', async ({ page }) => {
@@ -222,53 +154,14 @@ test('side projects open and close through rapid keyboard toggles', async ({ pag
   await expect(details).not.toHaveAttribute('open', '')
 })
 
-test('English motion remains contained in a short mobile landscape viewport', async ({ page }) => {
-  test.skip(page.viewportSize()?.width !== 390)
-  const errors: string[] = []
-  page.on('pageerror', (error) => errors.push(error.message))
+test('initial viewport is ready without entrance animation', async ({ page }) => {
   await page.goto('/en')
-  await expect(page.locator('.profile-site')).toHaveAttribute('data-motion-ready', 'true')
-  await page.setViewportSize({ width: 844, height: 390 })
-  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
-  expect(await page.locator('.portrait-frame').evaluate((frame) => frame.getBoundingClientRect().width / frame.getBoundingClientRect().height)).toBeCloseTo(.75, 2)
-  await page.locator('#projects').evaluate((section) => scrollTo({ top: scrollY + section.getBoundingClientRect().top - innerHeight * .5, behavior: 'instant' }))
-  await page.waitForTimeout(120)
-  await expect(page.locator('.project-row').first().getByRole('heading', { level: 3 })).toBeVisible()
-  await expect(page.locator('.project-row').first().getByRole('link')).toBeVisible()
-  expect(errors).toEqual([])
-})
-
-test('entrance assembles independently and does not replay on language or theme changes', async ({ page }) => {
-  test.skip((page.viewportSize()?.width ?? 0) !== 390)
-  await page.addInitScript(() => {
-    const names: string[] = []
-    Object.assign(window, { entranceEvents: names })
-    document.addEventListener('animationstart', (event) => names.push(event.animationName))
-  })
-  await page.route('**/profile-portrait.webp', async (route) => {
-    await new Promise((resolve) => setTimeout(resolve, 900))
-    await route.continue()
-  })
-  await page.goto('/en', { waitUntil: 'domcontentloaded' })
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Euijun Han')
   await expect(page.getByRole('button', { name: 'Copy email' })).toBeVisible()
-  const portraitBefore = await page.locator('.portrait-frame').boundingBox()
-  await page.waitForTimeout(1100)
-  await expect.poll(() => page.evaluate(() => (window as typeof window & { entranceEvents: string[] }).entranceEvents.filter((name) => name === 'link-assemble').length)).toBeGreaterThanOrEqual(3)
-  expect(await page.evaluate(() => (window as typeof window & { entranceEvents: string[] }).entranceEvents)).toEqual(expect.arrayContaining(['header-assemble', 'card-assemble', 'photo-assemble', 'name-assemble', 'action-assemble']))
-  const portraitAfter = await page.locator('.portrait-frame').boundingBox()
-  expect(Math.abs((portraitAfter?.width ?? 0) - (portraitBefore?.width ?? 0))).toBeLessThan(.1)
-  expect(Math.abs((portraitAfter?.height ?? 0) - (portraitBefore?.height ?? 0))).toBeLessThan(.1)
-  await expect.poll(() => page.locator('.portrait-frame img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
-  const before = await page.evaluate(() => (window as typeof window & { entranceEvents: string[] }).entranceEvents.length)
-  await page.getByRole('combobox', { name: 'Theme' }).selectOption('dark')
-  await page.getByRole('button', { name: 'KO', exact: true }).click()
-  await page.waitForTimeout(200)
-  expect(await page.evaluate(() => (window as typeof window & { entranceEvents: string[] }).entranceEvents.length)).toBe(before)
-  await page.goBack()
-  await expect(page).toHaveURL(/\/en$/)
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Euijun Han')
+  await expect(page.locator('.portrait-frame')).toBeVisible()
+  await expect(page.locator('.portrait-frame')).toHaveCSS('animation-name', 'none')
+  await page.setViewportSize({ width: 844, height: 390 })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })
 
 test('keyboard navigation and reduced motion remain usable', async ({ page }) => {
@@ -279,12 +172,12 @@ test('keyboard navigation and reduced motion remain usable', async ({ page }) =>
   await page.keyboard.press('Enter')
   await expect(page.locator('main')).toBeFocused()
   await expect(page.locator('.unfold-inner').first()).toHaveCSS('opacity', '1')
-  await expect(page.locator('.assembly').first()).toHaveCSS('animation-duration', '1e-05s')
-  await expect(page.locator('.name-mask')).toHaveCSS('clip-path', 'none')
+  await expect(page.locator('.reveal-pending')).toHaveCount(0)
+  await expect(page.locator('.name-mask')).toHaveCSS('animation-name', 'none')
   await expect(page.locator('.project-row .project-heading').first()).toHaveCSS('transform', 'none')
   expect(await page.locator('.journey-list').evaluate((node) => new DOMMatrixReadOnly(getComputedStyle(node, '::before').transform).m22)).toBe(1)
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await expect(page.locator('.profile-site')).toHaveAttribute('data-motion-ready', 'true')
+  await expect(page.locator('.profile-site')).not.toHaveAttribute('data-motion-ready', 'true')
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await expect(page.locator('.profile-site')).not.toHaveAttribute('data-motion-ready', 'true')
   if ((page.viewportSize()?.width ?? 0) <= 700) {

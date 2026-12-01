@@ -9,19 +9,21 @@ import type { Config } from './config.ts'
 const RESIZE: Record<string, { width: number; height: number }> = {
   profilePhoto: { width: 600, height: 800 },
   projectImage: { width: 1600, height: 900 },
+  projectLogo: { width: 512, height: 512 },
+  projectMockup: { width: 1920, height: 1080 },
   // A square bounding box with fit:'inside' caps whichever side is longer at 1600px, which is the
   // generic way to enforce "longest edge <= 1600" for both portrait (app) and landscape (web) captures.
   projectScreenshot: { width: 1600, height: 1600 },
 }
 const uploadItemSchema = z.object({
-  kind: z.enum(['profilePhoto', 'projectImage', 'projectScreenshot']),
+  kind: z.enum(['profilePhoto', 'projectImage', 'projectScreenshot', 'projectLogo', 'projectMockup']),
   projectId: z.string().regex(/^[a-z0-9-]{1,40}$/).optional(),
   screenshotId: z.string().regex(/^[a-z0-9-]{1,40}$/).optional(),
-  data: z.string().max(1800000).regex(/^[A-Za-z0-9+/]+={0,2}$/),
+  data: z.string().max(2800000).regex(/^[A-Za-z0-9+/]+={0,2}$/),
 }).strict()
 const inputSchema = z.object({
   baseSha: z.string().regex(/^[a-f0-9]{40}$/), content: contentSchema,
-  uploads: z.array(uploadItemSchema).max(6),
+  uploads: z.array(uploadItemSchema).max(16),
   reviewToken: z.string().max(4096).optional(),
 }).strict()
 export interface Change { path: string; before: string; after: string }
@@ -41,7 +43,7 @@ export async function prepare(value: unknown, blobToken: string | null = null, f
   const files: { path: string; data: Buffer }[] = []
   const seen = new Set<string>()
   for (const upload of input.uploads) {
-    const dedupeKey = upload.kind === 'profilePhoto' ? 'profilePhoto' : upload.kind === 'projectImage' ? `projectImage:${upload.projectId}` : `projectScreenshot:${upload.projectId}:${upload.screenshotId}`
+    const dedupeKey = upload.kind === 'profilePhoto' ? 'profilePhoto' : `${upload.kind}:${upload.projectId}:${upload.screenshotId ?? ''}`
     if (seen.has(dedupeKey)) throw new HttpError(422, 'IMAGE_TARGET', '같은 이미지 대상에 중복된 업로드가 있습니다.')
     seen.add(dedupeKey)
     const bytes = Buffer.from(upload.data, 'base64')
@@ -53,6 +55,8 @@ export async function prepare(value: unknown, blobToken: string | null = null, f
       const image = sharp(bytes, { limitInputPixels: 24000000, animated: false, failOn: 'warning' })
       const meta = await image.metadata()
       if (!['jpeg', 'png', 'webp', 'avif', 'heif'].includes(meta.format ?? '') || (meta.pages ?? 1) > 1) throw new Error('Invalid format')
+      const targetRatio = upload.kind === 'projectLogo' ? 1 : upload.kind === 'projectMockup' ? 16 / 9 : null
+      if (targetRatio && (!meta.width || !meta.height || Math.abs(meta.width / meta.height - targetRatio) > .02)) throw new Error('Invalid aspect ratio')
       const bounds = RESIZE[upload.kind]
       data = await image.rotate().resize({ width: bounds.width, height: bounds.height, fit: 'inside', withoutEnlargement: true }).webp({ quality: 82 }).toBuffer()
     } catch { throw new HttpError(422, 'IMAGE_FORMAT', '유효한 정적 JPEG·PNG·WebP·AVIF 이미지만 사용할 수 있습니다. SVG·애니메이션·과도한 해상도는 허용하지 않습니다.') }
@@ -67,6 +71,10 @@ export async function prepare(value: unknown, blobToken: string | null = null, f
       if (!project) throw new HttpError(422, 'IMAGE_PROJECT', '이미지의 프로젝트 ID를 찾을 수 없습니다.')
       if (upload.kind === 'projectImage') {
         project.image = publicPath
+      } else if (upload.kind === 'projectLogo') {
+        project.logo = publicPath
+      } else if (upload.kind === 'projectMockup') {
+        project.mockup = publicPath
       } else {
         const shot = project.screenshots.find((item) => item.id === upload.screenshotId)
         if (!shot) throw new HttpError(422, 'IMAGE_PROJECT', '이미지의 캡처 항목을 찾을 수 없습니다.')

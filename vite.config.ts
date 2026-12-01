@@ -1,30 +1,45 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import { existsSync, readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
 import { contentSchema, publicContent } from './shared/content.ts'
 import { renderMetadata } from './shared/metadata.ts'
 
-export default defineConfig({ build: { rollupOptions: { input: { main: resolve('index.html'), en: resolve('en/index.html') } } }, plugins: [react(), {
+const siteContent = contentSchema.parse(JSON.parse(readFileSync('content/site.json', 'utf8')))
+const detailProjects = siteContent.projects.filter((item) => item.published && item.detailEnabled && item.slug)
+const inputs: Record<string, string> = { main: resolve('index.html'), en: resolve('en/index.html') }
+for (const project of detailProjects) for (const language of ['ko', 'en']) {
+  const path = resolve(language === 'en' ? `en/projects/${project.slug}/index.html` : `projects/${project.slug}/index.html`)
+  if (!existsSync(path)) {
+    mkdirSync(dirname(path), { recursive: true })
+    copyFileSync(resolve(language === 'en' ? 'en/index.html' : 'index.html'), path)
+  }
+  inputs[`${language}-${project.slug}`] = path
+}
+
+export default defineConfig({ build: { rollupOptions: { input: inputs } }, plugins: [react(), {
   name: 'site-content',
   resolveId(id) { if (id === 'virtual:site-content') return '\0site-content' },
   load(id) {
     if (id !== '\0site-content') return
     this.addWatchFile(resolve('content/site.json'))
     const content = contentSchema.parse(JSON.parse(readFileSync('content/site.json', 'utf8')))
-    for (const project of content.projects.filter((item) => item.published && item.image)) {
-      if (!existsSync('public' + project.image)) throw new Error(`Missing project image: ${project.image}`)
+    for (const project of content.projects.filter((item) => item.published)) {
+      for (const image of [project.image, project.logo, project.mockup]) if (image && !existsSync('public' + image)) throw new Error(`Missing project image: ${image}`)
     }
     return `export default JSON.parse(new TextDecoder().decode(Uint8Array.from(atob('${Buffer.from(JSON.stringify(publicContent(content))).toString('base64')}'), c => c.charCodeAt(0))))`
   },
   transformIndexHtml(html, context) {
-    const { profile } = contentSchema.parse(JSON.parse(readFileSync('content/site.json', 'utf8')))
-    return renderMetadata(html, profile, context.path.startsWith('/en') ? 'en' : 'ko')
+    const { profile } = siteContent
+    const slug = context.path.match(/\/projects\/([a-z0-9-]+)/)?.[1]
+    const project = slug && detailProjects.find((item) => item.slug === slug)
+    return renderMetadata(html, profile, context.path.startsWith('/en') ? 'en' : 'ko', project || undefined)
   },
   generateBundle() {
     const { profile } = contentSchema.parse(JSON.parse(readFileSync('content/site.json', 'utf8')))
     const origin = new URL(profile.website).origin
     this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n` })
-    this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${origin}/</loc></url><url><loc>${origin}/en</loc></url></urlset>` })
+    const paths = ['/', '/en', ...detailProjects.flatMap((item) => [`/projects/${item.slug}`, `/en/projects/${item.slug}`])]
+    this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map((path) => `<url><loc>${origin}${path}</loc></url>`).join('')}</urlset>` })
   },
 }] })
