@@ -40,7 +40,7 @@ test('production metadata and sitemap use the configured domain', async () => {
   assert.ok(readFileSync('dist/sitemap.xml', 'utf8').includes(`<loc>${profile.website}/</loc>`))
   const en = readFileSync('dist/en/index.html', 'utf8')
   assert.match(en, /<html lang="en">/)
-  assert.match(en, /<title>Euijun Han · Student · Backend Developer<\/title>/)
+  assert.match(en, /<title>Euijun Han<\/title>/)
   assert.match(en, /rel="canonical" href="https:\/\/exijn.com\/en"/)
   assert.match(en, /hreflang="ko"/)
   assert.match(en, /hreflang="en"/)

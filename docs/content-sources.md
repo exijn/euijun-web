@@ -17,13 +17,13 @@
 | GSMC | [V4 저장소](https://github.com/team-incube/GSMC-Server-V4), [V3 개발자 API #16](https://github.com/team-incube/GSMC-server-V3/pull/16), [V4 프로젝트 관리 #106](https://github.com/team-incube/GSMC-Server-V4/pull/106), [파일 업로드 연결 점유 개선 #222](https://github.com/team-incube/GSMC-Server-V4/pull/222) | **교내 역량인증제 관리 서비스**. 명칭은 사용자가 이번 요청에서 직접 수정. V4 활성 저장소, 기존 공개 콘텐츠에 리드 역할 기재 |
 | Washer | [저장소](https://github.com/team-washer/Washer-Backend-v2), [build.gradle.kts](https://github.com/team-washer/Washer-Backend-v2/blob/master/build.gradle.kts), [예약 경합 #208](https://github.com/team-washer/Washer-Backend-v2/pull/208), [FCM 토큰 정리 #171](https://github.com/team-washer/Washer-Backend-v2/pull/171) | Java/Spring Boot/MySQL/Redis, 예약 경합 방지·알림 개선. 예약→작동 확인→사용→완료 흐름은 사용자 설명 및 예약 lifecycle PR에 근거 |
 
-GSMSV는 [V2 서버 저장소](https://github.com/GSMSV/GSMSV-Server-V2)의 `exijn` 작성 커밋을, Poppy는 [서버](https://github.com/inryeok-office/Poppy-Server)와 [클라이언트](https://github.com/inryeok-office/Poppy-Client)의 `exijn` 작성 커밋을 확인했습니다. 참여 사실만 표시하고 실제 운영 여부는 표시하지 않습니다. Poppy는 서버·웹 개발 참여라고만 표현합니다. 현재 공개 서비스 URL은 확인되지 않아 저장소 링크만 사용합니다. 최신 활성 사용자 수와 정확한 참여 시작일은 표시하지 않습니다.
+2026-12-01 갱신: GSMSV의 [V2 서버 저장소](https://github.com/GSMSV/GSMSV-Server-V2), Poppy의 [서버](https://github.com/inryeok-office/Poppy-Server)·[클라이언트](https://github.com/inryeok-office/Poppy-Client) 및 이번 요청에서 사용자가 승인한 서비스 상태·역할·기간·사용 규모를 반영했습니다. GSMSV는 V1 운영과 V2 개발을 구분합니다. Poppy는 2026.10 출시, 실제 로봇 2대 연동과 교육 부스 운영을 사용자가 확인했습니다. 공개 저장소의 구성은 기술 분류 참고 자료이며 현재 운영 환경의 모든 기술을 독립 검증한 증거로 취급하지 않습니다.
 
-작은 프로젝트는 [Damapan 저장소](https://github.com/exijn/damapan), [FocusGuard 저장소](https://github.com/exijn/focus-guard), [이 사이트 저장소](https://github.com/exijn/euijun-web)를 확인했습니다. inreok-bot은 공개 저장소 링크를 확인하지 못해 이번 공개 목록에서 제외했습니다.
+작은 프로젝트는 [Damapan 저장소](https://github.com/exijn/damapan), [FocusGuard 저장소](https://github.com/exijn/focus-guard), [이 사이트 저장소](https://github.com/exijn/euijun-web)를 확인했습니다. 이번 요청에 따라 기존 9개 항목을 유지하고 Trace·GAMI·HCBC·GOMS Discord Bot의 분류를 수정했습니다. GOMS Bot의 [공개 저장소](https://github.com/team-haribo/GOMS-Bot-V1)를 연결했습니다.
 
-Now의 교내 서비스 운영과 학생회장 활동은 기존 공개 콘텐츠의 프로젝트 상태와 활동 기간에 근거합니다. 마지막 확인일은 2026-11-30입니다. 포트폴리오 PDF, Tistory 글, 취미는 확인된 공개 자료가 없어 표시하지 않습니다.
+Now의 교내 서비스 운영과 학생회장 활동은 기존 공개 콘텐츠의 프로젝트 상태와 활동 기간에 근거합니다. 실제 포트폴리오 PDF는 아직 제공되지 않아 기존 `준비 중` 상태를 유지합니다. 프로젝트 세부 내용의 출시·참여 시기와 이용 규모는 2026-12-01 사용자 승인 내용을 기준으로 표시합니다.
 
-확인한 세 백엔드 저장소의 README/기본 브랜치 트리에는 재사용할 프로젝트 화면 이미지가 없었습니다. 기존 프로젝트 이미지 자산은 보존하되, 이번 공개 화면에는 이미지 영역을 표시하지 않습니다.
+2026-12-01 갱신: 사용자가 제공한 실제 로고 5개와 Poppy 목업을 공개 페이지에 적용했습니다. GOMS·Washer·GSMC의 로컬 PNG 목업과 기존 WebP 목업에는 학생 정보·운영 식별자·인증 점수가 보여 공개하지 않았습니다. 세 프로젝트는 기존 공개용 자리표시자 PNG를 유지하고, 민감한 WebP의 참조와 배포 파일은 제거했습니다. GSMSV는 안전한 실제 목업을 받기 전까지 자리표시자를 유지합니다. 원본 로컬 PNG는 보존했습니다.
 
 ## 오픈소스 집계
 
@@ -46,3 +46,13 @@ Now의 교내 서비스 운영과 학생회장 활동은 기존 공개 콘텐츠
 2026-11-30에 위 10개 PR의 `user: exijn`, `merged: true`를 GitHub REST API에서 다시 확인했습니다. 홈페이지는 정확한 평생 집계 대신 대표 링크 네 개만 보여줍니다. 자체 공개 프로젝트 [Spring Config Contract](https://github.com/inryeok-office/spring-config-contract)는 [v0.1.0 릴리스](https://github.com/inryeok-office/spring-config-contract/releases/tag/v0.1.0)를 확인했지만 사이트에는 버전 숫자나 배포처 주장을 넣지 않았습니다. 원본 데이터는 `docs/archive/initial-content.json`에 보존했습니다. 관리자에서 이후 편집하는 내용은 소유자가 근거를 확인해야 하며 서버가 PR 성과를 자동 인증하지는 않습니다.
 
 **JJWT [#1066](https://github.com/jwtk/jjwt/pull/1066)은 제외**했습니다. 병합 SHA `95d00223113df6c7e5dca8304e4acc697e445c43`를 되돌린 [revert commit](https://github.com/jwtk/jjwt/commit/1b768013e8bf58775564209021d86b1cfc473b81)이 실제로 존재합니다. 프로필 README에 남아 있어도 대표 기여·집계에는 포함하지 않습니다.
+# 2026-12-01 프로젝트 콘텐츠 갱신
+
+이 절은 아래의 2026-11-30 기록 중 프로젝트 상태·링크·이미지에 관한 오래된 설명보다 우선합니다. 운영 수치, 출시 월, 역할, 기능 상태와 참여 기간은 소유자가 이번 작업에서 직접 승인한 정보입니다. 공개 저장소 URL은 GitHub API에서 존재를 확인했지만, 저장소 설정만으로 현재 운영 환경의 배포 기술을 단정하지 않습니다.
+
+- **GOMS V3:** 누적 가입자 600명, 현재 이용자 약 300명. V3 개발은 2026.01부터, 소유자 참여는 2026.02부터입니다. [백엔드](https://github.com/team-haribo/GOMS-Backend-V3), [Android](https://github.com/team-haribo/GOMS-Android-V3), [iOS](https://github.com/team-haribo/GOMS-iOS-V3), [Discord Bot](https://github.com/team-haribo/GOMS-Bot-V1), [DevOps](https://github.com/team-haribo/GOMS-DevOps).
+- **Washer V2:** 현재 이용 대상 학생 약 200명으로, 가입자나 활성 이용자 수가 아닙니다. 소유자 참여는 2026.06부터입니다. [백엔드](https://github.com/team-washer/Washer-Backend-v2), [웹](https://github.com/team-washer/Washer-Client-v2), [모바일](https://github.com/team-washer/Washer-App-v2). 제공된 `washer-rho.vercel.app`은 확인 시 Vercel `DEPLOYMENT_NOT_FOUND` 404를 반환하므로 링크를 편집 데이터에 남기되 공개 표시를 잠시 껐습니다.
+- **GSMC V4:** 2026.12 출시 후 운영 중이며 현재 재학생 및 교사 약 300명이 대상입니다. [백엔드](https://github.com/team-incube/GSMC-Server-V4), [웹](https://github.com/team-incube/GSMC-Client-V4). 운영 상태는 소유자 확인 사항이며 공개 저장소 존재만으로 독립 측정한 값은 아닙니다.
+- **GSMSV:** V1은 운영 중, V2는 개발 중입니다. V1 현재 이용 학생 약 200명이며 2026.10은 V2 기획 시작입니다. [기존 서비스](https://gsmsv.site), [V2 백엔드](https://github.com/GSMSV/GSMSV-Server-V2), [웹](https://github.com/GSMSV/GSMSV-Client-V2), [인프라](https://github.com/GSMSV/GSMSV-Infra-V2), [계약](https://github.com/GSMSV/GSMSV-Contracts-V2).
+- **Poppy:** 2026.10 정식 출시, 누적 부스 체험자 약 150명, 실제 연동된 Unitree Go2 EDU 로봇 2대입니다. 회원가입 수치는 없습니다. 시뮬레이션과 AI 보조 기능은 사용 가능합니다. [백엔드](https://github.com/inryeok-office/Poppy-Server), [웹](https://github.com/inryeok-office/Poppy-Client), [로봇 에이전트](https://github.com/inryeok-office/Poppy-agent), [서비스](https://poppy-client.vercel.app/).
+- **이미지:** 소유자가 로컬로 제공한 로고 5개와 Poppy 목업은 공개 대상으로 확인했습니다. GOMS·Washer·GSMC 목업에는 학생 또는 운영 정보가 보이므로 원본을 보존하되 배포하지 않습니다. GSMSV 목업은 아직 자리표시자입니다.

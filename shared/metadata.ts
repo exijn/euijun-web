@@ -5,7 +5,7 @@ const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;
 export function renderMetadata(html: string, profile: SiteContent['profile'], language: 'ko' | 'en' = 'ko', project?: Project) {
   const name = language === 'en' ? profile.englishName : profile.name
   const role = language === 'en' ? profile.roleEn || profile.role : profile.role
-  const title = project ? `${project.name} · ${name}` : `${name} · ${role}`
+  const title = project ? `${name} · ${project.name}` : name
   const description = project ? (language === 'en' ? project.headlineEn || project.headline : project.headline) : language === 'en' ? `${profile.taglineEn || profile.tagline} ${profile.introductionEn || profile.introduction}` : `${profile.tagline} ${profile.introduction}`
   const basePath = project ? `/projects/${project.slug}` : ''
   const canonical = profile.website.replace(/\/$/, '') + (language === 'en' ? '/en' + basePath : basePath || '/')

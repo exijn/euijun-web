@@ -30,14 +30,14 @@ export function useOneTimeReveal(root: RefObject<HTMLDivElement | null>, preview
     }
     for (const element of sections) {
       if (element.classList.contains('reveal-seen')) continue
-      if (element.getBoundingClientRect().top < innerHeight || element.getBoundingClientRect().bottom < 0 || location.hash === '#' + element.id) { element.classList.add('reveal-seen'); continue }
+      if (element.getBoundingClientRect().top < innerHeight || element.getBoundingClientRect().bottom < 0 || location.hash === '#' + element.id) { element.classList.add('reveal-instant', 'reveal-seen'); continue }
       element.classList.add('reveal-pending')
       pending.add(element)
       observer.observe(element)
     }
-    const focus = (event: FocusEvent) => { const target = event.target as Element; const section = target.closest<HTMLElement>('[data-unfold]'); if (section && pending.has(section)) restore(section) }
-    const hash = () => { const section = document.getElementById(location.hash.slice(1)); if (section && pending.has(section)) restore(section) }
-    const motionChange = () => { if (reduced.matches) for (const section of pending) restore(section) }
+    const focus = (event: FocusEvent) => { const target = event.target as Element; const section = target.closest<HTMLElement>('[data-unfold]'); if (section && pending.has(section)) restore(section, false) }
+    const hash = () => { const section = document.getElementById(location.hash.slice(1)); if (section && pending.has(section)) restore(section, false) }
+    const motionChange = () => { if (reduced.matches) for (const section of pending) restore(section, false) }
     addEventListener('scroll', update, { passive: true }); addEventListener('hashchange', hash)
     host.addEventListener('focusin', focus); reduced.addEventListener('change', motionChange)
     return () => { observer.disconnect(); clearTimeout(idle); removeEventListener('scroll', update); removeEventListener('hashchange', hash); host.removeEventListener('focusin', focus); reduced.removeEventListener('change', motionChange); for (const section of pending) section.classList.remove('reveal-pending') }

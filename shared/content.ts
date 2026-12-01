@@ -15,8 +15,11 @@ const image = imagePath('projects')
 const eventImage = z.string().max(200).refine((value) => !value || /^\/images\/(?:events|projects)\/[a-z0-9/_-]+\.(?:webp|avif|png|jpe?g)$/.test(value), '행사 이미지 경로를 확인하세요.')
 const base = { id, published: z.boolean() }
 const localizedItem = { title: required(150), titleEn: required(150), description: text(600), descriptionEn: text(600) }
-const projectLinkSchema = z.object({ ...base, type: z.enum(['website', 'app-store', 'google-play', 'github-server', 'github-web', 'github-app', 'github-agent', 'github-other', 'documentation', 'demo', 'other']), label: required(100), labelEn: text(100), url: requiredUrl() }).strict()
+const projectLinkSchema = z.object({ ...base, type: z.enum(['website', 'app-store', 'google-play', 'organization', 'github-server', 'github-web', 'github-app', 'github-agent', 'github-bot', 'github-infra', 'github-devops', 'github-contracts', 'github-other', 'documentation', 'historical', 'demo', 'other']), label: required(100), labelEn: text(100), url: requiredUrl() }).strict()
 const mediaSchema = z.object({ ...base, image, alt: required(200), altEn: text(200), caption: text(300), captionEn: text(300) }).strict()
+const projectFactSchema = z.object({ ...base, label: required(100), labelEn: required(100), value: required(160), valueEn: required(160) }).strict()
+const technologyGroupSchema = z.object({ ...base, name: required(100), nameEn: required(100), items: z.array(required(70)).min(1).max(25), note: text(250).optional(), noteEn: text(250).optional() }).strict()
+const projectHighlightSchema = z.object({ ...base, text: required(250), textEn: required(250) }).strict()
 const color = z.string().regex(/^#[0-9a-f]{6}$/i, '색상은 #rrggbb 형식의 16진수입니다.')
 // Vercel Blob public URL host is <storeId>.public.blob.vercel-storage.com; the exact storeId for this
 // deployment is verified separately in server/content-service.ts against the configured blob token.
@@ -26,7 +29,14 @@ export const projectSchema = z.object({
   ...base, name: required(60), headline: required(150), team: text(60), role: required(150), status: text(60), color,
   category: z.enum(['main', 'side']).optional(), headlineEn: text(150).optional(), roleEn: text(150).optional(),
   slug: id.optional(), detailEnabled: z.boolean().optional(), logo: image.optional(), logoAlt: text(200).optional(), logoAltEn: text(200).optional(), mockup: image.optional(), mockupAlt: text(200).optional(), mockupAltEn: text(200).optional(),
+  mockupKind: z.enum(['real', 'placeholder']).optional(), mockupCaption: text(300).optional(), mockupCaptionEn: text(300).optional(),
   overview: text(2000).optional(), overviewEn: text(2000).optional(), background: text(2000).optional(), backgroundEn: text(2000).optional(),
+  targetAudience: text(300).optional(), targetAudienceEn: text(300).optional(), organization: text(120).optional(), organizationEn: text(120).optional(),
+  developmentStart: text(80).optional(), developmentStartEn: text(80).optional(), releasePeriod: text(80).optional(), releasePeriodEn: text(80).optional(),
+  teamComposition: text(300).optional(), teamCompositionEn: text(300).optional(), operationNote: text(1000).optional(), operationNoteEn: text(1000).optional(),
+  versionNote: text(500).optional(), versionNoteEn: text(500).optional(), future: text(1000).optional(), futureEn: text(1000).optional(),
+  usageMetrics: z.array(projectFactSchema).max(6).optional(), facts: z.array(projectFactSchema).max(16).optional(),
+  highlights: z.array(projectHighlightSchema).max(8).optional(), technologyGroups: z.array(technologyGroupSchema).max(16).optional(),
   platforms: z.array(z.enum(['web', 'android', 'ios', 'desktop', 'robot', 'other'])).max(6).optional(), teamSize: text(80).optional(), teamSizeEn: text(80).optional(),
   features: z.array(z.object({ ...base, ...localizedItem, icon: text(50).optional(), image: image.optional(), imageAlt: text(200).optional(), imageAltEn: text(200).optional(), status: text(80).optional(), statusEn: text(80).optional() }).strict().refine((value) => !value.image || Boolean(value.imageAlt), { message: '기능 이미지 설명이 필요합니다.', path: ['imageAlt'] })).max(12).optional(),
   links: z.array(projectLinkSchema).max(20).optional(), media: z.array(mediaSchema).max(12).optional(), demoVideoUrl: link.optional(),
@@ -123,7 +133,7 @@ export const contentSchema = z.object({
     if (project.slug && content.projects.some((other, index) => index !== projectIndex && other.slug === project.slug)) ctx.addIssue({ code: 'custom', path: ['projects', projectIndex, 'slug'], message: '프로젝트 경로가 중복되었습니다.' })
     const urls = [project.github, project.serviceUrl, project.demoVideoUrl, ...(project.links ?? []).map((item) => item.url)].filter(Boolean)
     if (new Set(urls).size !== urls.length) ctx.addIssue({ code: 'custom', path: ['projects', projectIndex, 'links'], message: '프로젝트 링크 URL이 중복되었습니다.' })
-    for (const [key, items] of [['screenshots', project.screenshots], ['documents', project.documents], ['links', project.links ?? []], ['features', project.features ?? []], ['media', project.media ?? []]] as const) {
+    for (const [key, items] of [['screenshots', project.screenshots], ['documents', project.documents], ['links', project.links ?? []], ['features', project.features ?? []], ['media', project.media ?? []], ['usageMetrics', project.usageMetrics ?? []], ['facts', project.facts ?? []], ['highlights', project.highlights ?? []], ['technologyGroups', project.technologyGroups ?? []]] as const) {
       const ids = new Set<string>()
       items.forEach((item, index) => {
         if (ids.has(item.id)) ctx.addIssue({ code: 'custom', path: ['projects', projectIndex, key, index, 'id'], message: 'ID가 중복되었습니다.' })
@@ -139,6 +149,10 @@ export type Way = z.infer<typeof waySchema>
 export type Screenshot = Project['screenshots'][number]
 export type ProjectDocument = Project['documents'][number]
 
+export function localizedPeriod(period: string, language: 'ko' | 'en') {
+  return language === 'ko' ? period.replace(/\bPresent\b/g, '현재') : period.replace(/현재/g, 'Present')
+}
+
 // 빌드 전에 비공개 항목을 제거합니다. 브라우저에서 단순히 숨기는 방식이 아닙니다.
 export function publicContent(content: SiteContent): SiteContent {
   return {
@@ -150,6 +164,10 @@ export function publicContent(content: SiteContent): SiteContent {
       links: item.links?.filter((link) => link.published),
       features: item.features?.filter((feature) => feature.published),
       media: item.media?.filter((media) => media.published),
+      usageMetrics: item.usageMetrics?.filter((fact) => fact.published),
+      facts: item.facts?.filter((fact) => fact.published),
+      highlights: item.highlights?.filter((highlight) => highlight.published),
+      technologyGroups: item.technologyGroups?.filter((group) => group.published),
     })),
     ways: content.ways.filter((item) => item.published),
     openSource: { ...content.openSource, owned: content.openSource.owned?.filter((item) => item.published).map((item) => ({ ...item, links: item.links?.filter((link) => link.published) })), contributions: content.openSource.contributions.filter((item) => item.published && item.status !== 'reverted') },

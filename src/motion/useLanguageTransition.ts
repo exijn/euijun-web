@@ -31,8 +31,8 @@ export function useLanguageTransition(language: Language, commit: (next: Languag
       commitRef.current(next)
       current.current = next
       setPhase('in')
-      timers.current.push(setTimeout(() => setPhase('idle'), 180))
-    }, 115))
+      timers.current.push(setTimeout(() => setPhase('idle'), 260))
+    }, 200))
   }
   return { phase, change }
 }

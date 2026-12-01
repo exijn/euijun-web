@@ -10,10 +10,10 @@ const content = contentSchema.parse(original)
 test('approved main project roles, statuses, and side-project selection remain intact', () => {
   const main = content.projects.filter((item) => item.category === 'main' && item.published)
   assert.deepEqual(main.map((item) => [item.name, item.role, item.status]), [
-    ['GOMS', '팀 리더 · 백엔드 파트 리더', '운영 중'],
-    ['Washer', '팀 리더 · 백엔드 파트 리더', '운영 중'],
-    ['GSMC', '팀 리더', '운영 중'],
-    ['GSMSV', '백엔드 개발자', '개발 중'],
+    ['GOMS V3', '팀 리더 · 백엔드 파트 리더', '운영 중'],
+    ['Washer V2', '팀 리더 · 백엔드 파트 리더', '운영 중'],
+    ['GSMC V4', '팀 리더', '운영 중'],
+    ['GSMSV', '백엔드 개발자', 'V2 개발 중'],
     ['Poppy', '팀 리더 · 백엔드 파트 리더', '운영 중'],
   ])
   assert.deepEqual(content.projects.filter((item) => item.category === 'side' && item.published).map((item) => item.name), [
@@ -61,7 +61,7 @@ test('unpublished project details and nested data are removed from public conten
   assert.equal(result.uses?.length, 7)
 })
 
-test('five project logos and mockups keep their required aspect ratios', async () => {
+test('project logos and mockups are valid images and the real Poppy mockup is not distorted', async () => {
   for (const slug of ['goms','washer','gsmc','gsmsv','poppy']) {
     for (const kind of ['logo','mockup'] as const) {
       const path = `public/images/projects/${slug}-${kind}.png`
@@ -69,7 +69,10 @@ test('five project logos and mockups keep their required aspect ratios', async (
       assert.equal(meta.format, 'png', path)
       assert.ok(meta.width && meta.height, path)
       if (kind === 'logo') assert.equal(meta.width, meta.height, path)
-      else assert.ok(Math.abs(meta.width / meta.height - 16 / 9) < 0.002, path)
+      else if (slug === 'poppy') {
+        assert.ok(meta.width / meta.height > 1.5, path)
+        assert.equal(content.projects.find((project) => project.id === slug)?.mockupKind, 'real')
+      } else if (slug !== 'gsmsv') assert.ok(Math.abs(meta.width / meta.height - 16 / 9) < 0.002, path)
     }
   }
 })

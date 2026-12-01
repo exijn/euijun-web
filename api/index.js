@@ -48,12 +48,18 @@ var projectLinkSchema = z.object({
 		"website",
 		"app-store",
 		"google-play",
+		"organization",
 		"github-server",
 		"github-web",
 		"github-app",
 		"github-agent",
+		"github-bot",
+		"github-infra",
+		"github-devops",
+		"github-contracts",
 		"github-other",
 		"documentation",
+		"historical",
 		"demo",
 		"other"
 	]),
@@ -68,6 +74,26 @@ var mediaSchema = z.object({
 	altEn: text(200),
 	caption: text(300),
 	captionEn: text(300)
+}).strict();
+var projectFactSchema = z.object({
+	...base,
+	label: required(100),
+	labelEn: required(100),
+	value: required(160),
+	valueEn: required(160)
+}).strict();
+var technologyGroupSchema = z.object({
+	...base,
+	name: required(100),
+	nameEn: required(100),
+	items: z.array(required(70)).min(1).max(25),
+	note: text(250).optional(),
+	noteEn: text(250).optional()
+}).strict();
+var projectHighlightSchema = z.object({
+	...base,
+	text: required(250),
+	textEn: required(250)
 }).strict();
 var color = z.string().regex(/^#[0-9a-f]{6}$/i, "색상은 #rrggbb 형식의 16진수입니다.");
 var portfolioUrl = z.string().max(500).refine((value) => !value || /^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\/portfolio\/[a-zA-Z0-9/_.-]+\.pdf$/.test(value), "Vercel Blob의 portfolio/ 경로 PDF 주소만 허용합니다.");
@@ -90,10 +116,33 @@ var projectSchema = z.object({
 	mockup: image.optional(),
 	mockupAlt: text(200).optional(),
 	mockupAltEn: text(200).optional(),
+	mockupKind: z.enum(["real", "placeholder"]).optional(),
+	mockupCaption: text(300).optional(),
+	mockupCaptionEn: text(300).optional(),
 	overview: text(2e3).optional(),
 	overviewEn: text(2e3).optional(),
 	background: text(2e3).optional(),
 	backgroundEn: text(2e3).optional(),
+	targetAudience: text(300).optional(),
+	targetAudienceEn: text(300).optional(),
+	organization: text(120).optional(),
+	organizationEn: text(120).optional(),
+	developmentStart: text(80).optional(),
+	developmentStartEn: text(80).optional(),
+	releasePeriod: text(80).optional(),
+	releasePeriodEn: text(80).optional(),
+	teamComposition: text(300).optional(),
+	teamCompositionEn: text(300).optional(),
+	operationNote: text(1e3).optional(),
+	operationNoteEn: text(1e3).optional(),
+	versionNote: text(500).optional(),
+	versionNoteEn: text(500).optional(),
+	future: text(1e3).optional(),
+	futureEn: text(1e3).optional(),
+	usageMetrics: z.array(projectFactSchema).max(6).optional(),
+	facts: z.array(projectFactSchema).max(16).optional(),
+	highlights: z.array(projectHighlightSchema).max(8).optional(),
+	technologyGroups: z.array(technologyGroupSchema).max(16).optional(),
 	platforms: z.array(z.enum([
 		"web",
 		"android",
@@ -464,7 +513,11 @@ var contentSchema = z.object({
 			["documents", project.documents],
 			["links", project.links ?? []],
 			["features", project.features ?? []],
-			["media", project.media ?? []]
+			["media", project.media ?? []],
+			["usageMetrics", project.usageMetrics ?? []],
+			["facts", project.facts ?? []],
+			["highlights", project.highlights ?? []],
+			["technologyGroups", project.technologyGroups ?? []]
 		]) {
 			const ids = /* @__PURE__ */ new Set();
 			items.forEach((item, index) => {

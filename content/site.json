@@ -92,8 +92,8 @@
     {
       "id": "goms",
       "published": true,
-      "name": "GOMS",
-      "headline": "교내 외출제 관리 서비스",
+      "name": "GOMS V3",
+      "headline": "QR 코드 기반의 교내 외출제 통합 관리 서비스",
       "team": "약 8명",
       "role": "팀 리더 · 백엔드 파트 리더",
       "status": "운영 중",
@@ -111,39 +111,374 @@
         "운영과 모니터링"
       ],
       "note": "기능 구현에서 끝나지 않고, 학생들이 실제로 쓰는 흐름과 운영 중 생기는 문제까지 맡았습니다.",
-      "image": "/images/projects/goms/goms-mockup.webp",
-      "imageAlt": "GOMS 앱 화면 목업: 로그인, 외출 현황, 지도 화면",
-      "github": "https://github.com/team-haribo/GOMS-Backend-V3",
+      "image": "",
+      "imageAlt": "",
+      "github": "",
       "screenshots": [],
       "documents": [],
       "category": "main",
-      "headlineEn": "A school outing pass service",
+      "headlineEn": "A QR code-based platform for managing school outings and returns.",
       "roleEn": "Team Lead · Backend Lead",
       "statusEn": "In Operation",
-      "period": "",
+      "period": "2026.02 – Present",
       "serviceUrl": "",
       "slug": "goms",
       "detailEnabled": true,
       "logo": "/images/projects/goms-logo.png",
-      "logoAlt": "GOMS 임시 로고",
+      "logoAlt": "GOMS 곰 로고",
       "mockup": "/images/projects/goms-mockup.png",
-      "mockupAlt": "GOMS 이미지 자리표시자",
-      "overview": "교내 외출제 관리 서비스",
-      "overviewEn": "A school outing pass service",
-      "background": "",
-      "backgroundEn": "",
-      "platforms": [],
-      "teamSize": "",
-      "teamSizeEn": "About 8 people",
-      "features": [],
-      "links": [],
-      "media": []
+      "mockupAlt": "GOMS 서비스 이미지 준비 중",
+      "overview": "광주소프트웨어마이스터고등학교 학생들의 외출과 복귀를 간편하게 관리하는 모바일 서비스입니다. QR 코드로 외출 및 복귀를 인증하고 실시간 외출 현황과 지각 정보를 확인할 수 있습니다. 지도 기반 주변 장소 탐색, 장소 추천 및 후기 기능을 제공하며, Discord Bot과 연계해 학생 자치회의 외출제 운영 업무를 자동화합니다.",
+      "overviewEn": "GOMS helps students at Gwangju Software Meister High School manage outings and returns on mobile. QR codes confirm departures and returns, while students and the student council can check outing status and lateness. Nearby place discovery, recommendations, reviews, and Discord Bot integration support everyday use and student council operations.",
+      "background": "기존 수기로 관리하던 외출제의 불편함을 해결하고, 외출 및 복귀 과정의 대기 시간과 학생 자치회의 업무 부담을 줄이기 위해 개발되었습니다.",
+      "backgroundEn": "The service was created to replace manual outing records, reduce waiting during departures and returns, and ease the student council’s administrative work.",
+      "platforms": [
+        "android",
+        "ios",
+        "other"
+      ],
+      "teamSize": "약 8명",
+      "teamSizeEn": "Approximately 8 people",
+      "features": [
+        {
+          "id": "qr",
+          "published": true,
+          "title": "QR 외출·복귀 인증",
+          "titleEn": "QR outing and return confirmation",
+          "description": "QR 코드로 외출과 복귀를 관리합니다.",
+          "descriptionEn": "QR codes record departures and returns.",
+          "icon": "code",
+          "status": "",
+          "statusEn": ""
+        },
+        {
+          "id": "live",
+          "published": true,
+          "title": "실시간 외출 현황",
+          "titleEn": "Live outing status",
+          "description": "외출 학생과 복귀 상태를 확인합니다.",
+          "descriptionEn": "View who is out and whether they have returned.",
+          "icon": "people",
+          "status": "",
+          "statusEn": ""
+        },
+        {
+          "id": "lateness",
+          "published": true,
+          "title": "지각 관리",
+          "titleEn": "Lateness management",
+          "description": "지각 학생을 자동 등록하고 통계를 확인합니다.",
+          "descriptionEn": "Automatically register lateness and review statistics.",
+          "icon": "activity",
+          "status": "",
+          "statusEn": ""
+        },
+        {
+          "id": "places",
+          "published": true,
+          "title": "주변 장소 탐색",
+          "titleEn": "Nearby places",
+          "description": "지도에서 장소를 검색하고 추천과 후기를 확인합니다.",
+          "descriptionEn": "Search the map and explore place recommendations and reviews.",
+          "icon": "compass",
+          "status": "",
+          "statusEn": ""
+        },
+        {
+          "id": "notifications",
+          "published": true,
+          "title": "푸시 알림 및 공지",
+          "titleEn": "Push alerts and notices",
+          "description": "외출제 관련 알림과 안내를 제공합니다.",
+          "descriptionEn": "Receive outing-related alerts and announcements.",
+          "icon": "mail",
+          "status": "",
+          "statusEn": ""
+        },
+        {
+          "id": "council",
+          "published": true,
+          "title": "학생 자치회 운영 자동화",
+          "titleEn": "Student council automation",
+          "description": "관리 기능과 Discord Bot으로 운영 업무를 지원합니다.",
+          "descriptionEn": "Management tools and a Discord Bot support outing operations.",
+          "icon": "server",
+          "status": "",
+          "statusEn": ""
+        }
+      ],
+      "links": [
+        {
+          "id": "org",
+          "published": true,
+          "type": "organization",
+          "label": "Team HARIBO",
+          "labelEn": "Team HARIBO",
+          "url": "https://github.com/team-haribo"
+        },
+        {
+          "id": "backend",
+          "published": true,
+          "type": "github-server",
+          "label": "백엔드 저장소",
+          "labelEn": "Backend repository",
+          "url": "https://github.com/team-haribo/GOMS-Backend-V3"
+        },
+        {
+          "id": "android",
+          "published": true,
+          "type": "github-app",
+          "label": "Android 저장소",
+          "labelEn": "Android repository",
+          "url": "https://github.com/team-haribo/GOMS-Android-V3"
+        },
+        {
+          "id": "ios",
+          "published": true,
+          "type": "github-app",
+          "label": "iOS 저장소",
+          "labelEn": "iOS repository",
+          "url": "https://github.com/team-haribo/GOMS-iOS-V3"
+        },
+        {
+          "id": "bot",
+          "published": true,
+          "type": "github-bot",
+          "label": "Discord Bot 저장소",
+          "labelEn": "Discord Bot repository",
+          "url": "https://github.com/team-haribo/GOMS-Bot-V1"
+        },
+        {
+          "id": "devops",
+          "published": true,
+          "type": "github-devops",
+          "label": "DevOps 저장소",
+          "labelEn": "DevOps repository",
+          "url": "https://github.com/team-haribo/GOMS-DevOps"
+        },
+        {
+          "id": "app-store",
+          "published": true,
+          "type": "app-store",
+          "label": "App Store",
+          "labelEn": "App Store",
+          "url": "https://apps.apple.com/kr/app/goms/id6502936560"
+        },
+        {
+          "id": "google-play",
+          "published": true,
+          "type": "google-play",
+          "label": "Google Play",
+          "labelEn": "Google Play",
+          "url": "https://play.google.com/store/apps/details?id=com.goms.goms_android_v2"
+        }
+      ],
+      "media": [],
+      "organization": "Team HARIBO",
+      "organizationEn": "Team HARIBO",
+      "developmentStart": "V3 개발 2026.01",
+      "developmentStartEn": "V3 development began 2026.01",
+      "releasePeriod": "V1 2023.06 · V3 2026",
+      "releasePeriodEn": "V1 2023.06 · V3 2026",
+      "targetAudience": "광주소프트웨어마이스터고등학교 재학생 및 학생 자치회",
+      "targetAudienceEn": "Students and the student council at Gwangju Software Meister High School",
+      "teamComposition": "백엔드 · Android · iOS · 디자인 등",
+      "teamCompositionEn": "Backend, Android, iOS, design, and related roles",
+      "operationNote": "Team HARIBO의 여러 학생 개발 세대가 이어서 개발·유지보수하고 있습니다. 교내 외출제는 매주 월요일과 수요일 운영됩니다. 현재도 서비스 운영과 유지보수가 진행 중입니다.",
+      "operationNoteEn": "Successive generations of Team HARIBO student developers have maintained the service. It is used for the school outing program on Mondays and Wednesdays, with ongoing operation and maintenance.",
+      "usageMetrics": [
+        {
+          "id": "registrations",
+          "published": true,
+          "label": "누적 가입자",
+          "labelEn": "Cumulative registrations",
+          "value": "600명",
+          "valueEn": "600"
+        },
+        {
+          "id": "current-users",
+          "published": true,
+          "label": "현재 이용자",
+          "labelEn": "Current users",
+          "value": "약 300명",
+          "valueEn": "Approximately 300"
+        }
+      ],
+      "facts": [
+        {
+          "id": "schedule",
+          "published": true,
+          "label": "운영 일정",
+          "labelEn": "Operating schedule",
+          "value": "매주 월·수요일",
+          "valueEn": "Mondays and Wednesdays"
+        },
+        {
+          "id": "role-progression",
+          "published": true,
+          "label": "역할 변화",
+          "labelEn": "Role progression",
+          "value": "백엔드 파트 리더 → 팀 리더 겸임",
+          "valueEn": "Backend Lead → also Team Lead"
+        },
+        {
+          "id": "history",
+          "published": true,
+          "label": "프로젝트 시작",
+          "labelEn": "Project history",
+          "value": "2023년 이전부터 개발",
+          "valueEn": "Development began before 2023"
+        }
+      ],
+      "highlights": [
+        {
+          "id": "school",
+          "published": true,
+          "text": "학교 외출제에 직접 연결된 운영 서비스",
+          "textEn": "An operating service integrated with the school outing program"
+        },
+        {
+          "id": "both",
+          "published": true,
+          "text": "학생 편의와 학생 자치회 업무를 함께 개선",
+          "textEn": "Improves student convenience and student council workflows"
+        },
+        {
+          "id": "integration",
+          "published": true,
+          "text": "모바일 앱, 백엔드, 지도, 알림, Discord 자동화 연계",
+          "textEn": "Combines mobile apps, backend services, maps, alerts, and Discord automation"
+        },
+        {
+          "id": "generations",
+          "published": true,
+          "text": "여러 세대의 학생 개발자가 이어서 유지보수",
+          "textEn": "Maintained by successive generations of student developers"
+        }
+      ],
+      "future": "외출제 운영 자동화, 서비스 안정성 및 사용자 경험을 계속 개선할 예정입니다.",
+      "futureEn": "Continue improving outing operations automation, service stability, and user experience.",
+      "technologyGroups": [
+        {
+          "id": "backend",
+          "published": true,
+          "name": "백엔드",
+          "nameEn": "Backend",
+          "items": [
+            "Kotlin",
+            "Java / JDK 21",
+            "Spring Boot",
+            "Spring Security",
+            "Spring Data JPA",
+            "Hibernate",
+            "JWT"
+          ],
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "android",
+          "published": true,
+          "name": "Android",
+          "nameEn": "Android",
+          "items": [
+            "Flutter",
+            "Dart",
+            "Riverpod",
+            "Dio"
+          ],
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "ios",
+          "published": true,
+          "name": "iOS",
+          "nameEn": "iOS",
+          "items": [
+            "Swift",
+            "UIKit",
+            "Combine",
+            "Tuist",
+            "Moya"
+          ],
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "data",
+          "published": true,
+          "name": "데이터",
+          "nameEn": "Database",
+          "items": [
+            "MariaDB",
+            "Redis"
+          ],
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "infra",
+          "published": true,
+          "name": "인프라",
+          "nameEn": "Infrastructure",
+          "items": [
+            "Linux",
+            "Docker",
+            "Docker Compose",
+            "Nginx",
+            "GitHub Actions",
+            "Let's Encrypt"
+          ],
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "integration",
+          "published": true,
+          "name": "외부 연동",
+          "nameEn": "Integrations",
+          "items": [
+            "Firebase Cloud Messaging",
+            "Kakao Maps SDK"
+          ],
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "bot",
+          "published": true,
+          "name": "Discord Bot",
+          "nameEn": "Discord Bot",
+          "items": [
+            "Node.js",
+            "Discord.js",
+            "Node Cron"
+          ],
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "docs",
+          "published": true,
+          "name": "문서",
+          "nameEn": "Documentation",
+          "items": [
+            "Swagger/OpenAPI"
+          ],
+          "note": "",
+          "noteEn": ""
+        }
+      ],
+      "logoAltEn": "GOMS bear logo",
+      "mockupKind": "placeholder",
+      "mockupAltEn": "GOMS service image coming later"
     },
     {
       "id": "washer",
       "published": true,
-      "name": "Washer",
-      "headline": "기숙사 세탁기·건조기 관리 서비스",
+      "name": "Washer V2",
+      "headline": "Samsung SmartThings를 활용한 기숙사 세탁기·건조기 예약 및 관리 서비스",
       "team": "약 6명",
       "role": "팀 리더 · 백엔드 파트 리더",
       "status": "운영 중",
@@ -160,39 +495,355 @@
         "기기 상태·예약·알림에서 생기는 예외 상황 분석"
       ],
       "note": "",
-      "image": "/images/projects/washer/washer-mockup.webp",
-      "imageAlt": "Washer 앱 화면 목업: 세탁기·건조기 예약 현황 화면",
-      "github": "https://github.com/team-washer/Washer-Backend-v2",
+      "image": "",
+      "imageAlt": "",
+      "github": "",
       "screenshots": [],
       "documents": [],
       "category": "main",
-      "headlineEn": "A dorm laundry management service",
+      "headlineEn": "A dormitory laundry reservation and management service powered by Samsung SmartThings.",
       "roleEn": "Team Lead · Backend Lead",
       "statusEn": "In Operation",
-      "period": "",
+      "period": "2026.06 – Present",
       "serviceUrl": "",
       "slug": "washer",
       "detailEnabled": true,
       "logo": "/images/projects/washer-logo.png",
-      "logoAlt": "Washer 임시 로고",
+      "logoAlt": "Washer 로고",
       "mockup": "/images/projects/washer-mockup.png",
-      "mockupAlt": "Washer 이미지 자리표시자",
-      "overview": "기숙사 세탁기·건조기 관리 서비스",
-      "overviewEn": "A dorm laundry management service",
-      "background": "",
-      "backgroundEn": "",
-      "platforms": [],
-      "teamSize": "",
-      "teamSizeEn": "About 6 people",
-      "features": [],
-      "links": [],
-      "media": []
+      "mockupAlt": "Washer 서비스 이미지 준비 중",
+      "overview": "기숙사의 공용 세탁기와 건조기를 효율적으로 이용할 수 있도록 돕는 서비스입니다. Samsung SmartThings API로 실제 기기의 작동 상태를 확인하고, 기기를 예약하거나 사용 완료 알림을 받을 수 있습니다. 웹과 모바일 앱을 지원합니다.",
+      "overviewEn": "Washer helps dormitory students use shared washing machines and dryers. It checks appliance status through the Samsung SmartThings API, supports reservations, and sends completion alerts through web and mobile apps.",
+      "background": "공용 기기의 중복 사용, 불필요한 대기 시간, 사용 완료 여부를 직접 확인해야 하는 불편함을 줄이기 위해 개발되었습니다.",
+      "backgroundEn": "The service addresses overlapping appliance use, unnecessary waiting, and the need to check in person whether a cycle has finished.",
+      "platforms": [
+        "web",
+        "android",
+        "ios"
+      ],
+      "teamSize": "약 6명",
+      "teamSizeEn": "Approximately 6 people",
+      "features": [
+        {
+          "id": "status",
+          "published": true,
+          "title": "실시간 기기 상태 조회",
+          "titleEn": "Live appliance status",
+          "description": "세탁기와 건조기의 작동 상태를 확인합니다.",
+          "descriptionEn": "Check whether washers and dryers are running.",
+          "icon": "activity",
+          "status": "",
+          "statusEn": ""
+        },
+        {
+          "id": "booking",
+          "published": true,
+          "title": "기기 예약",
+          "titleEn": "Appliance reservations",
+          "description": "세탁기와 건조기를 예약하거나 취소합니다.",
+          "descriptionEn": "Book or cancel a washer or dryer.",
+          "icon": "layers",
+          "status": "",
+          "statusEn": ""
+        },
+        {
+          "id": "eta",
+          "published": true,
+          "title": "예상 완료 시간",
+          "titleEn": "Estimated completion",
+          "description": "기기 사용이 끝날 예상 시간을 확인합니다.",
+          "descriptionEn": "See when an appliance is expected to finish.",
+          "icon": "clock",
+          "status": "",
+          "statusEn": ""
+        },
+        {
+          "id": "alert",
+          "published": true,
+          "title": "사용 완료 알림",
+          "titleEn": "Completion alerts",
+          "description": "세탁과 건조가 끝나면 푸시 알림을 받습니다.",
+          "descriptionEn": "Receive push alerts when washing or drying finishes.",
+          "icon": "mail",
+          "status": "",
+          "statusEn": ""
+        },
+        {
+          "id": "rules",
+          "published": true,
+          "title": "이용 규칙 및 패널티",
+          "titleEn": "Rules and penalties",
+          "description": "예약 미사용과 이용 규칙에 따른 패널티를 관리합니다.",
+          "descriptionEn": "Manage penalties tied to unused reservations and usage rules.",
+          "icon": "doc",
+          "status": "",
+          "statusEn": ""
+        },
+        {
+          "id": "personal",
+          "published": true,
+          "title": "개인 이용 현황",
+          "titleEn": "Personal activity",
+          "description": "개인별 예약과 이용 상태를 확인합니다.",
+          "descriptionEn": "Review personal reservations and usage status.",
+          "icon": "people",
+          "status": "",
+          "statusEn": ""
+        }
+      ],
+      "links": [
+        {
+          "id": "org",
+          "published": true,
+          "type": "organization",
+          "label": "Team Washer",
+          "labelEn": "Team Washer",
+          "url": "https://github.com/team-washer"
+        },
+        {
+          "id": "backend",
+          "published": true,
+          "type": "github-server",
+          "label": "백엔드 저장소",
+          "labelEn": "Backend repository",
+          "url": "https://github.com/team-washer/Washer-Backend-v2"
+        },
+        {
+          "id": "frontend",
+          "published": true,
+          "type": "github-web",
+          "label": "웹 저장소",
+          "labelEn": "Web repository",
+          "url": "https://github.com/team-washer/Washer-Client-v2"
+        },
+        {
+          "id": "mobile",
+          "published": true,
+          "type": "github-app",
+          "label": "모바일 저장소",
+          "labelEn": "Mobile repository",
+          "url": "https://github.com/team-washer/Washer-App-v2"
+        },
+        {
+          "id": "website",
+          "published": false,
+          "type": "website",
+          "label": "웹 서비스",
+          "labelEn": "Web service",
+          "url": "https://washer-rho.vercel.app/"
+        },
+        {
+          "id": "app-store",
+          "published": true,
+          "type": "app-store",
+          "label": "App Store",
+          "labelEn": "App Store",
+          "url": "https://apps.apple.com/kr/app/washer-v2/id6760886865"
+        },
+        {
+          "id": "google-play",
+          "published": true,
+          "type": "google-play",
+          "label": "Google Play",
+          "labelEn": "Google Play",
+          "url": "https://play.google.com/store/apps/details?id=com.washer.v2"
+        },
+        {
+          "id": "old-client",
+          "published": true,
+          "type": "historical",
+          "label": "이전 웹 저장소",
+          "labelEn": "Earlier web repository",
+          "url": "https://github.com/team-washer/Washer-Client"
+        },
+        {
+          "id": "old-ios",
+          "published": true,
+          "type": "historical",
+          "label": "이전 iOS 저장소",
+          "labelEn": "Earlier iOS repository",
+          "url": "https://github.com/team-washer/Washer-iOS"
+        },
+        {
+          "id": "old-ios-web",
+          "published": true,
+          "type": "historical",
+          "label": "이전 iOS 웹 저장소",
+          "labelEn": "Earlier iOS web repository",
+          "url": "https://github.com/team-washer/Washer-iOS-Web"
+        }
+      ],
+      "media": [],
+      "organization": "Team Washer",
+      "organizationEn": "Team Washer",
+      "developmentStart": "2025.10",
+      "developmentStartEn": "2025.10",
+      "releasePeriod": "2026.04",
+      "releasePeriodEn": "2026.04",
+      "targetAudience": "광주소프트웨어마이스터고등학교 기숙사 이용 학생",
+      "targetAudienceEn": "Students living in the Gwangju Software Meister High School dormitory",
+      "teamComposition": "백엔드 · 웹 프론트엔드 · 모바일",
+      "teamCompositionEn": "Backend, web frontend, and mobile",
+      "operationNote": "기숙사에 설치된 실제 SmartThings 연동 세탁기·건조기를 사용합니다. 사용자 의견과 운영 문제에 대응하며 기기 상태와 예약 데이터의 일관성을 유지보수하고 있습니다.",
+      "operationNoteEn": "The service works with SmartThings-connected appliances in the dormitory. Ongoing maintenance responds to feedback and operational issues, including consistency between device states and reservations.",
+      "usageMetrics": [
+        {
+          "id": "eligible",
+          "published": true,
+          "label": "현재 이용 대상 학생",
+          "labelEn": "Eligible students",
+          "value": "약 200명",
+          "valueEn": "Approximately 200"
+        }
+      ],
+      "facts": [
+        {
+          "id": "role-progression",
+          "published": true,
+          "label": "역할 변화",
+          "labelEn": "Role progression",
+          "value": "유지보수 개발자 → 팀 리더·백엔드 파트 리더",
+          "valueEn": "Maintenance developer → Team Lead and Backend Lead"
+        }
+      ],
+      "highlights": [
+        {
+          "id": "iot",
+          "published": true,
+          "text": "실제 기기를 외부 IoT 플랫폼과 연동",
+          "textEn": "Connects real appliances through an external IoT platform"
+        },
+        {
+          "id": "state",
+          "published": true,
+          "text": "기기 상태에 맞춘 예약과 알림",
+          "textEn": "Coordinates reservations and alerts with device states"
+        },
+        {
+          "id": "platforms",
+          "published": true,
+          "text": "웹과 모바일 앱을 모두 지원",
+          "textEn": "Supports web and mobile apps"
+        },
+        {
+          "id": "operations",
+          "published": true,
+          "text": "기숙사 운영과 유지보수 문제를 다룸",
+          "textEn": "Addresses real dormitory operation and maintenance"
+        }
+      ],
+      "future": "기기 상태 동기화, 예약 정확성과 일관성, 알림 신뢰성을 개선하고 외부 API 변경에 대응할 예정입니다.",
+      "futureEn": "Improve device-state synchronization, reservation consistency, notification reliability, and resilience to external API changes.",
+      "technologyGroups": [
+        {
+          "id": "backend",
+          "published": true,
+          "name": "백엔드",
+          "nameEn": "Backend",
+          "items": [
+            "Java",
+            "Spring Boot",
+            "Spring Security",
+            "Spring Data JPA",
+            "Hibernate",
+            "QueryDSL",
+            "OpenFeign",
+            "JWT"
+          ],
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "frontend",
+          "published": true,
+          "name": "웹 프론트엔드",
+          "nameEn": "Web frontend",
+          "items": [
+            "TypeScript",
+            "Next.js",
+            "React",
+            "Tailwind CSS",
+            "TanStack Query"
+          ],
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "mobile",
+          "published": true,
+          "name": "모바일",
+          "nameEn": "Mobile",
+          "items": [
+            "Flutter",
+            "Dart",
+            "Riverpod"
+          ],
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "data",
+          "published": true,
+          "name": "데이터",
+          "nameEn": "Database",
+          "items": [
+            "MySQL",
+            "Redis"
+          ],
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "infra",
+          "published": true,
+          "name": "인프라",
+          "nameEn": "Infrastructure",
+          "items": [
+            "Linux",
+            "Docker",
+            "Docker Compose",
+            "GitHub Actions",
+            "Vercel"
+          ],
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "integration",
+          "published": true,
+          "name": "외부 연동",
+          "nameEn": "Integrations",
+          "items": [
+            "Samsung SmartThings API",
+            "Firebase Cloud Messaging",
+            "DataGSM OAuth"
+          ],
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "other",
+          "published": true,
+          "name": "기타",
+          "nameEn": "Other",
+          "items": [
+            "OAuth 2.0",
+            "REST API",
+            "Swagger/OpenAPI"
+          ],
+          "note": "",
+          "noteEn": ""
+        }
+      ],
+      "logoAltEn": "Washer logo",
+      "mockupKind": "placeholder",
+      "mockupAltEn": "Washer service image coming later"
     },
     {
       "id": "gsmc",
       "published": true,
-      "name": "GSMC",
-      "headline": "교내 역량인증제 관리 서비스",
+      "name": "GSMC V4",
+      "headline": "학생들의 역량 인증 활동과 점수를 체계적으로 관리하는 교내 인증제 플랫폼",
       "team": "약 10명",
       "role": "팀 리더",
       "status": "운영 중",
@@ -210,46 +861,335 @@
         "협업 과정과 결정 사항 문서화"
       ],
       "note": "",
-      "image": "/images/projects/gsmc/gsmc-mockup.webp",
-      "imageAlt": "GSMC 웹 화면 목업: 인증 점수, 심사 요청, 학생 조회 화면",
-      "github": "https://github.com/team-incube/GSMC-Server-V4",
+      "image": "",
+      "imageAlt": "",
+      "github": "",
       "screenshots": [],
       "documents": [],
       "category": "main",
-      "headlineEn": "A school competency certification service",
+      "headlineEn": "A school platform for managing student competency certification activities, evidence, and scores.",
       "roleEn": "Team Lead",
       "statusEn": "In Operation",
-      "period": "",
+      "period": "2026.06 – Present",
       "serviceUrl": "",
       "slug": "gsmc",
       "detailEnabled": true,
       "logo": "/images/projects/gsmc-logo.png",
-      "logoAlt": "GSMC 임시 로고",
+      "logoAlt": "GSMC 로고",
       "mockup": "/images/projects/gsmc-mockup.png",
-      "mockupAlt": "GSMC 이미지 자리표시자",
-      "overview": "교내 역량인증제 관리 서비스",
-      "overviewEn": "A school competency certification service",
-      "background": "",
-      "backgroundEn": "",
-      "platforms": [],
-      "teamSize": "",
-      "teamSizeEn": "About 10 people",
-      "features": [],
-      "links": [],
-      "media": []
+      "mockupAlt": "GSMC 서비스 이미지 준비 중",
+      "overview": "학교의 역량 인증제를 디지털화하여 전공 활동, 프로젝트, 증빙자료와 인증 점수를 통합 관리하는 웹 서비스입니다. 학생은 활동과 인증 현황을 확인하고 증빙자료를 제출할 수 있으며, 교사는 제출 자료를 검토하고 평가할 수 있습니다.",
+      "overviewEn": "GSMC digitizes the school competency certification program. Students can review their activities, projects, evidence, and scores and submit supporting material. Teachers can review and evaluate those submissions through the same web platform.",
+      "background": "인증제 운영 과정의 복잡한 문서 작성, 증빙자료 관리, 점수 집계와 교사 검토 업무를 개선하기 위해 개발되었습니다.",
+      "backgroundEn": "The platform was created to simplify document preparation, evidence management, score aggregation, and teacher review in the certification program.",
+      "platforms": [
+        "web"
+      ],
+      "teamSize": "약 10명",
+      "teamSizeEn": "Approximately 10 people",
+      "features": [
+        {
+          "id": "score",
+          "published": true,
+          "title": "역량 인증 현황",
+          "titleEn": "Certification status",
+          "description": "학생별 인증 점수와 항목별 현황을 조회합니다.",
+          "descriptionEn": "Review certification scores and category status.",
+          "icon": "activity",
+          "status": "",
+          "statusEn": ""
+        },
+        {
+          "id": "evidence",
+          "published": true,
+          "title": "활동 및 증빙자료 제출",
+          "titleEn": "Activity and evidence submission",
+          "description": "활동을 등록하고 증빙자료를 제출합니다.",
+          "descriptionEn": "Register activities and submit supporting evidence.",
+          "icon": "doc",
+          "status": "",
+          "statusEn": ""
+        },
+        {
+          "id": "review",
+          "published": true,
+          "title": "교사 검토 및 평가",
+          "titleEn": "Teacher review and evaluation",
+          "description": "제출 자료를 검토하고 승인하거나 반려합니다.",
+          "descriptionEn": "Review, approve, or reject submitted material.",
+          "icon": "people",
+          "status": "",
+          "statusEn": ""
+        },
+        {
+          "id": "projects",
+          "published": true,
+          "title": "교내 프로젝트 관리",
+          "titleEn": "School project management",
+          "description": "프로젝트와 학생 참여 정보를 관리합니다.",
+          "descriptionEn": "Manage projects and student participation.",
+          "icon": "layers",
+          "status": "",
+          "statusEn": ""
+        },
+        {
+          "id": "alerts",
+          "published": true,
+          "title": "실시간 알림",
+          "titleEn": "Real-time notifications",
+          "description": "인증제 처리 결과와 알림을 전달합니다.",
+          "descriptionEn": "Receive certification processing results and alerts.",
+          "icon": "mail",
+          "status": "",
+          "statusEn": ""
+        },
+        {
+          "id": "export",
+          "published": true,
+          "title": "인증 정보 및 Excel 출력",
+          "titleEn": "Certification data and Excel export",
+          "description": "학생별 정보를 조회하고 Excel 데이터를 출력합니다.",
+          "descriptionEn": "Review student information and export Excel data.",
+          "icon": "code",
+          "status": "",
+          "statusEn": ""
+        }
+      ],
+      "links": [
+        {
+          "id": "org",
+          "published": true,
+          "type": "organization",
+          "label": "Team INCUBE",
+          "labelEn": "Team INCUBE",
+          "url": "https://github.com/team-incube"
+        },
+        {
+          "id": "backend",
+          "published": true,
+          "type": "github-server",
+          "label": "V4 백엔드 저장소",
+          "labelEn": "V4 backend repository",
+          "url": "https://github.com/team-incube/GSMC-Server-V4"
+        },
+        {
+          "id": "frontend",
+          "published": true,
+          "type": "github-web",
+          "label": "V4 웹 저장소",
+          "labelEn": "V4 web repository",
+          "url": "https://github.com/team-incube/GSMC-Client-V4"
+        },
+        {
+          "id": "website",
+          "published": true,
+          "type": "website",
+          "label": "웹 서비스",
+          "labelEn": "Web service",
+          "url": "https://gsmc.io.kr"
+        },
+        {
+          "id": "old-server",
+          "published": true,
+          "type": "historical",
+          "label": "이전 V3 백엔드",
+          "labelEn": "Earlier V3 backend",
+          "url": "https://github.com/team-incube/GSMC-server-V3"
+        },
+        {
+          "id": "old-client",
+          "published": true,
+          "type": "historical",
+          "label": "이전 V3 웹",
+          "labelEn": "Earlier V3 web client",
+          "url": "https://github.com/team-incube/GSMC-client-V3"
+        },
+        {
+          "id": "old-admin",
+          "published": true,
+          "type": "historical",
+          "label": "이전 V3 관리자",
+          "labelEn": "Earlier V3 admin client",
+          "url": "https://github.com/team-incube/GSMC-admin-V3"
+        }
+      ],
+      "media": [],
+      "organization": "Team INCUBE",
+      "organizationEn": "Team INCUBE",
+      "developmentStart": "V4 개발 2026.05",
+      "developmentStartEn": "V4 development began 2026.05",
+      "releasePeriod": "V4 2026.12",
+      "releasePeriodEn": "V4 2026.12",
+      "targetAudience": "광주소프트웨어마이스터고등학교 재학생 및 교사",
+      "targetAudienceEn": "Students and teachers at Gwangju Software Meister High School",
+      "teamComposition": "백엔드 · 프론트엔드 · 디자인 · DevOps",
+      "teamCompositionEn": "Backend, frontend, design, and DevOps",
+      "operationNote": "V4는 2026년 12월 출시되어 운영·유지보수 중입니다. 팀은 담당 교사와 소통하며 인증 정책을 반영하고, 신규 개발자 온보딩과 개발 문서 관리도 진행합니다.",
+      "operationNoteEn": "V4 launched in December 2026 and is in operation and maintenance. The team coordinates with teachers on certification policy, developer onboarding, and documentation.",
+      "usageMetrics": [
+        {
+          "id": "current-audience",
+          "published": true,
+          "label": "현재 재학생 및 교사",
+          "labelEn": "Current students and teachers",
+          "value": "약 300명",
+          "valueEn": "Approximately 300"
+        }
+      ],
+      "facts": [
+        {
+          "id": "owner-scope",
+          "published": true,
+          "label": "참여 역할",
+          "labelEn": "Participation",
+          "value": "팀 운영과 백엔드 개발",
+          "valueEn": "Team leadership and backend development"
+        }
+      ],
+      "highlights": [
+        {
+          "id": "policy",
+          "published": true,
+          "text": "학교의 실제 인증 정책을 직접 반영",
+          "textEn": "Reflects the school’s certification policies"
+        },
+        {
+          "id": "workflow",
+          "published": true,
+          "text": "학생 제출과 교사 평가를 하나의 플랫폼으로 연결",
+          "textEn": "Connects student submissions and teacher evaluation"
+        },
+        {
+          "id": "projects",
+          "published": true,
+          "text": "교내 프로젝트 데이터와 인증 정보를 연계",
+          "textEn": "Links school project data with certification records"
+        },
+        {
+          "id": "technology",
+          "published": true,
+          "text": "GraphQL 조회, 증빙 처리와 실시간 알림 지원",
+          "textEn": "Supports GraphQL queries, evidence processing, and real-time alerts"
+        }
+      ],
+      "future": "V4를 계속 운영·유지보수하며 데이터 처리 성능, 정책 적응성, 서비스 안정성, 문서화와 사용자 경험을 개선할 예정입니다.",
+      "futureEn": "Continue operating V4 and improve data processing, policy adaptability, stability, documentation, and user experience.",
+      "technologyGroups": [
+        {
+          "id": "backend",
+          "published": true,
+          "name": "백엔드",
+          "nameEn": "Backend",
+          "items": [
+            "Kotlin",
+            "Spring Boot",
+            "Spring Security",
+            "Spring Data JPA",
+            "Hibernate",
+            "GraphQL",
+            "QueryDSL"
+          ],
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "frontend",
+          "published": true,
+          "name": "웹 프론트엔드",
+          "nameEn": "Web frontend",
+          "items": [
+            "TypeScript",
+            "Next.js",
+            "React",
+            "Tailwind CSS",
+            "TanStack Query"
+          ],
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "architecture",
+          "published": true,
+          "name": "프론트엔드 구성",
+          "nameEn": "Frontend architecture",
+          "items": [
+            "Turborepo",
+            "Student web app",
+            "Administrative web app"
+          ],
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "data",
+          "published": true,
+          "name": "데이터",
+          "nameEn": "Database",
+          "items": [
+            "MySQL",
+            "Redis"
+          ],
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "infra",
+          "published": true,
+          "name": "인프라",
+          "nameEn": "Infrastructure",
+          "items": [
+            "Linux",
+            "Docker",
+            "GitHub Actions"
+          ],
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "integration",
+          "published": true,
+          "name": "외부 연동",
+          "nameEn": "Integrations",
+          "items": [
+            "DataGSM",
+            "S3-compatible object storage"
+          ],
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "other",
+          "published": true,
+          "name": "기타",
+          "nameEn": "Other",
+          "items": [
+            "Flyway",
+            "SSE",
+            "GraphiQL",
+            "Swagger/OpenAPI",
+            "Apache POI",
+            "Excel processing"
+          ],
+          "note": "",
+          "noteEn": ""
+        }
+      ],
+      "logoAltEn": "GSMC logo",
+      "mockupKind": "placeholder",
+      "mockupAltEn": "GSMC service image coming later"
     },
     {
       "id": "gsmsv",
       "published": true,
       "name": "GSMSV",
-      "headline": "교내 클라우드 인프라 서비스",
-      "headlineEn": "A school cloud infrastructure service",
+      "headline": "학생 개발자를 위한 교내 클라우드 인프라 및 애플리케이션 배포 플랫폼",
+      "headlineEn": "A school cloud infrastructure and application deployment platform for student developers.",
       "team": "",
       "role": "백엔드 개발자",
       "roleEn": "Backend Developer",
-      "status": "개발 중",
-      "statusEn": "In Development",
-      "period": "",
+      "status": "V2 개발 중",
+      "statusEn": "V2 In Development",
+      "period": "2026.10 – Present",
       "serviceUrl": "",
       "category": "main",
       "color": "#dce2f0",
@@ -258,37 +1198,305 @@
       "note": "",
       "image": "",
       "imageAlt": "",
-      "github": "https://github.com/GSMSV/GSMSV-Server-V2",
+      "github": "",
       "screenshots": [],
       "documents": [],
       "slug": "gsmsv",
       "detailEnabled": true,
       "logo": "/images/projects/gsmsv-logo.png",
-      "logoAlt": "GSMSV 임시 로고",
+      "logoAlt": "GSMSV 로고",
       "mockup": "/images/projects/gsmsv-mockup.png",
-      "mockupAlt": "GSMSV 이미지 자리표시자",
-      "overview": "교내 클라우드 인프라 서비스",
-      "overviewEn": "A school cloud infrastructure service",
-      "background": "",
-      "backgroundEn": "",
-      "platforms": [],
-      "teamSize": "",
-      "features": [],
-      "links": [],
-      "media": []
+      "mockupAlt": "GSMSV V2 이미지 준비 중",
+      "overview": "학생 개발자들이 프로젝트 개발과 배포에 필요한 인프라를 편리하게 사용할 수 있도록 지원하는 교내 클라우드 플랫폼입니다. 기존 V1 운영 경험을 바탕으로 가상 서버, 관리형 데이터베이스, 애플리케이션 배포 및 서버리스 환경을 통합하는 V2를 개발하고 있습니다.",
+      "overviewEn": "GSMSV is a school cloud platform that helps student developers access infrastructure for building and deploying projects. Building on the operating V1 service, the team is developing V2 to bring virtual servers, managed databases, application deployment, and serverless environments together.",
+      "background": "프로젝트 개발 이후 서버 구축, 데이터베이스 구성, 도메인 연결 및 배포 설정에서 겪는 어려움을 줄이고 교내 인프라를 효율적으로 활용하기 위해 개발되었습니다.",
+      "backgroundEn": "The platform aims to reduce the difficulty of setting up servers, databases, domains, and deployments after students build a project, while making effective use of school infrastructure.",
+      "platforms": [
+        "web"
+      ],
+      "teamSize": "약 9명",
+      "features": [
+        {
+          "id": "vm",
+          "published": true,
+          "title": "가상 서버 관리",
+          "titleEn": "Virtual servers",
+          "description": "가상 서버 신청과 관리.",
+          "descriptionEn": "Request and manage virtual servers.",
+          "icon": "server",
+          "status": "V2 개발 범위",
+          "statusEn": "V2 development scope"
+        },
+        {
+          "id": "dbaas",
+          "published": true,
+          "title": "관리형 데이터베이스",
+          "titleEn": "Managed databases",
+          "description": "DBaaS 기반 데이터베이스 제공.",
+          "descriptionEn": "Provide databases through DBaaS.",
+          "icon": "layers",
+          "status": "V2 개발 범위",
+          "statusEn": "V2 development scope"
+        },
+        {
+          "id": "deploy",
+          "published": true,
+          "title": "애플리케이션 배포",
+          "titleEn": "Application deployment",
+          "description": "GitHub 저장소 기반 배포.",
+          "descriptionEn": "Deploy applications from GitHub repositories.",
+          "icon": "branch",
+          "status": "V2 개발 범위",
+          "statusEn": "V2 development scope"
+        },
+        {
+          "id": "environments",
+          "published": true,
+          "title": "환경별 서비스 관리",
+          "titleEn": "Environment management",
+          "description": "개발·운영 환경을 분리하고 관리.",
+          "descriptionEn": "Separate and manage development and production environments.",
+          "icon": "code",
+          "status": "V2 개발 범위",
+          "statusEn": "V2 development scope"
+        },
+        {
+          "id": "domains",
+          "published": true,
+          "title": "도메인 및 설정 관리",
+          "titleEn": "Domains and settings",
+          "description": "서브도메인과 애플리케이션 설정 관리.",
+          "descriptionEn": "Manage subdomains and application settings.",
+          "icon": "link",
+          "status": "V2 개발 범위",
+          "statusEn": "V2 development scope"
+        },
+        {
+          "id": "serverless",
+          "published": true,
+          "title": "서버리스 실행 환경",
+          "titleEn": "Serverless execution",
+          "description": "서버리스 함수 실행 환경 제공.",
+          "descriptionEn": "Provide a serverless function environment.",
+          "icon": "terminal",
+          "status": "V2 개발 범위",
+          "statusEn": "V2 development scope"
+        }
+      ],
+      "links": [
+        {
+          "id": "org",
+          "published": true,
+          "type": "organization",
+          "label": "GSMSV 조직",
+          "labelEn": "GSMSV organization",
+          "url": "https://github.com/GSMSV"
+        },
+        {
+          "id": "backend",
+          "published": true,
+          "type": "github-server",
+          "label": "V2 백엔드",
+          "labelEn": "V2 backend",
+          "url": "https://github.com/GSMSV/GSMSV-Server-V2"
+        },
+        {
+          "id": "frontend",
+          "published": true,
+          "type": "github-web",
+          "label": "V2 프론트엔드",
+          "labelEn": "V2 frontend",
+          "url": "https://github.com/GSMSV/GSMSV-Client-V2"
+        },
+        {
+          "id": "infra",
+          "published": true,
+          "type": "github-infra",
+          "label": "V2 인프라",
+          "labelEn": "V2 infrastructure",
+          "url": "https://github.com/GSMSV/GSMSV-Infra-V2"
+        },
+        {
+          "id": "contracts",
+          "published": true,
+          "type": "github-contracts",
+          "label": "V2 API 계약",
+          "labelEn": "V2 API contracts",
+          "url": "https://github.com/GSMSV/GSMSV-Contracts-V2"
+        },
+        {
+          "id": "website",
+          "published": true,
+          "type": "website",
+          "label": "기존 서비스 웹",
+          "labelEn": "Existing service website",
+          "url": "https://gsmsv.site"
+        }
+      ],
+      "media": [],
+      "teamSizeEn": "Approximately 9 people",
+      "organization": "GSMSV",
+      "organizationEn": "GSMSV",
+      "developmentStart": "V2 기획 2026.10",
+      "developmentStartEn": "V2 planning began 2026.10",
+      "targetAudience": "광주소프트웨어마이스터고등학교 학생 및 교사",
+      "targetAudienceEn": "Students and teachers at Gwangju Software Meister High School",
+      "teamComposition": "백엔드 · 프론트엔드 · 인프라/DevOps",
+      "teamCompositionEn": "Backend, frontend, and infrastructure/DevOps",
+      "versionNote": "V1은 운영 중이며, 아래 기능 목록은 V2의 설계·개발 범위입니다. 공개 웹 주소가 미출시 V2를 제공한다는 뜻은 아닙니다.",
+      "versionNoteEn": "V1 is operating. The features below describe V2 design and development scope. The public website link does not imply that unreleased V2 is live.",
+      "operationNote": "백엔드, 프론트엔드, 인프라 담당자가 API 계약과 인터페이스를 정의해 협업하고 있습니다. V2 출시 시점은 아직 정해지지 않았습니다.",
+      "operationNoteEn": "Backend, frontend, and infrastructure contributors coordinate through API contracts and defined interfaces. The V2 release date has not been set.",
+      "usageMetrics": [
+        {
+          "id": "v1-users",
+          "published": true,
+          "label": "V1 현재 이용 학생",
+          "labelEn": "Current V1 student users",
+          "value": "약 200명",
+          "valueEn": "Approximately 200"
+        }
+      ],
+      "highlights": [
+        {
+          "id": "school",
+          "published": true,
+          "text": "학생 개발자를 위한 교내 클라우드 플랫폼",
+          "textEn": "A school cloud platform for student developers"
+        },
+        {
+          "id": "lifecycle",
+          "published": true,
+          "text": "개발부터 배포까지의 흐름을 지원",
+          "textEn": "Supports the path from development to deployment"
+        },
+        {
+          "id": "integration",
+          "published": true,
+          "text": "가상화·DB·배포·서버리스 통합을 목표로 함",
+          "textEn": "Aims to integrate virtualization, databases, deployment, and serverless services"
+        },
+        {
+          "id": "contracts",
+          "published": true,
+          "text": "API 계약 기반으로 역할 간 협업",
+          "textEn": "Uses API contracts for cross-team collaboration"
+        }
+      ],
+      "future": "V2 주요 기능 완성, 인프라 서비스 통합, 배포 자동화 및 관리 콘솔을 개선할 예정입니다.",
+      "futureEn": "Complete major V2 features and improve infrastructure integration, deployment automation, and the management console.",
+      "technologyGroups": [
+        {
+          "id": "backend",
+          "published": true,
+          "name": "백엔드",
+          "nameEn": "Backend",
+          "items": [
+            "Kotlin",
+            "Java / JDK 21",
+            "Spring Boot",
+            "Spring Security",
+            "Spring Data JPA"
+          ],
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "frontend",
+          "published": true,
+          "name": "프론트엔드",
+          "nameEn": "Frontend",
+          "items": [
+            "TypeScript",
+            "React",
+            "Vite",
+            "React Router",
+            "styled-components"
+          ],
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "data",
+          "published": true,
+          "name": "데이터",
+          "nameEn": "Database",
+          "items": [
+            "PostgreSQL",
+            "MySQL"
+          ],
+          "note": "플랫폼 저장소와 관리형 DB 관련 기술을 포함합니다.",
+          "noteEn": "Includes platform storage and managed database technologies."
+        },
+        {
+          "id": "infra",
+          "published": true,
+          "name": "인프라 및 연동",
+          "nameEn": "Infrastructure and integration",
+          "items": [
+            "Proxmox VE",
+            "Kubernetes",
+            "Docker",
+            "Caddy"
+          ],
+          "note": "V2 설계·개발 범위의 기술입니다. 운영 배포 전체를 뜻하지 않습니다.",
+          "noteEn": "V2 design and development scope; not a claim that every component is deployed."
+        },
+        {
+          "id": "infra-engine",
+          "published": true,
+          "name": "인프라 구현",
+          "nameEn": "Infrastructure engine",
+          "items": [
+            "Go"
+          ],
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "integration",
+          "published": true,
+          "name": "외부 연동",
+          "nameEn": "Integrations",
+          "items": [
+            "GitHub API",
+            "DataGSM"
+          ],
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "other",
+          "published": true,
+          "name": "기타",
+          "nameEn": "Other",
+          "items": [
+            "OpenAPI",
+            "Flyway",
+            "GitHub Actions",
+            "DBaaS",
+            "Serverless environment"
+          ],
+          "note": "",
+          "noteEn": ""
+        }
+      ],
+      "logoAltEn": "GSMSV logo",
+      "mockupKind": "placeholder",
+      "mockupAltEn": "GSMSV V2 image coming later"
     },
     {
       "id": "poppy",
       "published": true,
       "name": "Poppy",
-      "headline": "블록 코딩 기반 로봇 교육 서비스",
-      "headlineEn": "A block-based robot learning service",
+      "headline": "블록 코딩을 통해 실제 로봇 강아지를 제어하는 교육용 플랫폼",
+      "headlineEn": "An educational platform for creating robot-dog behaviors through block-based programming.",
       "team": "",
       "role": "팀 리더 · 백엔드 파트 리더",
       "roleEn": "Team Lead · Backend Lead",
       "status": "운영 중",
       "statusEn": "In Operation",
-      "period": "",
+      "period": "2026.08 – Present",
       "serviceUrl": "",
       "category": "main",
       "color": "#dce2f0",
@@ -297,24 +1505,308 @@
       "note": "",
       "image": "",
       "imageAlt": "",
-      "github": "https://github.com/inryeok-office/Poppy-Server",
+      "github": "",
       "screenshots": [],
       "documents": [],
       "slug": "poppy",
       "detailEnabled": true,
       "logo": "/images/projects/poppy-logo.png",
-      "logoAlt": "Poppy 임시 로고",
+      "logoAlt": "Poppy 로고",
       "mockup": "/images/projects/poppy-mockup.png",
-      "mockupAlt": "Poppy 이미지 자리표시자",
-      "overview": "블록 코딩 기반 로봇 교육 서비스",
-      "overviewEn": "A block-based robot learning service",
-      "background": "",
-      "backgroundEn": "",
-      "platforms": [],
-      "teamSize": "",
-      "features": [],
-      "links": [],
-      "media": []
+      "mockupAlt": "Poppy 블록 코딩 웹 서비스와 로봇 교육 소개 목업",
+      "overview": "블록 코딩으로 로봇 동작을 쉽고 직관적으로 만드는 교육용 웹 서비스입니다. 사용자는 웹에서 블록을 조합하고 시뮬레이션과 실제 Unitree Go2 EDU 로봇으로 실행 결과를 확인할 수 있습니다. AI 보조 기능도 제공하여 코딩과 로봇 제어를 쉽게 경험하도록 돕습니다.",
+      "overviewEn": "Poppy is an educational web service for building robot behavior with visual blocks. Visitors assemble a program in the browser and see its result in a simulation or on a real Unitree Go2 EDU robot. AI assistance helps newcomers explore coding and robot control.",
+      "background": "프로그래밍이나 로봇 제어 경험이 적은 사람도 로봇의 동작을 직접 만들고 실행해 볼 수 있도록 개발되었습니다. 소프트웨어와 실제 하드웨어를 연결해 흥미로운 코딩 교육 경험을 제공하는 것이 목적입니다.",
+      "backgroundEn": "Poppy was created so people with little programming or robotics experience can make and run robot behaviors themselves, connecting software with physical hardware for an engaging learning experience.",
+      "platforms": [
+        "web"
+      ],
+      "teamSize": "5명",
+      "features": [
+        {
+          "id": "blocks",
+          "published": true,
+          "title": "블록 코딩 기반 동작 제작",
+          "titleEn": "Block-based programming",
+          "description": "블록을 조합해 로봇 동작 프로그램을 만듭니다.",
+          "descriptionEn": "Build robot behaviors by assembling blocks.",
+          "icon": "code",
+          "status": "",
+          "statusEn": ""
+        },
+        {
+          "id": "robot",
+          "published": true,
+          "title": "실제 로봇 연동",
+          "titleEn": "Real robot integration",
+          "description": "Unitree Go2 EDU 로봇과 연동합니다.",
+          "descriptionEn": "Connect programs to Unitree Go2 EDU robots.",
+          "icon": "link",
+          "status": "",
+          "statusEn": ""
+        },
+        {
+          "id": "simulation",
+          "published": true,
+          "title": "로봇 동작 시뮬레이션",
+          "titleEn": "Behavior simulation",
+          "description": "만든 프로그램을 가상 환경에서 확인합니다.",
+          "descriptionEn": "Preview created behaviors in a virtual environment.",
+          "icon": "layers",
+          "status": "",
+          "statusEn": ""
+        },
+        {
+          "id": "state",
+          "published": true,
+          "title": "로봇 상태 관리",
+          "titleEn": "Robot status",
+          "description": "연결과 로봇 상태를 확인합니다.",
+          "descriptionEn": "Check the robot connection and state.",
+          "icon": "activity",
+          "status": "",
+          "statusEn": ""
+        },
+        {
+          "id": "ai",
+          "published": true,
+          "title": "AI 코딩 보조",
+          "titleEn": "AI coding assistance",
+          "description": "블록 코딩과 동작 제작을 돕습니다.",
+          "descriptionEn": "Get assistance with blocks and behavior creation.",
+          "icon": "spark",
+          "status": "",
+          "statusEn": ""
+        },
+        {
+          "id": "execution",
+          "published": true,
+          "title": "실행 상태 관리",
+          "titleEn": "Execution status",
+          "description": "실행을 요청하고 상태를 확인합니다.",
+          "descriptionEn": "Request execution and review its status.",
+          "icon": "terminal",
+          "status": "",
+          "statusEn": ""
+        }
+      ],
+      "links": [
+        {
+          "id": "org",
+          "published": true,
+          "type": "organization",
+          "label": "인력사무소",
+          "labelEn": "Inryeok Office",
+          "url": "https://github.com/inryeok-office"
+        },
+        {
+          "id": "backend",
+          "published": true,
+          "type": "github-server",
+          "label": "백엔드 저장소",
+          "labelEn": "Backend repository",
+          "url": "https://github.com/inryeok-office/Poppy-Server"
+        },
+        {
+          "id": "frontend",
+          "published": true,
+          "type": "github-web",
+          "label": "웹 저장소",
+          "labelEn": "Web repository",
+          "url": "https://github.com/inryeok-office/Poppy-Client"
+        },
+        {
+          "id": "agent",
+          "published": true,
+          "type": "github-agent",
+          "label": "로봇 에이전트 저장소",
+          "labelEn": "Robot agent repository",
+          "url": "https://github.com/inryeok-office/Poppy-agent"
+        },
+        {
+          "id": "website",
+          "published": true,
+          "type": "website",
+          "label": "웹 서비스",
+          "labelEn": "Web service",
+          "url": "https://poppy-client.vercel.app/"
+        }
+      ],
+      "media": [],
+      "teamSizeEn": "5 people",
+      "organization": "인력사무소",
+      "organizationEn": "Inryeok Office",
+      "developmentStart": "2026.08",
+      "developmentStartEn": "2026.08",
+      "releasePeriod": "2026.10",
+      "releasePeriodEn": "2026.10",
+      "targetAudience": "코딩 입문자, 학생, 로봇 및 프로그래밍 교육 행사 참가자",
+      "targetAudienceEn": "Coding beginners, students, and robotics or programming event participants",
+      "teamComposition": "백엔드 · 웹 프론트엔드 · 로봇 에이전트",
+      "teamCompositionEn": "Backend, web frontend, and robot agent",
+      "operationNote": "교육 체험과 행사 부스에서 실제 로봇 시연에 사용되고 있습니다. Unitree Go2 EDU 로봇 2대가 각각 별도 운영 노트북을 통해 연동됩니다.",
+      "operationNoteEn": "The service is used for educational experiences and live demonstrations at event booths. Two Unitree Go2 EDU robots are integrated, each through a separate operating laptop.",
+      "usageMetrics": [
+        {
+          "id": "booth",
+          "published": true,
+          "label": "누적 부스 체험자",
+          "labelEn": "Cumulative booth participants",
+          "value": "약 150명",
+          "valueEn": "Approximately 150"
+        }
+      ],
+      "facts": [
+        {
+          "id": "robots",
+          "published": true,
+          "label": "연동 로봇",
+          "labelEn": "Integrated robots",
+          "value": "Unitree Go2 EDU 2대",
+          "valueEn": "Two Unitree Go2 EDU robots"
+        },
+        {
+          "id": "owner-scope",
+          "published": true,
+          "label": "참여 역할",
+          "labelEn": "Participation",
+          "value": "백엔드 개발 · 로봇 에이전트 연동 · 서버 구축",
+          "valueEn": "Backend development, robot agent integration, and server setup"
+        }
+      ],
+      "highlights": [
+        {
+          "id": "hardware",
+          "published": true,
+          "text": "웹 소프트웨어와 실제 로봇 하드웨어 연동",
+          "textEn": "Connects web software with physical robot hardware"
+        },
+        {
+          "id": "experience",
+          "published": true,
+          "text": "블록 코딩을 실제 로봇 동작으로 연결",
+          "textEn": "Turns visual blocks into real robot behaviors"
+        },
+        {
+          "id": "assistance",
+          "published": true,
+          "text": "시뮬레이션과 AI 보조 기능 제공",
+          "textEn": "Includes simulation and AI assistance"
+        },
+        {
+          "id": "architecture",
+          "published": true,
+          "text": "웹 클라이언트·백엔드·로봇 에이전트·하드웨어 분리",
+          "textEn": "Separates web client, backend, robot agent, and hardware"
+        },
+        {
+          "id": "events",
+          "published": true,
+          "text": "교육 행사 부스에서 실제 사용",
+          "textEn": "Used at educational event booths"
+        }
+      ],
+      "future": "로봇 연결과 실행 안정성, 블록 코딩 기능, AI 보조 기능 및 교육 사용자 경험을 개선할 예정입니다.",
+      "futureEn": "Improve robot connection and execution stability, block-coding capabilities, AI assistance, and the educational user experience.",
+      "technologyGroups": [
+        {
+          "id": "backend",
+          "published": true,
+          "name": "백엔드",
+          "nameEn": "Backend",
+          "items": [
+            "Kotlin",
+            "Spring Boot",
+            "Spring Security",
+            "Spring Data JPA"
+          ],
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "frontend",
+          "published": true,
+          "name": "웹 프론트엔드",
+          "nameEn": "Web frontend",
+          "items": [
+            "TypeScript",
+            "Next.js",
+            "React",
+            "Tailwind CSS",
+            "TanStack Query"
+          ],
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "agent",
+          "published": true,
+          "name": "로봇 에이전트",
+          "nameEn": "Robot agent",
+          "items": [
+            "Python",
+            "Unitree SDK",
+            "Cyclone DDS"
+          ],
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "data",
+          "published": true,
+          "name": "데이터",
+          "nameEn": "Database",
+          "items": [
+            "PostgreSQL"
+          ],
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "infra",
+          "published": true,
+          "name": "인프라",
+          "nameEn": "Infrastructure",
+          "items": [
+            "Ubuntu",
+            "Docker",
+            "Docker Compose",
+            "Vercel"
+          ],
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "hardware",
+          "published": true,
+          "name": "하드웨어",
+          "nameEn": "Hardware",
+          "items": [
+            "Unitree Go2 EDU"
+          ],
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "other",
+          "published": true,
+          "name": "기타",
+          "nameEn": "Other",
+          "items": [
+            "Flyway",
+            "Swagger/OpenAPI",
+            "FSD",
+            "Block-based programming"
+          ],
+          "note": "",
+          "noteEn": ""
+        }
+      ],
+      "logoAltEn": "Poppy logo",
+      "mockupKind": "real",
+      "mockupAltEn": "Poppy block-coding service and robotics education mockup",
+      "mockupCaption": "Poppy 블록 코딩 서비스 소개 이미지",
+      "mockupCaptionEn": "Poppy block-coding service image"
     },
     {
       "id": "inryeok-bot",
@@ -324,7 +1816,7 @@
       "headlineEn": "Codex-based GitHub pull request code review automation",
       "team": "",
       "role": "개인 프로젝트",
-      "roleEn": "Side project",
+      "roleEn": "Personal project",
       "status": "",
       "statusEn": "",
       "color": "#dce2f0",
@@ -347,8 +1839,8 @@
       "headline": "AI 기반 사내 문서 검색 서비스",
       "headlineEn": "AI-powered internal document search",
       "team": "",
-      "role": "개인 프로젝트",
-      "roleEn": "Side project",
+      "role": "해커톤 프로젝트",
+      "roleEn": "Hackathon project",
       "status": "",
       "statusEn": "",
       "color": "#dce2f0",
@@ -371,8 +1863,8 @@
       "headline": "전공 고민 및 멘토링 지원 서비스",
       "headlineEn": "A service for subject choices and mentoring",
       "team": "",
-      "role": "개인 프로젝트",
-      "roleEn": "Side project",
+      "role": "교내 아이디어페스티벌 팀 프로젝트",
+      "roleEn": "School Idea Festival team project",
       "status": "",
       "statusEn": "",
       "color": "#dce2f0",
@@ -467,8 +1959,8 @@
       "headline": "랜덤 채팅 토이 프로젝트",
       "headlineEn": "A random-chat toy project",
       "team": "",
-      "role": "개인 프로젝트",
-      "roleEn": "Side project",
+      "role": "팀 토이 프로젝트",
+      "roleEn": "Team toy project",
       "status": "",
       "statusEn": "",
       "color": "#dce2f0",
@@ -491,8 +1983,8 @@
       "headline": "외출제 운영 자동화 봇",
       "headlineEn": "A bot for automating GOMS operations",
       "team": "",
-      "role": "개인 프로젝트",
-      "roleEn": "Side project",
+      "role": "팀 프로젝트",
+      "roleEn": "Team project",
       "status": "",
       "statusEn": "",
       "color": "#dce2f0",
@@ -504,7 +1996,7 @@
       "note": "",
       "image": "",
       "imageAlt": "",
-      "github": "",
+      "github": "https://github.com/team-haribo/GOMS-Bot-V1",
       "screenshots": [],
       "documents": []
     },

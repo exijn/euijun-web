@@ -1,11 +1,12 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { SiteContent, Project } from '../shared/content'
-import { defaultPortfolioPath, portfolioDocumentUrl, portfolioStatus, publicContent } from '../shared/content'
+import { defaultPortfolioPath, localizedPeriod, portfolioDocumentUrl, portfolioStatus, publicContent } from '../shared/content'
 import { copyText, saveVCard, shareProfile } from './contact'
 import { useOneTimeReveal } from './motion/useOneTimeReveal'
 import { Icon, type IconName } from './components/Icon'
 import { ThemeSelector } from './components/ThemeSelector'
 import { useLanguageTransition } from './motion/useLanguageTransition'
+import { useAnimatedDisclosure } from './motion/useAnimatedDisclosure'
 
 type Language = 'ko' | 'en'
 type Theme = 'light' | 'dark' | 'system'
@@ -69,13 +70,12 @@ export function Site({ content, preview = false, previewLanguage, previewTheme }
   useEffect(() => {
     if (preview) return
     const name = language === 'en' ? profile.englishName : profile.name
-    const role = localized(profile.role, profile.roleEn, language)
     const description = `${localized(profile.tagline, profile.taglineEn, language)} ${localized(profile.introduction, profile.introductionEn, language)}`
     const url = profile.website.replace(/\/$/, '') + (language === 'en' ? '/en' : '/')
-    document.title = `${name} · ${role}`
+    document.title = name
     const set = (selector: string, value: string, attribute = 'content') => document.querySelector(selector)?.setAttribute(attribute, value)
     set('meta[name="description"]', description)
-    set('meta[property="og:title"]', document.title)
+    set('meta[property="og:title"]', name)
     set('meta[property="og:description"]', description)
     set('meta[property="og:url"]', url)
     set('meta[property="og:locale"]', language === 'en' ? 'en_US' : 'ko_KR')
@@ -104,12 +104,32 @@ export function Site({ content, preview = false, previewLanguage, previewTheme }
   }, [menuOpen])
   const [activeSection, setActiveSection] = useState('top')
   const [scrolled, setScrolled] = useState(false)
+  const [headerHidden, setHeaderHidden] = useState(false)
   const [message, setMessage] = useState('')
   useEffect(() => {
-    const update = () => setScrolled(scrollY > 24)
-    update(); addEventListener('scroll', update, { passive: true })
-    return () => removeEventListener('scroll', update)
-  }, [])
+    if (preview) return
+    let lastY = scrollY
+    let distance = 0
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const y = scrollY
+      const delta = y - lastY
+      if (Math.sign(delta) !== Math.sign(distance)) distance = 0
+      distance += delta
+      lastY = y
+      setScrolled(y > 24)
+      const busy = menuOpen || headerRef.current?.querySelector(':focus-visible') || headerRef.current?.querySelector('.theme-trigger[aria-expanded="true"]')
+      if (y < 90 || busy || distance < -16) { setHeaderHidden(false); distance = 0 }
+      else if (distance > 50) { setHeaderHidden(true); distance = 0 }
+    }
+    const scroll = () => { if (!frame) frame = requestAnimationFrame(update) }
+    const focus = () => setHeaderHidden(false)
+    const header = headerRef.current
+    addEventListener('scroll', scroll, { passive: true })
+    header?.addEventListener('focusin', focus)
+    return () => { cancelAnimationFrame(frame); removeEventListener('scroll', scroll); header?.removeEventListener('focusin', focus) }
+  }, [menuOpen, preview])
   useEffect(() => { if (!message) return; const timer = setTimeout(() => setMessage(''), 4000); return () => clearTimeout(timer) }, [message])
   const main = publicData.projects.filter((item) => item.category !== 'side')
   const side = publicData.projects.filter((item) => item.category === 'side')
@@ -127,15 +147,35 @@ export function Site({ content, preview = false, previewLanguage, previewTheme }
   const portfolioUrl = portfolioDocumentUrl(portfolio)
   const nav = useMemo(() => [{ id: 'top', label: language === 'ko' ? '프로필' : 'Profile' }, { id: 'about', label: t.about }, ...(portfolioVisible ? [{ id: 'portfolio', label: t.portfolio }] : []), ...(now.length ? [{ id: 'now', label: t.now }] : []), ...(main.length ? [{ id: 'projects', label: t.projects }] : []), ...(activities.length ? [{ id: 'journey', label: t.journey }] : []), ...(side.length ? [{ id: 'side', label: t.side }] : []), ...(owned.length || contributions.length ? [{ id: 'oss', label: t.oss }] : []), ...(events.length ? [{ id: 'events', label: t.events }] : []), ...(interests.length ? [{ id: 'interests', label: t.interests }] : []), ...(uses.length ? [{ id: 'uses', label: t.uses }] : []), { id: 'connect', label: t.connect }], [language, t, portfolioVisible, now.length, main.length, activities.length, side.length, owned.length, contributions.length, events.length, interests.length, uses.length])
   useEffect(() => {
+    if (preview || !location.hash) return
+    const frame = requestAnimationFrame(() => {
+      const target = document.getElementById(decodeURIComponent(location.hash.slice(1)))
+      if (target && scrollY < 24) target.scrollIntoView({ block: 'start', behavior: 'instant' })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [preview])
+  useEffect(() => {
+    let frame = 0
     const update = () => {
-      const line = innerHeight * .32 + 68
+      frame = 0
+      const line = innerHeight * .35
       let current = 'top'
       for (const item of nav) { const element = document.getElementById(item.id); if (element && element.getBoundingClientRect().top <= line) current = item.id }
+      if (scrollY > 100 && scrollY + innerHeight >= document.documentElement.scrollHeight - 8) current = nav[nav.length - 1].id
       setActiveSection(current)
     }
-    update(); addEventListener('scroll', update, { passive: true }); addEventListener('resize', update)
-    return () => { removeEventListener('scroll', update); removeEventListener('resize', update) }
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update) }
+    schedule(); addEventListener('scroll', schedule, { passive: true }); addEventListener('resize', schedule); addEventListener('hashchange', schedule)
+    return () => { cancelAnimationFrame(frame); removeEventListener('scroll', schedule); removeEventListener('resize', schedule); removeEventListener('hashchange', schedule) }
   }, [nav])
+  useEffect(() => {
+    if (preview) return
+    const names: Record<string, [string, string]> = { top: ['', ''], about: ['소개', 'About'], portfolio: ['포트폴리오', 'Portfolio'], now: ['요즘', 'Now'], projects: ['만든 서비스', 'Services'], journey: ['함께한 일', 'Journey'], side: ['작은 프로젝트', 'Side Projects'], oss: ['오픈소스', 'Open Source'], events: ['대외 활동', 'Events'], interests: ['관심 분야', 'Interests'], uses: ['개발 도구', 'Uses'], connect: ['연락하기', 'Connect'] }
+    const name = language === 'ko' ? profile.name : profile.englishName
+    const label = names[activeSection]?.[language === 'ko' ? 0 : 1]
+    const title = label ? `${name} · ${label}` : name
+    if (document.title !== title) document.title = title
+  }, [activeSection, language, preview, profile.name, profile.englishName])
   const name = language === 'ko' ? profile.name : profile.englishName
   const otherName = language === 'ko' ? profile.englishName : profile.name
   const profileUrl = profile.website.replace(/\/$/, '') + (language === 'en' ? '/en' : '/')
@@ -158,10 +198,9 @@ export function Site({ content, preview = false, previewLanguage, previewTheme }
 
   return <div className="profile-site" ref={root} data-language-phase={languageMotion.phase}>
     {!preview && <a className="profile-skip" href="#main">{t.skip}</a>}
-    {!preview && <header ref={headerRef} className={'profile-header assembly-header' + (scrolled ? ' is-scrolled' : '')}>
+    {!preview && <header ref={headerRef} className={'profile-header assembly-header' + (scrolled ? ' is-scrolled' : '') + (headerHidden && !menuOpen ? ' is-hidden' : '')}>
       <div className="profile-wrap header-inner">
-        <a className="header-name" href="#top" aria-label={`${name}, ${t.top}`}>{name}</a>
-        <nav className="desktop-nav" aria-label={t.menu}><a href="#about"><span data-lang-text>{t.about}</span></a>{portfolioVisible && <a href="#portfolio"><span data-lang-text>{t.portfolio}</span></a>}<a href="#projects"><span data-lang-text>{t.projects}</span></a><a href="#journey"><span data-lang-text>{t.journey}</span></a><a href="#connect"><span data-lang-text>{t.connect}</span></a></nav>
+        <nav className="desktop-nav" aria-label={t.menu}><a href="#about" aria-current={activeSection === 'about' ? 'location' : undefined}><span data-lang-text>{t.about}</span></a>{portfolioVisible && <a href="#portfolio" aria-current={activeSection === 'portfolio' ? 'location' : undefined}><span data-lang-text>{t.portfolio}</span></a>}<a href="#projects" aria-current={activeSection === 'projects' ? 'location' : undefined}><span data-lang-text>{t.projects}</span></a><a href="#journey" aria-current={activeSection === 'journey' ? 'location' : undefined}><span data-lang-text>{t.journey}</span></a><a href="#connect" aria-current={activeSection === 'connect' ? 'location' : undefined}><span data-lang-text>{t.connect}</span></a></nav>
         <div className="header-controls">
           <div className="language-control" aria-label={language === 'ko' ? '언어 선택' : 'Language'}><button type="button" className={language === 'ko' ? 'active' : ''} aria-pressed={language === 'ko'} onClick={() => switchTo('ko')}>KO</button><button type="button" className={language === 'en' ? 'active' : ''} aria-pressed={language === 'en'} onClick={() => switchTo('en')}>EN</button></div>
           <ThemeSelector value={theme} onChange={setTheme} language={language} />
@@ -170,7 +209,7 @@ export function Site({ content, preview = false, previewLanguage, previewTheme }
       </div>
       {menuOpen && <nav className="mobile-nav" id="profile-mobile-menu" aria-label={t.toc}>{nav.map((item) => <a key={item.id} href={'#' + item.id} aria-current={activeSection === item.id ? 'location' : undefined} onClick={() => setMenuOpen(false)}><span data-lang-text>{item.label}</span></a>)}</nav>}
     </header>}
-    {!preview && <nav className="profile-toc" aria-label={t.toc} tabIndex={0}>{nav.map((item) => <a key={item.id} href={'#' + item.id} aria-label={item.label} aria-current={activeSection === item.id ? 'location' : undefined}><span className="toc-mark" aria-hidden="true"/><span className="toc-label" data-lang-text>{item.label}</span></a>)}</nav>}
+    {!preview && <nav className="profile-toc" aria-label={t.toc} tabIndex={0}>{nav.map((item) => <a key={item.id} href={'#' + item.id} aria-label={item.label} aria-current={activeSection === item.id ? 'location' : undefined}><span className="toc-mark" aria-hidden="true"/><span className="toc-label">{item.label}</span></a>)}</nav>}
 
     <main id="main" tabIndex={-1}>
       <section className="profile-wrap hero-section" id="top" aria-labelledby="profile-name">
@@ -212,7 +251,7 @@ export function Site({ content, preview = false, previewLanguage, previewTheme }
         <div className="unfold-inner"><SectionHeading id="projects-title" icon="layers">{t.projects}</SectionHeading><div className="project-list">{main.map((project) => <ProjectRow key={project.id} project={project} language={language} t={t} />)}</div></div>
       </section>}
 
-      {activities.length > 0 && <section className="profile-wrap editorial-section journey-section" id="journey" data-unfold aria-labelledby="journey-title"><div className="unfold-inner"><SectionHeading id="journey-title" icon="history">{t.journey}</SectionHeading><ol className="journey-list">{activities.map((item) => <li key={item.id}><span className="journey-date">{item.period}</span><div className="journey-copy"><strong data-lang-text>{localized(item.title, item.titleEn, language)}</strong>{localized(item.description, item.descriptionEn, language) && <p data-lang-text>{localized(item.description, item.descriptionEn, language)}</p>}</div></li>)}</ol></div></section>}
+      {activities.length > 0 && <section className="profile-wrap editorial-section journey-section" id="journey" data-unfold aria-labelledby="journey-title"><div className="unfold-inner"><SectionHeading id="journey-title" icon="history">{t.journey}</SectionHeading><ol className="journey-list">{activities.map((item) => <li key={item.id}><span className="journey-date" data-lang-text>{localizedPeriod(item.period,language)}</span><div className="journey-copy"><strong data-lang-text>{localized(item.title, item.titleEn, language)}</strong>{localized(item.description, item.descriptionEn, language) && <p data-lang-text>{localized(item.description, item.descriptionEn, language)}</p>}</div></li>)}</ol></div></section>}
 
       {side.length > 0 && <section className="profile-wrap editorial-section side-section" id="side" data-unfold aria-labelledby="side-title"><div className="unfold-inner"><SectionHeading id="side-title" icon="folderCode">{t.side}</SectionHeading><div className="side-list">{side.map((project) => <SideProject key={project.id} project={project} language={language} t={t} />)}</div></div></section>}
 
@@ -221,7 +260,7 @@ export function Site({ content, preview = false, previewLanguage, previewTheme }
       {events.length > 0 && <section className="profile-wrap editorial-section" id="events" data-unfold aria-labelledby="events-title"><div className="unfold-inner"><SectionHeading id="events-title" icon="calendarDays">{t.events}</SectionHeading><div className="event-years">{[...new Set(events.map((item) => item.year))].sort((a,b) => b-a).map((year) => <div key={year}><h3>{year}</h3><ul className="event-list">{events.filter((item) => item.year === year).map((item) => <li key={item.id}>{item.image && <img src={item.image} alt={localized(item.imageAlt || item.title,item.imageAltEn,language)} loading="lazy" />}<strong data-lang-text>{localized(item.title,item.titleEn,language)}</strong><span data-lang-text>{localized(item.description,item.descriptionEn,language)}</span>{item.url && <Outbound href={item.url}>{t.more}</Outbound>}</li>)}</ul></div>)}</div></div></section>}
       {interests.length > 0 && <section className="profile-wrap editorial-section" id="interests" data-unfold aria-labelledby="interests-title"><div className="unfold-inner"><SectionHeading id="interests-title" icon="compass">{t.interests}</SectionHeading><ul className="interest-list">{interests.map((item) => <li key={item.id}><Icon name={profileIcon(item.icon)} /><strong data-lang-text>{localized(item.title, item.titleEn, language)}</strong>{localized(item.description, item.descriptionEn, language) && <span data-lang-text>{localized(item.description, item.descriptionEn, language)}</span>}</li>)}</ul></div></section>}
 
-      {uses.length > 0 && <section className="profile-wrap editorial-section uses-section" id="uses" data-unfold aria-labelledby="uses-title"><div className="unfold-inner"><details className="uses-disclosure"><summary><h2 id="uses-title" className="section-title"><Icon name="laptop" /><span data-lang-text>{t.uses}</span><span className="uses-toggle" aria-hidden="true">+</span></h2></summary><dl>{uses.map((item) => <div key={item.id}><dt>{localized(item.name,item.nameEn,language)}</dt><dd>{item.items.join(' · ')}</dd></div>)}</dl></details></div></section>}
+      {uses.length > 0 && <section className="profile-wrap editorial-section uses-section" id="uses" data-unfold aria-labelledby="uses-title"><div className="unfold-inner"><UsesDisclosure uses={uses} language={language} title={t.uses} /></div></section>}
 
       <section className="connect-section" id="connect" data-unfold aria-labelledby="connect-title"><div className="profile-wrap connect-inner unfold-inner"><div><p className="eyebrow" data-lang-text>{t.contact}</p><SectionHeading id="connect-title" icon="mail">{t.connect}</SectionHeading><p data-lang-text>{localized(profile.contactText, profile.contactTextEn, language)}</p></div><div className="connect-actions">{profile.email && <a className="connect-email" href={'mailto:' + profile.email}>{profile.email}<span aria-hidden="true">↗</span></a>}{links.map((item) => item.action === 'copy' ? <button key={item.id} type="button" className="connect-link" onClick={() => void copyUsername(item.username || '')}><span className="connect-platform">{socialIcon(item.icon || item.platform)}<span><strong>{localized(item.label,item.labelEn,language)}</strong><small>{item.username}</small></span></span><span aria-hidden="true">⧉</span></button> : <Outbound key={item.id} href={item.url} className="connect-link"><span className="connect-platform">{socialIcon(item.icon || item.platform)}<span><strong>{localized(item.label, item.labelEn, language)}</strong><small>{item.username || localized(item.description, item.descriptionEn, language)}</small></span></span></Outbound>)}</div></div></section>
     </main>
@@ -233,43 +272,23 @@ export function Site({ content, preview = false, previewLanguage, previewTheme }
 function ProjectRow({ project, language, t }: { project: Project; language: Language; t: typeof copy[Language] }) {
   return <article className="project-row">
     {project.logo && <img className="project-logo" src={project.logo} alt="" width="52" height="52" loading="lazy" />}
-    <div className="project-info"><h3>{project.name}</h3><p data-lang-text>{localized(project.headline, project.headlineEn, language)}</p><div className="project-meta"><span data-lang-text>{localized(project.role, project.roleEn, language)}</span>{project.period && <span>{project.period}</span>}{project.status && <span data-lang-text>{localized(project.status, project.statusEn, language)}</span>}</div></div>
+    <div className="project-info"><h3>{project.name}</h3><p data-lang-text>{localized(project.headline, project.headlineEn, language)}</p><div className="project-meta"><span data-lang-text>{localized(project.role, project.roleEn, language)}</span>{project.period && <span data-lang-text>{localizedPeriod(project.period,language)}</span>}{project.status && <span data-lang-text>{localized(project.status, project.statusEn, language)}</span>}</div></div>
     <div className="project-actions">{project.detailEnabled && project.slug ? <a href={`${language === 'en' ? '/en' : ''}/projects/${project.slug}`}>{t.more}<span aria-hidden="true"> →</span></a> : <>{project.serviceUrl && <Outbound href={project.serviceUrl}>{t.open}</Outbound>}{project.github && <Outbound href={project.github}>{t.repository}</Outbound>}</>}</div>
   </article>
 }
 
 function SideProject({ project, language, t }: { project: Project; language: Language; t: typeof copy[Language] }) {
-  const details = useRef<HTMLDetailsElement>(null)
-  const animation = useRef<Animation | null>(null)
-  const [expanded, setExpanded] = useState(false)
-  useEffect(() => () => animation.current?.cancel(), [])
-  const toggle = (event: React.MouseEvent<HTMLElement>) => {
-    event.preventDefault()
-    const element = details.current
-    const panel = element?.querySelector<HTMLElement>('.side-detail')
-    if (!element || !panel) return
-    const opening = !expanded
-    const currentHeight = element.open ? panel.getBoundingClientRect().height : 0
-    animation.current?.cancel()
-    setExpanded(opening)
-    element.open = true
-    const finish = () => {
-      if (!opening) element.open = false
-      panel.style.overflow = ''
-      element.dispatchEvent(new Event('profile-layout-change', { bubbles: true }))
-    }
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !panel.animate) { finish(); return }
-    panel.style.overflow = 'hidden'
-    const targetHeight = panel.scrollHeight
-    const motion = panel.animate([
-      { height: `${currentHeight}px`, opacity: opening ? .45 : 1 },
-      { height: `${opening ? targetHeight : 0}px`, opacity: opening ? 1 : .45 },
-    ], { duration: 320, easing: 'cubic-bezier(.2,.75,.2,1)' })
-    animation.current = motion
-    motion.onfinish = () => { if (animation.current === motion) { animation.current = null; finish() } }
-  }
+  const { details, expanded, toggle } = useAnimatedDisclosure()
   return <details ref={details}>
     <summary aria-expanded={expanded} onClick={toggle}><span>{project.name}</span><small data-lang-text>{localized(project.headline, project.headlineEn, language)}</small><span className="detail-plus" aria-hidden="true">+</span></summary>
-    <div className="side-detail"><p data-lang-text>{localized(project.role, project.roleEn, language)}</p>{project.github && <Outbound href={project.github}>{t.repository}</Outbound>}</div>
+    <div className="side-detail" data-disclosure-panel><p data-lang-text>{localized(project.role, project.roleEn, language)}</p>{project.github && <Outbound href={project.github}>{t.repository}</Outbound>}</div>
+  </details>
+}
+
+function UsesDisclosure({ uses, language, title }: { uses: NonNullable<SiteContent['uses']>; language: Language; title: string }) {
+  const { details, expanded, toggle } = useAnimatedDisclosure()
+  return <details className="uses-disclosure" ref={details}>
+    <summary aria-expanded={expanded} onClick={toggle}><h2 id="uses-title" className="section-title"><Icon name="laptop" /><span data-lang-text>{title}</span></h2><span className="uses-toggle" aria-hidden="true">+</span></summary>
+    <div data-disclosure-panel className="uses-panel"><dl>{uses.map((item) => <div key={item.id}><dt data-lang-text>{localized(item.name,item.nameEn,language)}</dt><dd>{item.items.join(' · ')}</dd></div>)}</dl></div>
   </details>
 }

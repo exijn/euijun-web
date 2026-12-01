@@ -8,7 +8,7 @@ exijn.com은 한의준의 개인 프로필, 디지털 명함, 활동 기록과 �
 
 홈페이지 순서: Profile → About → Portfolio → Now → Main Projects → Journey → Side Projects → Open Source → Events & Community → Interests → Uses → Connect. Writing, Beyond Code, Gallery, Awards는 독립 공개 섹션으로 표시하지 않지만 기존 저장 콘텐츠는 유지한다. Uses는 기본 접힘 상태다. 오른쪽 데스크톱 목차와 모바일 헤더 목차는 실제 공개 섹션만 표시한다. Portfolio는 PDF가 준비 중일 때 상태만 보여주며 보기·다운로드 작업은 제공하지 않는다.
 
-대표 프로젝트는 GOMS, Washer, GSMC, GSMSV, Poppy 순서다. 홈페이지에는 로고, 짧은 서비스 설명, 역할, 상태와 상세 이동을 표시한다. 각 프로젝트의 한국어 `/projects/:slug`와 영어 `/en/projects/:slug` 정적 페이지는 서비스 자체를 소개한다. 16:9 이미지와 선택적인 개요, 배경, 기능, 기술, 미디어, 다중 링크를 지원한다. 정보가 없으면 해당 선택 영역을 숨긴다. 승인받은 사실 외에 이용자 수, 운영 성과, 앱스토어 링크를 추측하지 않는다.
+대표 프로젝트는 GOMS V3, Washer V2, GSMC V4, GSMSV, Poppy 순서다. 홈페이지에는 로고, 짧은 서비스 설명, 역할, 참여 기간, 상태와 상세 이동을 표시한다. 기존 slug의 한국어 `/projects/:slug`와 영어 `/en/projects/:slug` 정적 페이지는 서비스 자체를 소개한다. 상세에는 개요, 배경, 대상, 버전별 상태, 주요 기능, 범위가 명시된 이용 지표, 운영 사실, 분야별 기술, 향후 방향, 역할별 저장소와 서비스 링크를 제공한다. GSMSV V1 운영과 V2 개발 범위를 구분한다. 정보가 없으면 선택 영역을 숨긴다. 승인받은 사실 외에 수치·성과·링크를 추측하지 않는다.
 
 ## 데이터와 공개 기준
 
@@ -26,4 +26,4 @@ GitHub, LinkedIn, Instagram은 안전한 외부 링크다. Discord는 공개 사
 
 ## Refined browsing layout
 
-The public site uses a 1232px shared container and headings above section content. A subtle right-edge TOC appears on large screens, while smaller screens use the header TOC button. The theme selector is a keyboard-accessible popover shared by the homepage and project detail pages. Social icon hit targets remain accessible without permanent individual borders. Project rows favor a coherent logo-and-content group; detail pages use a consistent showcase width. The first downward exploration reveals content once from left to right, and previous sections remain settled.
+The public site uses a 1232px shared container and headings above section content. A subtle right-edge TOC appears on large screens, while smaller screens use the header TOC button. The theme selector is a keyboard-accessible popover shared by the homepage and project detail pages. Social rows have clear interaction states. Project rows favor a coherent logo-and-content group; detail pages use a consistent showcase width. The header omits repeated name branding, tracks the same active section as the TOC and browser title, and hides during sustained downward scrolling. The first downward exploration fades content in once at its settled position; previous sections remain static.

@@ -2,7 +2,7 @@
 
 ## 방향
 
-명함 QR에서 출발하는 개인 프로필과 서비스 쇼케이스. 홈페이지는 편집형 행과 간결한 목록을 사용한다. 다섯 상세 페이지는 같은 템플릿으로 프로젝트 자체를 설명한다. Pretendard의 한국어 가독성, 3:4 인물 사진, 기존 명함 색상 `#DCE2F0`, `#53586A`, `#282C36`을 유지한다. 실제 서비스 화면이 도착하기 전에는 명확히 PLACEHOLDER로 표시한 PNG를 쓴다.
+명함 QR에서 출발하는 개인 프로필과 서비스 쇼케이스. 홈페이지는 편집형 행과 간결한 목록을 사용한다. 다섯 상세 페이지는 같은 템플릿으로 프로젝트 자체를 설명한다. Pretendard의 한국어 가독성, 3:4 인물 사진, 기존 명함 색상 `#DCE2F0`, `#53586A`, `#282C36`을 유지한다. 공개에 적합한 실물 로고·목업만 적용하고, 학생·운영 정보가 보이는 목업은 자리표시자를 유지한다.
 
 ## 색상
 
@@ -22,11 +22,11 @@
 
 ## Layout
 
-The shared public container is 1232px wide at most, with 36px desktop side padding. The header, hero, sections, Connect, and footer share this boundary. Section headings sit above their content with one restrained line icon. General section padding is 67px above and 72px below; mobile uses 43px and 48px. About and Uses have their own rhythms. Long prose retains a narrow reading measure. The hero portrait remains 3:4. The desktop profile card groups identity and labeled social rows, with Copy, ContactRound, and Share2 actions inside its lower edge. On mobile the social rows form two columns when space permits.
+The shared public container is 1232px wide at most, with 36px desktop side padding. The header, hero, sections, Connect, and footer share this boundary. Section headings sit above their content with one restrained line icon. Major section spacing, heading-to-content spacing, and internal group spacing use distinct values; About and Uses retain their own rhythms. Long prose retains a narrow reading measure. The hero portrait remains 3:4. The desktop profile card groups identity and labeled social rows, with Copy, ContactRound, and Share2 actions immediately below the identity area. On mobile the social rows form two columns when space permits.
 
 Main projects are editorial rows with a 52px square logo, one coherent information group, and a stable detail link. No visible row number is used. Side projects retain two columns on desktop but place each description below its name. Now and Events use two columns where space permits; Interests uses up to three. Uses remains collapsed by default.
 
-Project detail pages share a left edge across the heading, 16:9 mockup, facts, section rules, links, and pagination, with a 1020px maximum. Long paragraphs alone stay within 730px. Images retain their intrinsic proportions with object-fit: contain.
+Project detail pages share a left edge across the heading, mockup frame, scoped metrics and facts, section rules, links, and pagination, with a 1020px maximum. Long paragraphs alone stay within a comfortable reading width. Images retain their intrinsic proportions with object-fit: contain, including the real Poppy mockup. Six service features, grouped technologies, version notes, and related repositories use the same reusable renderer.
 
 The desktop TOC is independent of content width and fixed 14-24px from the actual viewport edge above 1300px. It has no permanent panel: 7px neutral lines and a 14px active line. Hover and focus reveal a small theme-colored label. At 1300px and below, a header button opens an overlay menu; at 700px and below it becomes a single column. The menu closes on Escape, outside click, or section selection. Active section links use aria-current.
 
@@ -34,7 +34,9 @@ The homepage and detail pages share ThemeSelector: System, Light, and Dark are d
 
 ## Motion: one-time exploration
 
-The first viewport is immediately visible. The lightweight IntersectionObserver reveal affects only an inner content group, entering left to right by 20px on desktop and 9px on mobile over 400ms. The full-width section surface does not move. New animation starts only during downward exploration; skipped or visible content settles instantly on upward travel. Already revealed sections do not replay on theme or language changes. Direct anchors, focus, history restoration, reduced-motion preference, printing, and missing Observer support leave content available. GSAP and continuous scroll-linked motion are absent.
+The first viewport is immediately visible. The lightweight IntersectionObserver reveal affects only an inner content group: opacity is primary, with at most 6px vertical movement over 650ms. The full-width section surface does not move. New animation starts only during downward exploration; skipped or visible content settles instantly on upward travel. Already revealed sections do not replay on theme or language changes. Direct anchors, focus, history restoration, reduced-motion preference, printing, and missing Observer support leave content available. GSAP and continuous scroll-linked motion are absent.
+
+The homepage header shows primary navigation without repeating the owner's name. Its active item, the TOC marker, and the browser tab title use one active-section state; secondary sections leave the primary menu unselected. The header slides away after sustained downward travel and returns on upward travel, at page top, or while its controls are in use. The document flow does not move. Detail pages keep an explicit return link. Language-dependent text fades over 200ms out and 260ms in; TOC label visibility remains controlled solely by its own hover and focus rules. Native `details` remain open until their 400ms closing animation completes. Uses rotates only its plus indicator. Reduced motion skips these transitions.
 
 Language selection fades localized text out over 115ms with a 5px upward offset, then fades the new text in over 180ms. Portraits, project images, icons, surfaces, dividers, and the TOC rail stay in place. Rapid choices cancel pending timers; reduced-motion selection applies immediately. The Portfolio section follows About and uses the fixed `/portfolio/portfolio.pdf` asset only after an explicit published state. Preparing shows a status without an active PDF link. Uploaded Blob PDFs may override the fixed path; removing the override restores it. Files in `public/` remain directly accessible even when the UI is preparing.
 

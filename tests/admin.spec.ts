@@ -61,6 +61,11 @@ test('private editor: keyboard, validation, CRUD, ordering, preview, review and 
     // GOMS stays the first project through the reorder-then-unreorder above, and is selected by
     // default in the preview, so its screenshot/document show up without picking a project tab.
     const first = page.locator('.editor-item').first()
+    await expect(first.getByLabel('이용 대상', { exact: true })).toBeVisible()
+    await expect(first.getByLabel('개발·기획 시작', { exact: true })).toBeVisible()
+    await expect(first.getByRole('combobox', { name: '목업 공개 상태' })).toBeVisible()
+    await expect(first.getByRole('heading', { name: '이용 규모와 프로젝트 사실' })).toBeVisible()
+    await expect(first.getByRole('heading', { name: '서비스 특징과 기술' })).toBeVisible()
     await first.getByRole('button', { name: '+ 캡처 추가', exact: true }).click()
     await first.getByLabel('화면 설명 (alt)', { exact: true }).fill('세로 캡처 화면')
     await first.getByLabel('캡처 이미지 선택', { exact: true }).setInputFiles({ name: 'shot.png', mimeType: 'image/png', buffer: await png(9, 16) })
