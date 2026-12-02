@@ -1,10 +1,11 @@
-export type IconName = 'sprout' | 'cap' | 'down' | 'external' | 'chevronRight' | 'chevronLeft' | 'chevronDown' | 'arrowRight' | 'menu' | 'close' | 'link' | 'doc' | 'code' | 'server' | 'people' | 'layers' | 'branch' | 'terminal' | 'spark' | 'mail' | 'monitor' | 'sun' | 'moon' | 'moonStar' | 'check' | 'userRound' | 'fileText' | 'activity' | 'history' | 'folderCode' | 'gitPullRequest' | 'calendarDays' | 'compass' | 'laptop' | 'copy' | 'contactRound' | 'share2' | 'clock'
+export type IconName = 'sprout' | 'cap' | 'down' | 'external' | 'globe' | 'chevronRight' | 'chevronLeft' | 'chevronDown' | 'arrowRight' | 'menu' | 'close' | 'link' | 'doc' | 'code' | 'server' | 'people' | 'layers' | 'branch' | 'terminal' | 'spark' | 'mail' | 'monitor' | 'sun' | 'moon' | 'moonStar' | 'check' | 'userRound' | 'fileText' | 'activity' | 'history' | 'folderCode' | 'gitPullRequest' | 'calendarDays' | 'compass' | 'laptop' | 'copy' | 'contactRound' | 'share2' | 'clock'
 
 const paths: Record<IconName, string[]> = {
   sprout: ['M12 20v-8', 'M12 12c0-4 3-6 7-6 0 4-3 6-7 6z', 'M12 14c0-3-2.5-5-6-5 0 3 2.5 5 6 5z'],
   cap: ['M2 9l10-5 10 5-10 5z', 'M6 11v5c3 2 9 2 12 0v-5'],
   down: ['M12 5v14', 'm6 13 6 6 6-6'],
   external: ['M7 17 17 7', 'M8 7h9v9'],
+  globe: ['M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z', 'M2 12h20', 'M12 2c2.5 2.7 4 6.1 4 10s-1.5 7.3-4 10', 'M12 2c-2.5 2.7-4 6.1-4 10s1.5 7.3 4 10'],
   chevronRight: ['m9 6 6 6-6 6'],
   chevronLeft: ['m15 6-6 6 6 6'],
   chevronDown: ['m6 9 6 6 6-6'],

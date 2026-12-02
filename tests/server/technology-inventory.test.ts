@@ -69,6 +69,24 @@ test('hidden technology entries are excluded without affecting project stacks', 
   assert.deepEqual(filtered.projects[0].technologyGroups, content.projects[0].technologyGroups)
 })
 
+test('all five project technology stacks have intentional local or semantic marks', () => {
+  const names = new Map<string,string>()
+  for (const [key, icon] of Object.entries(icons)) for (const name of Object.keys(icon.usedBy)) names.set(name,key)
+  for (const project of content.projects.filter((item) => item.category === 'main')) {
+    for (const name of project.technologyGroups?.flatMap((group) => group.items) ?? []) {
+      const key = names.get(name)
+      assert.ok(key, `${project.slug}: ${name}`)
+      const icon = icons[key]
+      if (icon.type === 'asset') {
+        assert.ok(existsSync(`public${icon.path}`), `${project.slug}: ${name}`)
+        assert.ok(icon.source && icon.license)
+      } else assert.match(key, /^semantic:/)
+    }
+  }
+  assert.ok(existsSync('public/images/technologies/apple.svg'))
+  assert.ok(existsSync('public/images/technologies/googleplay.svg'))
+})
+
 test('AI TECH+ 2025 is localized and existing events remain', () => {
   const event = content.events?.find(item => item.id === 'ai-tech-plus-2025')
   assert.deepEqual([event?.year,event?.title,event?.titleEn,event?.role,event?.roleEn],[2025,'AI TECH+ 2025','AI TECH+ 2025','부스 운영','Booth operator'])

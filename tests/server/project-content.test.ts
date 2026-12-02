@@ -19,20 +19,20 @@ test('five service showcases keep approved names, facts, roles, and scoped metri
   assert.equal(byId.gsmc.releasePeriod, 'V4 2026.12')
   assert.equal(byId.gsmc.status, '운영 중')
   assert.equal(byId.gsmsv.status, 'V2 개발 중')
-  assert.match(byId.gsmsv.versionNote ?? '', /V1은 운영 중/)
+  assert.match(byId.gsmsv.versionNote ?? '', /운영 중인 V1/)
   assert.equal(byId.poppy.releasePeriod, '2026.10')
   assert.match(byId.poppy.facts?.find((fact) => fact.id === 'robots')?.value ?? '', /2대/)
   assert.equal(byId.goms.links?.some((link) => link.type === 'website'), false)
-  assert.equal(byId.washer.links?.find((link) => link.type === 'website')?.published, false, 'unavailable Washer deployment remains editable but is not linked publicly')
+  assert.equal(byId.washer.links?.find((link) => link.id === 'website')?.published, false, 'obsolete Washer deployment remains editable but is not linked publicly')
   assert.equal(byId.gsmsv.links?.find((link) => link.type === 'website')?.url, 'https://gsmsv.site')
 })
 
-test('every showcase has complete bilingual service content and six visible features', () => {
+test('every showcase keeps bilingual content and current-version features', () => {
   for (const project of projects) {
     for (const field of ['headline', 'headlineEn', 'overview', 'overviewEn', 'background', 'backgroundEn', 'targetAudience', 'targetAudienceEn', 'future', 'futureEn', 'logoAlt', 'logoAltEn', 'mockupAlt', 'mockupAltEn'] as const) {
       assert.ok(project[field]?.trim(), `${project.id}.${field}`)
     }
-    assert.equal(project.features?.filter((feature) => feature.published).length, 6, project.id)
+    assert.equal(project.features?.filter((feature) => feature.published).length, project.id === 'gsmsv' ? 4 : 6, project.id)
     for (const feature of project.features ?? []) {
       assert.ok(feature.title && feature.titleEn && feature.description && feature.descriptionEn, `${project.id}.${feature.id}`)
     }
@@ -40,6 +40,21 @@ test('every showcase has complete bilingual service content and six visible feat
     assert.ok((project.links?.length ?? 0) >= 4, project.id)
     assert.equal(new Set(project.links?.map((link) => link.url)).size, project.links?.length, project.id)
   }
+})
+
+test('public detail content prioritizes the current service and hides historical repositories', () => {
+  const published = publicContent(content)
+  const find = (slug: string) => published.projects.find((project) => project.slug === slug)!
+  assert.equal(find('goms').releasePeriod, 'V3 2026')
+  assert.equal(find('goms').links?.some((link) => link.id === 'bot'), true, 'the active GOMS Bot repository retains its V1 repository name')
+  assert.equal(find('goms').facts?.some((fact) => fact.id === 'history'), false)
+  assert.equal(find('washer').links?.some((link) => link.url.includes('washer-rho.vercel.app')), false)
+  assert.equal(find('washer').links?.some((link) => link.url === 'https://www.washer-gsm.com/'), true)
+  for (const project of published.projects.filter((item) => item.category === 'main')) assert.equal(project.links?.some((link) => link.type === 'historical'), false)
+  assert.match(find('gsmsv').overview ?? '', /V1/)
+  assert.match(find('gsmsv').operationNote ?? '', /V2/)
+  assert.equal(find('gsmsv').features?.some((feature) => feature.status === 'V2 개발 범위'), false)
+  assert.equal(content.projects.find((project) => project.slug === 'gsmsv')?.features?.some((feature) => feature.status === 'V2 개발 범위'), true, 'V2 development records remain editable')
 })
 
 test('current periods localize without changing fixed periods or public filtering', () => {

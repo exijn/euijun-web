@@ -26,7 +26,10 @@ var technology_icons_default = {
 		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/java/java-original.svg",
 		"license": "MIT",
 		"brand": "java",
-		"usedBy": { "Java": "exact" }
+		"usedBy": {
+			"Java": "exact",
+			"Java / JDK 21": "parent"
+		}
 	},
 	python: {
 		"type": "asset",
@@ -50,7 +53,10 @@ var technology_icons_default = {
 			"SQL": "fallback",
 			"Alembic": "fallback",
 			"systemd": "fallback",
-			"ERDCloud": "fallback"
+			"ERDCloud": "fallback",
+			"DBaaS": "parent",
+			"S3-compatible object storage": "parent",
+			"Serverless environment": "parent"
 		}
 	},
 	spring: {
@@ -66,7 +72,8 @@ var technology_icons_default = {
 			"Spring Data JPA": "parent",
 			"Spring for GraphQL": "parent",
 			"Spring Cloud OpenFeign": "parent",
-			"Spring Boot Actuator": "parent"
+			"Spring Boot Actuator": "parent",
+			"OpenFeign": "parent"
 		}
 	},
 	hibernate: {
@@ -86,7 +93,13 @@ var technology_icons_default = {
 		"license": "repository implementation",
 		"usedBy": {
 			"QueryDSL": "fallback",
-			"Unitree SDK": "fallback"
+			"Unitree SDK": "fallback",
+			"Administrative web app": "parent",
+			"Student web app": "parent",
+			"Block-based programming": "parent",
+			"Excel processing": "parent",
+			"FSD": "parent",
+			"Turborepo": "parent"
 		}
 	},
 	"semantic:link": {
@@ -101,7 +114,11 @@ var technology_icons_default = {
 			"OAuth 2.0": "fallback",
 			"WebSocket": "fallback",
 			"Webhooks": "fallback",
-			"Cyclone DDS": "fallback"
+			"Cyclone DDS": "fallback",
+			"DataGSM": "parent",
+			"DataGSM OAuth": "parent",
+			"Dio": "parent",
+			"Kakao Maps SDK": "parent"
 		}
 	},
 	mysql: {
@@ -158,7 +175,8 @@ var technology_icons_default = {
 		"brand": "graphql",
 		"usedBy": {
 			"GraphQL": "exact",
-			"GraphiQL": "exact"
+			"GraphiQL": "exact",
+			"Spring for GraphQL": "parent"
 		}
 	},
 	openapi: {
@@ -168,7 +186,10 @@ var technology_icons_default = {
 		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/openapi/openapi-original.svg",
 		"license": "MIT",
 		"brand": "openapi",
-		"usedBy": { "OpenAPI": "exact" }
+		"usedBy": {
+			"OpenAPI": "exact",
+			"Swagger/OpenAPI": "parent"
+		}
 	},
 	"semantic:activity": {
 		"type": "semantic",
@@ -179,7 +200,9 @@ var technology_icons_default = {
 		"usedBy": {
 			"SSE": "fallback",
 			"Micrometer": "fallback",
-			"Unitree Go2 EDU": "fallback"
+			"Unitree Go2 EDU": "fallback",
+			"Riverpod": "parent",
+			"TanStack Query": "parent"
 		}
 	},
 	swagger: {
@@ -333,7 +356,8 @@ var technology_icons_default = {
 		"license": "repository implementation",
 		"usedBy": {
 			"SSH": "fallback",
-			"venv": "fallback"
+			"venv": "fallback",
+			"Apache POI": "parent"
 		}
 	},
 	prometheus: {
@@ -562,6 +586,167 @@ var technology_icons_default = {
 		"license": "MIT",
 		"brand": "slack",
 		"usedBy": { "Slack": "exact" }
+	},
+	apple: {
+		"type": "asset",
+		"path": "/images/technologies/apple.svg",
+		"mapping": "exact",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/apple/apple-original.svg",
+		"license": "MIT",
+		"brand": "apple",
+		"usedBy": {
+			"Combine": "parent",
+			"Moya": "parent",
+			"Tuist": "parent",
+			"UIKit": "parent"
+		}
+	},
+	dart: {
+		"type": "asset",
+		"path": "/images/technologies/dart.svg",
+		"mapping": "exact",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/dart/dart-original.svg",
+		"license": "MIT",
+		"brand": "dart",
+		"usedBy": { "Dart": "exact" }
+	},
+	discordjs: {
+		"type": "asset",
+		"path": "/images/technologies/discordjs.svg",
+		"mapping": "exact",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/discordjs/discordjs-original.svg",
+		"license": "MIT",
+		"brand": "discordjs",
+		"usedBy": { "Discord.js": "exact" }
+	},
+	flutter: {
+		"type": "asset",
+		"path": "/images/technologies/flutter.svg",
+		"mapping": "exact",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/flutter/flutter-original.svg",
+		"license": "MIT",
+		"brand": "flutter",
+		"usedBy": { "Flutter": "exact" }
+	},
+	go: {
+		"type": "asset",
+		"path": "/images/technologies/go.svg",
+		"mapping": "exact",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/go/go-plain.svg",
+		"license": "MIT",
+		"brand": "go",
+		"usedBy": { "Go": "exact" }
+	},
+	kubernetes: {
+		"type": "asset",
+		"path": "/images/technologies/kubernetes.svg",
+		"mapping": "exact",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/kubernetes/kubernetes-original.svg",
+		"license": "MIT",
+		"brand": "kubernetes",
+		"usedBy": { "Kubernetes": "exact" }
+	},
+	nextjs: {
+		"type": "asset",
+		"path": "/images/technologies/nextjs.svg",
+		"mapping": "exact",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/nextjs/nextjs-original.svg",
+		"license": "MIT",
+		"brand": "nextjs",
+		"usedBy": { "Next.js": "exact" }
+	},
+	nodejs: {
+		"type": "asset",
+		"path": "/images/technologies/nodejs.svg",
+		"mapping": "exact",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/nodejs/nodejs-original.svg",
+		"license": "MIT",
+		"brand": "nodejs",
+		"usedBy": {
+			"Node.js": "exact",
+			"Node Cron": "parent"
+		}
+	},
+	proxmox: {
+		"type": "asset",
+		"path": "/images/technologies/proxmox.svg",
+		"mapping": "exact",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/proxmox/proxmox-original.svg",
+		"license": "MIT",
+		"brand": "proxmox",
+		"usedBy": { "Proxmox VE": "exact" }
+	},
+	react: {
+		"type": "asset",
+		"path": "/images/technologies/react.svg",
+		"mapping": "exact",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/react/react-original.svg",
+		"license": "MIT",
+		"brand": "react",
+		"usedBy": { "React": "exact" }
+	},
+	reactrouter: {
+		"type": "asset",
+		"path": "/images/technologies/reactrouter.svg",
+		"mapping": "exact",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/reactrouter/reactrouter-original.svg",
+		"license": "MIT",
+		"brand": "reactrouter",
+		"usedBy": { "React Router": "exact" }
+	},
+	styledcomponents: {
+		"type": "asset",
+		"path": "/images/technologies/styledcomponents.svg",
+		"mapping": "exact",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/styledcomponents/styledcomponents-plain.svg",
+		"license": "MIT",
+		"brand": "styledcomponents",
+		"usedBy": { "styled-components": "exact" }
+	},
+	swift: {
+		"type": "asset",
+		"path": "/images/technologies/swift.svg",
+		"mapping": "exact",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/swift/swift-original.svg",
+		"license": "MIT",
+		"brand": "swift",
+		"usedBy": { "Swift": "exact" }
+	},
+	tailwindcss: {
+		"type": "asset",
+		"path": "/images/technologies/tailwindcss.svg",
+		"mapping": "exact",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/tailwindcss/tailwindcss-original.svg",
+		"license": "MIT",
+		"brand": "tailwindcss",
+		"usedBy": { "Tailwind CSS": "exact" }
+	},
+	typescript: {
+		"type": "asset",
+		"path": "/images/technologies/typescript.svg",
+		"mapping": "exact",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/typescript/typescript-original.svg",
+		"license": "MIT",
+		"brand": "typescript",
+		"usedBy": { "TypeScript": "exact" }
+	},
+	vite: {
+		"type": "asset",
+		"path": "/images/technologies/vite.svg",
+		"mapping": "exact",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/vite/vite-original.svg",
+		"license": "MIT",
+		"brand": "vite",
+		"usedBy": { "Vite": "exact" }
+	},
+	googleplay: {
+		"type": "asset",
+		"path": "/images/technologies/googleplay.svg",
+		"mapping": "exact",
+		"source": "https://github.com/simple-icons/simple-icons/blob/b272c440b09ea0d2518bc5f3f27bfd028382dcde/icons/googleplay.svg",
+		"license": "CC0",
+		"brand": "googleplay",
+		"usedBy": { "Google Play": "exact" }
 	}
 };
 // shared/content.ts

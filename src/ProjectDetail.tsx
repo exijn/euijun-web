@@ -6,6 +6,7 @@ import { ThemeSelector, type ThemeChoice } from './components/ThemeSelector'
 import { useLanguageTransition } from './motion/useLanguageTransition'
 import { useHeaderVisibility } from './motion/useHeaderVisibility'
 import { applyTheme } from './motion/applyTheme'
+import { ProjectTechnologyList } from './components/Technology'
 
 type Language = 'ko' | 'en'
 const localized = (ko: string, en: string | undefined, language: Language) => language === 'en' && en ? en : ko
@@ -15,7 +16,10 @@ const labels = {
 }
 const platformName: Record<string, string> = { web: 'Web', android: 'Android', ios: 'iOS', desktop: 'Desktop', robot: 'Robot', other: 'Other' }
 const featureIcons = new Set<IconName>(['code', 'server', 'people', 'layers', 'branch', 'terminal', 'spark', 'link', 'doc', 'activity', 'compass', 'clock', 'mail'])
-const outbound = (url: string, label: string, key: string) => <a key={key} href={url} target="_blank" rel="noopener noreferrer"><span data-lang-text>{label}</span><span aria-hidden="true">↗</span></a>
+const outbound = (url: string, label: string, key: string, type: string) => <a key={key} href={url} target="_blank" rel="noopener noreferrer">
+  {type === 'website' ? <Icon name="globe" /> : type === 'app-store' || type === 'google-play' ? <img src={`/images/technologies/${type === 'app-store' ? 'apple' : 'googleplay'}.svg`} alt="" width="19" height="19" /> : <img src="/icons/github.svg" alt="" width="18" height="18" />}
+  <span data-lang-text>{label}</span><Icon name="external" />
+</a>
 
 export function ProjectDetail({ content, slug, preview = false, previewLanguage, previewTheme }: { content: SiteContent; slug: string; preview?: boolean; previewLanguage?: Language; previewTheme?: 'light' | 'dark' }) {
   const data = preview ? content : publicContent(content)
@@ -80,8 +84,9 @@ export function ProjectDetail({ content, slug, preview = false, previewLanguage,
     ...(project.github ? [{ id: 'legacy-github', type: 'github-other', label: 'GitHub', labelEn: 'GitHub', url: project.github }] : []),
     ...(project.demoVideoUrl ? [{ id: 'legacy-demo', type: 'demo', label: '시연 영상', labelEn: 'Demo video', url: project.demoVideoUrl }] : []),
   ].filter((item, index, list) => list.findIndex((other) => other.url === item.url) === index)
-  const primaryLinks = registeredLinks.filter((item) => ['website', 'app-store', 'google-play'].includes(item.type))
-  const relatedLinks = registeredLinks.filter((item) => !primaryLinks.includes(item))
+  const primaryLinks = registeredLinks.filter((item) => ['website', 'app-store', 'google-play'].includes(item.type) && item.type !== 'historical')
+    .sort((a, b) => ['website', 'app-store', 'google-play'].indexOf(a.type) - ['website', 'app-store', 'google-play'].indexOf(b.type))
+  const relatedLinks = registeredLinks.filter((item) => item.type === 'organization' || item.type.startsWith('github-'))
   const name = localized(project.name, project.nameEn, language)
   const audience = localized(project.targetAudience || '', project.targetAudienceEn, language)
   const platforms = project.platforms?.map((item) => item === 'other' && slug === 'goms' ? 'Discord Bot' : platformName[item]).join(' · ') || ''
@@ -93,21 +98,18 @@ export function ProjectDetail({ content, slug, preview = false, previewLanguage,
     [t.organization, localized(project.organization || '', project.organizationEn, language)],
     [t.start, localized(project.developmentStart || '', project.developmentStartEn, language)],
     [t.release, localized(project.releasePeriod || '', project.releasePeriodEn, language)],
-    [t.composition, localized(project.teamComposition || '', project.teamCompositionEn, language)],
   ].filter(([, value]) => Boolean(value))
   return <div className="profile-site project-site" data-language-phase={languageMotion.phase}>
     {!preview && <a className="profile-skip" href="#project-main">{language === 'en' ? 'Skip to project' : '프로젝트 본문으로'}</a>}
     <header ref={headerRef} className={'profile-header assembly-header' + (scrolled ? ' is-scrolled' : '') + (headerHidden ? ' is-hidden' : '')}><div className="profile-wrap header-inner"><a className="project-header-home" href={home + '#projects'}><span aria-hidden="true">←</span><span data-lang-text>{t.back}</span></a><div className="header-controls"><div className="language-control" aria-label={language === 'en' ? 'Language' : '언어 선택'}>{(['ko','en'] as const).map((item) => <button key={item} type="button" className={language === item ? 'active' : ''} aria-pressed={language === item} lang={item} onClick={() => { if (item !== language) suspendHeaderScroll(true); languageMotion.change(item) }}>{item.toUpperCase()}</button>)}</div><ThemeSelector value={theme} onChange={setTheme} language={language} /></div></div></header>
     <main id="project-main" className="profile-wrap project-detail-main">
-      {/* A. Project identity: logo, name, short description, status, platforms, primary service links. */}
-      <div className="project-detail-heading"><img src={project.logo || `/images/projects/${slug}-logo.png`} alt={language === 'en' ? project.logoAltEn || `${name} logo` : project.logoAlt || `${name} 로고`} width="100" height="100" /><div><p className="eyebrow" data-lang-text>{localized(project.status, project.statusEn, language)}</p><h1>{name}</h1><p data-lang-text>{localized(project.headline, project.headlineEn, language)}</p>{platforms && <p className="project-platforms" data-lang-text>{platforms}</p>}</div></div>
-      {primaryLinks.length > 0 && <nav className="project-external" aria-label={t.links}>{primaryLinks.map((item) => outbound(item.url, localized(item.label, item.labelEn, language), item.id))}</nav>}
-
-      {/* B. Representative mockup. Overlay captions are not used; placeholders state their status in normal flow below the frame. */}
+      {/* The page's first visual element is the representative image. The h1 remains the first heading. */}
       <figure className="project-mockup-frame">
         <div className={'project-mockup' + (slug === 'poppy' ? ' project-mockup-cover' : '')}><img src={project.mockup || `/images/projects/${slug}-mockup.png`} alt={language === 'en' ? project.mockupAltEn || `${name} service image` : project.mockupAlt || `${name} 서비스 이미지`} width="1920" height="1080" /></div>
         {project.mockupKind !== 'real' && <figcaption className="project-mockup-caption" data-lang-text>{t.placeholder}</figcaption>}
       </figure>
+      {primaryLinks.length > 0 && <nav className="project-external" aria-label={language === 'ko' ? '서비스 이용' : 'Access the service'}>{primaryLinks.map((item) => outbound(item.url, item.type === 'website' && slug === 'gsmsv' ? language === 'ko' ? '운영 중인 V1 웹사이트' : 'Current V1 website' : localized(item.label, item.labelEn, language), item.id, item.type))}</nav>}
+      <div className="project-detail-heading"><img src={project.logo || `/images/projects/${slug}-logo.png`} alt={language === 'en' ? project.logoAltEn || `${name} logo` : project.logoAlt || `${name} 로고`} width="100" height="100" /><div><p className="eyebrow" data-lang-text>{localized(project.status, project.statusEn, language)}</p><h1>{name}</h1><p data-lang-text>{localized(project.headline, project.headlineEn, language)}</p>{platforms && <p className="project-platforms" data-lang-text>{platforms}</p>}</div></div>
 
       {/* C. Service overview: introduction, intended users, actual usage metrics. */}
       {(project.overview || project.overviewEn || audience || !!project.usageMetrics?.length) && <section className="project-detail-section" id="overview"><h2 data-lang-text>{t.overview}</h2>
@@ -116,26 +118,18 @@ export function ProjectDetail({ content, slug, preview = false, previewLanguage,
         {!!project.usageMetrics?.length && <div className="project-metrics" aria-label={t.scale}>{project.usageMetrics.map((item) => <div key={item.id}><span data-lang-text>{localized(item.label, item.labelEn, language)}</span><strong data-lang-text>{localized(item.value, item.valueEn, language)}</strong></div>)}</div>}
       </section>}
 
-      {/* D. Major features (and what makes the service distinct, if recorded). */}
-      {!!project.features?.length && <section className="project-detail-section"><h2 data-lang-text>{t.features}</h2>{project.versionNote && <p className="project-version-note" data-lang-text>{localized(project.versionNote,project.versionNoteEn,language)}</p>}<ul className="detail-feature-list">{project.features.map((item) => <li key={item.id}>{item.icon && featureIcons.has(item.icon as IconName) && <Icon name={item.icon as IconName} />}<strong data-lang-text>{localized(item.title, item.titleEn, language)}</strong>{item.status && <small data-lang-text>{localized(item.status, item.statusEn, language)}</small>}<p data-lang-text>{localized(item.description, item.descriptionEn, language)}</p>{item.image && <img src={item.image} alt={language === 'en' ? item.imageAltEn || item.titleEn : item.imageAlt || item.title} loading="lazy" />}</li>)}</ul>
-      {!!project.highlights?.length && <><h3 data-lang-text>{t.highlights}</h3><ul className="project-highlights">{project.highlights.map((item) => <li key={item.id} data-lang-text>{localized(item.text,item.textEn,language)}</li>)}</ul></>}</section>}
-
-      {/* E. Development and operation: background, team, role, period, release history, operating characteristics. */}
-      {(project.background || project.backgroundEn || project.operationNote || factRows.length > 0 || !!project.facts?.length) && <section className="project-detail-section"><h2 data-lang-text>{t.operation}</h2>
-        {(project.background || project.backgroundEn) && <p data-lang-text>{localized(project.background || '', project.backgroundEn, language)}</p>}
+      {/* Development and operation: one current operations paragraph and a compact fact list. */}
+      {(project.operationNote || factRows.length > 0 || !!project.facts?.length) && <section className="project-detail-section"><h2 data-lang-text>{t.operation}</h2>
         {project.operationNote && <p data-lang-text>{localized(project.operationNote, project.operationNoteEn, language)}</p>}
         <dl className="project-facts">{factRows.map(([key,value]) => <div key={key}><dt data-lang-text>{key}</dt><dd data-lang-text>{value}</dd></div>)}{project.facts?.map((item) => <div key={item.id}><dt data-lang-text>{localized(item.label,item.labelEn,language)}</dt><dd data-lang-text>{localized(item.value,item.valueEn,language)}</dd></div>)}</dl>
       </section>}
 
+      {!!project.features?.length && <section className="project-detail-section"><h2 data-lang-text>{t.features}</h2>{project.versionNote && <p className="project-version-note" data-lang-text>{localized(project.versionNote,project.versionNoteEn,language)}</p>}<ul className="detail-feature-list">{project.features.map((item) => <li key={item.id}>{item.icon && featureIcons.has(item.icon as IconName) && <Icon name={item.icon as IconName} />}<strong data-lang-text>{localized(item.title, item.titleEn, language)}</strong>{item.status && <small data-lang-text>{localized(item.status, item.statusEn, language)}</small>}<p data-lang-text>{localized(item.description, item.descriptionEn, language)}</p>{item.image && <img src={item.image} alt={language === 'en' ? item.imageAltEn || item.titleEn : item.imageAlt || item.title} loading="lazy" />}</li>)}</ul></section>}
+
       {/* F. Technology stack. */}
-      {!!(project.technologyGroups?.length || project.technologies.length) && <section className="project-detail-section"><h2 data-lang-text>{t.technology}</h2>{project.technologyGroups?.length ? <div className="technology-groups">{project.technologyGroups.map((group) => <div key={group.id}><h3 data-lang-text>{localized(group.name,group.nameEn,language)}</h3><p>{group.items.join(' · ')}</p>{group.note && <small data-lang-text>{localized(group.note,group.noteEn,language)}</small>}</div>)}</div> : <p>{project.technologies.join(' · ')}</p>}</section>}
+      {!!(project.technologyGroups?.length || project.technologies.length) && <section className="project-detail-section"><h2 data-lang-text>{slug === 'gsmsv' ? language === 'ko' ? 'V2 개발 기술' : 'V2 development stack' : t.technology}</h2>{project.technologyGroups?.length ? <div className="technology-groups">{project.technologyGroups.map((group) => <div key={group.id}><h3 data-lang-text>{localized(group.name,group.nameEn,language)}</h3><ProjectTechnologyList names={group.items} />{group.note && <small data-lang-text>{localized(group.note,group.noteEn,language)}</small>}</div>)}</div> : <ProjectTechnologyList names={project.technologies} />}</section>}
 
-      {/* G. Additional information: media and future direction. */}
-      {!!(project.media?.length || project.screenshots.length) && <section className="project-detail-section"><h2 data-lang-text>{t.media}</h2><div className="detail-media-list">{project.media?.map((item) => <figure key={item.id}><img src={item.image} alt={language === 'en' ? item.altEn || `${name} service screenshot` : item.alt} loading="lazy" /><figcaption>{localized(item.caption, item.captionEn, language)}</figcaption></figure>)}{project.screenshots.map((item) => <figure key={item.id}><img src={item.image} alt={language === 'en' ? `${name} service screenshot` : item.alt} loading="lazy" />{item.caption && <figcaption>{language === 'en' ? name : item.caption}</figcaption>}</figure>)}</div></section>}
-      {project.future && <section className="project-detail-section"><h2 data-lang-text>{t.future}</h2><p data-lang-text>{localized(project.future,project.futureEn,language)}</p></section>}
-
-      {/* H. Related repositories and project navigation. */}
-      {relatedLinks.length > 0 && <section className="project-detail-section"><h2 data-lang-text>{t.links}</h2><div className="project-related-links">{relatedLinks.map((item) => outbound(item.url, localized(item.label,item.labelEn,language),item.id))}</div></section>}
+      {relatedLinks.length > 0 && <section className="project-detail-section"><h2 data-lang-text>{slug === 'gsmsv' ? language === 'ko' ? 'V2 개발 저장소' : 'V2 development repositories' : language === 'ko' ? '현재 관련 저장소' : 'Current repositories'}</h2><div className="project-related-links">{relatedLinks.map((item) => outbound(item.url, localized(item.label,item.labelEn,language),item.id,'github'))}</div></section>}
       <nav className="project-pagination" aria-label={t.back}>
         <div className="pagination-slot pagination-previous">{index > 0 && <a href={route(projects[index - 1])}><span data-lang-text>← {t.previous}</span><strong>{localized(projects[index - 1].name, projects[index - 1].nameEn, language)}</strong></a>}</div>
         <div className="pagination-slot pagination-all"><a href={home + '#projects'} data-lang-text>{t.back}</a></div>

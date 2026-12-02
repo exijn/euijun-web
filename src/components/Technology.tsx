@@ -9,6 +9,18 @@ function localized(ko: string, en: string | undefined, language: Language) { ret
 export type TechnologyGroup = NonNullable<SiteContent['uses']>[number]
 export type TechnologyEntry = TechnologyGroup['items'][number]
 
+const projectIconByName = new Map<string, string>()
+for (const [key, item] of Object.entries(technologyIcons)) {
+  for (const name of Object.keys(item.usedBy ?? {})) projectIconByName.set(name, key)
+}
+
+export function ProjectTechnologyList({ names }: { names: string[] }) {
+  return <ul className="project-technology-list">{names.map((name) => <li key={name}>
+    <TechnologyMark entry={{ id: name, name, icon: projectIconByName.get(name) ?? 'semantic:code', featured: false, published: true }} />
+    <span>{name}</span>
+  </li>)}</ul>
+}
+
 export function TechnologyMark({ entry }: { entry: TechnologyEntry }) {
   const key = typeof entry === 'string' ? 'semantic:code' : entry.icon
   const item = technologyIcons[key as keyof typeof technologyIcons]

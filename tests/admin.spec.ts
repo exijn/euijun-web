@@ -87,6 +87,8 @@ test('private editor: keyboard, validation, CRUD, ordering, preview, review and 
     await previewRegion.locator('.editor-preview-tools select').selectOption('goms')
     await expect(previewRegion.getByRole('heading', { level: 1 })).toHaveText('GOMS')
     await expect(previewRegion.locator('.project-mockup img')).toHaveAttribute('src', '/images/projects/goms-mockup.png')
+    await expect(previewRegion.locator('.project-detail-main > :first-child')).toHaveClass(/project-mockup-frame/)
+    await expect(previewRegion.locator('.project-technology-list li').first()).toBeVisible()
   }
   await page.getByRole('button', { name: '편집으로 돌아가기' }).click()
   await page.getByRole('button', { name: '소개·연락처', exact: true }).click()

@@ -582,3 +582,53 @@ a:hover .out-arrow { color: var(--accent-text); }
 }
 @keyframes theme-sweep-reveal { from { --theme-sweep: 0%; } to { --theme-sweep: 114%; } }
 @media (prefers-reduced-motion: reduce) { ::view-transition-new(root) { animation: none; mask-image: none; } }
+
+/* Shared project showcase: image, service access, identity, then editorial content. */
+.project-detail-main { padding-top: 28px; }
+.project-detail-main > :not(.project-back) { max-width: 1020px; }
+.project-detail-main .project-mockup-frame { margin: 0; }
+.project-detail-main .project-external { margin: 20px 0 48px; gap: 10px; }
+.project-external a { justify-content: flex-start; gap: 10px; min-height: 46px; padding: 10px 15px; font-size: 14px; border-color: transparent; background: var(--surface2); transition: background-color var(--motion-micro), transform var(--motion-micro); }
+.project-external a > svg:first-child, .project-external a > img { flex: 0 0 19px; width: 19px; height: 19px; object-fit: contain; }
+.project-external a > svg:last-child { width: 15px; height: 15px; margin-left: 8px; opacity: .6; }
+.project-external a > img[src$='/apple.svg'], .project-external a > img[src$='/googleplay.svg'], .project-technology-list img:is([src$='/apple.svg'],[src$='/nextjs.svg'],[src$='/go.svg'],[src$='/letsencrypt.svg']) { filter: var(--technology-invert, none); }
+.project-external a:hover { transform: translateY(-1px); }
+.project-external a:active { transform: none; }
+.project-detail-heading { margin-bottom: 48px; }
+.project-detail-heading > div { min-width: 0; }
+.project-detail-heading p:last-child { max-width: 680px; line-height: 1.6; }
+.project-detail-section { padding: 55px 0 58px; }
+.project-detail-section:first-of-type { border-top: 1px solid var(--line); }
+.project-detail-section h2 { font-size: clamp(23px, 2.5vw, 27px); line-height: 1.3; margin-bottom: 22px; }
+.project-detail-section > p { max-width: 740px; font-size: 16px; line-height: 1.75; }
+.project-audience { font-size: 15px !important; line-height: 1.7; }
+.project-metrics { gap: 22px 38px; padding-top: 28px; }
+.project-facts { grid-template-columns: repeat(auto-fit,minmax(170px,1fr)); gap: 20px 30px; padding: 28px 0 0; border-bottom: 0; }
+.project-facts dd { line-height: 1.5; font-weight: 650; }
+.detail-feature-list { gap: 0 32px; }
+.detail-feature-list li { padding: 20px 0; }
+.detail-feature-list li strong { font-size: 16px; }
+.detail-feature-list li p { margin-top: 7px; font-size: 15px; line-height: 1.7; }
+.technology-groups { gap: 2px 34px; }
+.technology-groups > div { padding: 18px 0 20px; }
+.technology-groups h3 { font-size: 15px; margin-bottom: 13px; }
+.project-technology-list { display: flex; flex-wrap: wrap; gap: 9px 15px; list-style: none; padding: 0; margin: 0; }
+.project-technology-list li { display: inline-flex; align-items: center; gap: 6px; min-height: 25px; font-size: 14px; line-height: 1.5; color: var(--text); }
+.project-technology-list .technology-logo { width: 17px; height: 17px; flex: 0 0 17px; object-fit: contain; }
+.project-related-links { gap: 0 28px; }
+.project-related-links a { justify-content: flex-start; min-height: 46px; gap: 10px; padding: 8px 2px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; font-size: 14px; font-weight: 600; }
+.project-related-links a img { width: 18px; height: 18px; filter: var(--technology-invert, none); }
+.project-related-links a > svg:last-child { width: 14px; height: 14px; margin-left: auto; opacity: .55; }
+.project-related-links a:hover { background: var(--surface2); border-color: var(--line); }
+.project-pagination { margin-top: 60px; }
+@media (max-width: 700px) {
+  .project-detail-main { padding-top: 16px; }
+  .project-detail-main .project-external { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); margin-bottom: 36px; }
+  .project-external a:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .project-detail-heading { margin-bottom: 36px; }
+  .project-detail-section { padding: 40px 0 44px; }
+  .project-detail-section > p { font-size: 16px; }
+  .detail-feature-list, .technology-groups, .project-related-links { grid-template-columns: 1fr; }
+  .project-facts { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (prefers-reduced-motion: reduce) { .project-external a { transition: none; } }

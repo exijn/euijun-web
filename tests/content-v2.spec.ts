@@ -119,6 +119,30 @@ test('localized detail routes and static assets work directly', async ({ page, r
   expect((await request.get('/projects/unknown')).status()).toBe(404)
 })
 
+test('project detail reading order, current links, and local technology marks', async ({ page }) => {
+  for (const slug of slugs) {
+    await page.goto(`/projects/${slug}`)
+    const order = await page.locator('.project-detail-main').evaluate((main) => [...main.children].slice(0, 3).map((node) => node.className))
+    expect(order[0]).toContain('project-mockup-frame')
+    expect(order[1]).toContain('project-external')
+    expect(order[2]).toContain('project-detail-heading')
+    await expect(page.locator('.project-detail-section h2').first()).toHaveText('서비스 소개')
+    await expect(page.locator('.project-detail-section h2').last()).toHaveText(slug === 'gsmsv' ? 'V2 개발 저장소' : '현재 관련 저장소')
+    expect(await page.locator('.project-technology-list li').count()).toBeGreaterThan(0)
+    expect(await page.locator('.project-related-links a[href*="washer-rho.vercel.app"], .project-related-links a[href*="GSMC-server-V3"]').count()).toBe(0)
+    const iconPaths = await page.locator('.project-technology-list img, .project-external img').evaluateAll((images) => images.map((item) => (item as HTMLImageElement).getAttribute('src')))
+    expect(iconPaths.every((url) => url?.startsWith('/'))).toBe(true)
+  }
+  await page.goto('/projects/washer')
+  await expect(page.locator('.project-external a')).toHaveCount(3)
+  await expect(page.locator('.project-external a').first()).toHaveAttribute('href', 'https://www.washer-gsm.com/')
+  await page.goto('/projects/goms')
+  await expect(page.locator('.project-related-links a[href="https://github.com/team-haribo/GOMS-Bot-V1"]')).toBeVisible()
+  await page.goto('/projects/gsmsv')
+  await expect(page.locator('.project-detail-section').filter({ has: page.getByRole('heading', { name: '주요 기능' }) })).toContainText('현재 운영 중인 V1')
+  await expect(page.locator('.project-detail-section').filter({ has: page.getByRole('heading', { name: 'V2 개발 기술' }) })).toBeVisible()
+})
+
 test('language, theme, toc, and reduced motion remain accessible', async ({ page }) => {
   await page.goto('/projects/goms')
   await page.getByRole('button', { name: 'EN', exact: true }).click()
