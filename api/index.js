@@ -660,6 +660,7 @@ var portfolioUrl = z.string().max(500).refine((value) => !value || /^https:\/\/[
 var projectSchema = z.object({
 	...base,
 	name: required(60),
+	nameEn: text(60).optional(),
 	headline: required(150),
 	team: text(60),
 	role: required(150),
@@ -926,6 +927,9 @@ var contentSchema = z.object({
 		year: z.number().int().min(2e3).max(2100),
 		role: required(150),
 		roleEn: required(150),
+		venue: text(150).optional(),
+		venueEn: text(150).optional(),
+		project: id.optional(),
 		image: eventImage.optional(),
 		imageAlt: text(200).optional(),
 		imageAltEn: text(200).optional(),
@@ -942,6 +946,12 @@ var contentSchema = z.object({
 			featured: z.boolean()
 		}).strict()])).min(1).max(30)
 	}).strict()).max(20).optional(),
+	homepageUses: z.array(z.object({
+		...base,
+		name: required(100),
+		nameEn: required(100),
+		itemIds: z.array(id).min(1).max(10)
+	}).strict()).max(10).optional(),
 	writing: z.array(z.object({
 		...base,
 		title: required(180),
@@ -990,7 +1000,8 @@ var contentSchema = z.object({
 		[["events"], content.events ?? []],
 		[["uses"], content.uses ?? []],
 		[["about", "identity"], content.about?.identity ?? []],
-		[["about", "leadership"], content.about?.leadership ?? []]
+		[["about", "leadership"], content.about?.leadership ?? []],
+		[["homepageUses"], content.homepageUses ?? []]
 	]) {
 		const ids = /* @__PURE__ */ new Set();
 		items.forEach((item, index) => {
@@ -1049,6 +1060,32 @@ var contentSchema = z.object({
 				message: "기술 ID가 중복되었습니다."
 			});
 			ids.add(item.id);
+		});
+	});
+	content.events?.forEach((event, eventIndex) => {
+		if (event.project && !content.projects.some((item) => item.id === event.project)) ctx.addIssue({
+			code: "custom",
+			path: [
+				"events",
+				eventIndex,
+				"project"
+			],
+			message: "연결된 프로젝트 ID를 찾을 수 없습니다."
+		});
+	});
+	const allTechnologyIds = new Set((content.uses ?? []).flatMap((group) => group.items).map((item) => typeof item === "string" ? null : item.id).filter((value) => value !== null));
+	content.homepageUses?.forEach((group, groupIndex) => {
+		group.itemIds.forEach((itemId, itemIndex) => {
+			if (!allTechnologyIds.has(itemId)) ctx.addIssue({
+				code: "custom",
+				path: [
+					"homepageUses",
+					groupIndex,
+					"itemIds",
+					itemIndex
+				],
+				message: "전체 기술 목록에 없는 ID입니다."
+			});
 		});
 	});
 	content.projects.forEach((project, projectIndex) => {
@@ -1634,8 +1671,16 @@ function createHandler({ config, root = process.cwd(), fetcher = fetch, blobToke
 					if (!contentSchema.parse(JSON.parse(await readFile(resolve(root, "content/site.json"), "utf8"))).projects.some((item) => item.slug === detail[1] && item.detailEnabled && item.published)) throw new HttpError(404, "NOT_FOUND", "Not found");
 					return await serve(res, "dist", `/${path.startsWith("/en/") ? "en/" : ""}projects/${detail[1]}/index.html`, req.method === "HEAD");
 				}
-				if (!/^\/(?:$|en\/?$|index\.html$|favicon\.(?:svg|ico)$|favicon-(?:16x16|32x32)\.png$|apple-touch-icon\.png$|portfolio\/portfolio\.pdf$|robots\.txt$|sitemap\.xml$|assets\/[a-zA-Z0-9_.-]+$|icons\/[a-zA-Z0-9_.-]+\.svg$|images\/[a-zA-Z0-9/_.-]+$|fonts\/[a-zA-Z0-9/_.-]+$)/.test(path) || path.includes("..") || path.includes("\\")) throw new HttpError(404, "NOT_FOUND", "Not found");
-				return await serve(res, "dist", path === "/" ? "/index.html" : path === "/en" || path === "/en/" ? "/en/index.html" : path, req.method === "HEAD");
+				if (!/^\/(?:$|en\/?$|uses\/?$|en\/uses\/?$|index\.html$|favicon\.(?:svg|ico)$|favicon-(?:16x16|32x32)\.png$|apple-touch-icon\.png$|portfolio\/portfolio\.pdf$|robots\.txt$|sitemap\.xml$|assets\/[a-zA-Z0-9_.-]+$|icons\/[a-zA-Z0-9_.-]+\.svg$|images\/[a-zA-Z0-9/_.-]+$|fonts\/[a-zA-Z0-9/_.-]+$)/.test(path) || path.includes("..") || path.includes("\\")) throw new HttpError(404, "NOT_FOUND", "Not found");
+				return await serve(res, "dist", {
+					"/": "/index.html",
+					"/en": "/en/index.html",
+					"/en/": "/en/index.html",
+					"/uses": "/uses/index.html",
+					"/uses/": "/uses/index.html",
+					"/en/uses": "/en/uses/index.html",
+					"/en/uses/": "/en/uses/index.html"
+				}[path] ?? path, req.method === "HEAD");
 			}
 			res.setHeader("Cache-Control", "private, no-store, max-age=0");
 			res.setHeader("Vary", "Cookie");

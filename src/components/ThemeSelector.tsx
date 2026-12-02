@@ -6,7 +6,7 @@ export type ThemeChoice = 'system' | 'light' | 'dark'
 const choices: { value: ThemeChoice; icon: IconName; ko: string; en: string }[] = [
   { value: 'system', icon: 'monitor', ko: '시스템', en: 'System' },
   { value: 'light', icon: 'sun', ko: '라이트', en: 'Light' },
-  { value: 'dark', icon: 'moon', ko: '다크', en: 'Dark' },
+  { value: 'dark', icon: 'moonStar', ko: '다크', en: 'Dark' },
 ]
 
 export function ThemeSelector({ value, onChange, language }: { value: ThemeChoice; onChange: (theme: ThemeChoice) => void; language: 'ko' | 'en' }) {

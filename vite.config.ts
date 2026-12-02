@@ -15,6 +15,12 @@ for (const project of detailProjects) for (const language of ['ko', 'en']) {
   copyFileSync(resolve(language === 'en' ? 'en/index.html' : 'index.html'), path)
   inputs[`${language}-${project.slug}`] = path
 }
+for (const language of ['ko', 'en']) {
+  const path = resolve(language === 'en' ? 'en/uses/index.html' : 'uses/index.html')
+  mkdirSync(dirname(path), { recursive: true })
+  copyFileSync(resolve(language === 'en' ? 'en/index.html' : 'index.html'), path)
+  inputs[`${language}-uses`] = path
+}
 
 export default defineConfig({ build: { rollupOptions: { input: inputs } }, plugins: [react(), {
   name: 'site-content',
@@ -32,13 +38,14 @@ export default defineConfig({ build: { rollupOptions: { input: inputs } }, plugi
     const { profile } = siteContent
     const slug = context.path.match(/\/projects\/([a-z0-9-]+)/)?.[1]
     const project = slug && detailProjects.find((item) => item.slug === slug)
-    return renderMetadata(html, profile, context.path.startsWith('/en') ? 'en' : 'ko', project || undefined)
+    const page = /\/uses\/?(?:index\.html)?$/.test(context.path) ? 'uses' as const : undefined
+    return renderMetadata(html, profile, context.path.startsWith('/en') ? 'en' : 'ko', project || undefined, page)
   },
   generateBundle() {
     const { profile } = contentSchema.parse(JSON.parse(readFileSync('content/site.json', 'utf8')))
     const origin = new URL(profile.website).origin
     this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n` })
-    const paths = ['/', '/en', ...detailProjects.flatMap((item) => [`/projects/${item.slug}`, `/en/projects/${item.slug}`])]
+    const paths = ['/', '/en', '/uses', '/en/uses', ...detailProjects.flatMap((item) => [`/projects/${item.slug}`, `/en/projects/${item.slug}`])]
     this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map((path) => `<url><loc>${origin}${path}</loc></url>`).join('')}</urlset>` })
   },
 }] })

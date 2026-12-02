@@ -673,6 +673,14 @@
           "label": "이전 iOS 웹 저장소",
           "labelEn": "Earlier iOS web repository",
           "url": "https://github.com/team-washer/Washer-iOS-Web"
+        },
+        {
+          "id": "washer-web",
+          "published": true,
+          "type": "website",
+          "label": "웹 서비스",
+          "labelEn": "Website",
+          "url": "https://www.washer-gsm.com/"
         }
       ],
       "media": [],
@@ -1865,7 +1873,7 @@
     {
       "id": "gami",
       "published": true,
-      "name": "GAMI (개미)",
+      "name": "GAMI",
       "headline": "전공 고민 및 멘토링 지원 서비스",
       "headlineEn": "A service for subject choices and mentoring",
       "team": "",
@@ -1889,7 +1897,7 @@
     {
       "id": "damapan",
       "published": true,
-      "name": "Damapan",
+      "name": "다마판",
       "headline": "웹 기반 멀티플레이어 당구 게임",
       "headlineEn": "A web-based multiplayer billiards game",
       "team": "",
@@ -1906,9 +1914,20 @@
       "note": "",
       "image": "",
       "imageAlt": "",
-      "github": "",
+      "github": "https://github.com/exijn/damapan",
       "screenshots": [],
-      "documents": []
+      "documents": [],
+      "nameEn": "Damapan",
+      "links": [
+        {
+          "id": "damapan-web",
+          "published": true,
+          "type": "website",
+          "label": "웹 서비스",
+          "labelEn": "Web service",
+          "url": "https://damapan.exijn.com/"
+        }
+      ]
     },
     {
       "id": "focusguard",
@@ -1932,7 +1951,17 @@
       "imageAlt": "",
       "github": "https://github.com/exijn/focus-guard",
       "screenshots": [],
-      "documents": []
+      "documents": [],
+      "links": [
+        {
+          "id": "focusguard-store",
+          "published": true,
+          "type": "website",
+          "label": "Chrome 웹 스토어",
+          "labelEn": "Chrome Web Store",
+          "url": "https://chromewebstore.google.com/detail/focusguard/bfkbebelhflgijlimkoijlccnbaeocki"
+        }
+      ]
     },
     {
       "id": "metamong",
@@ -2309,24 +2338,24 @@
       "published": true,
       "title": "서비스 개발 및 운영",
       "titleEn": "Service development and operations",
-      "description": "교내외 서비스 개발 및 유지보수에 참여하고 있습니다.",
-      "descriptionEn": "I help build and maintain services in and beyond school."
+      "description": "맡고 있는 서비스의 기능 개선과 운영 이슈 대응을 이어가고 있습니다.",
+      "descriptionEn": "Continuing to improve features and respond to operational issues for the services I run."
     },
     {
       "id": "council",
       "published": true,
       "title": "학생 자치회",
       "titleEn": "Student council",
-      "description": "광주소프트웨어마이스터고등학교 제9대 전교 학생회장으로 학생 자치회를 이끌고 있습니다.",
-      "descriptionEn": "I lead the student council as the ninth student body president at Gwangju Software Meister High School."
+      "description": "제9대 학생 자치회장으로 이번 학기 자치회 활동을 운영하고 있습니다.",
+      "descriptionEn": "Running this semester's student council activities as the ninth student council president."
     },
     {
       "id": "oss",
       "published": true,
       "title": "오픈소스 활동",
       "titleEn": "Open source",
-      "description": "외부 오픈소스 프로젝트에 기여하고, 개발에 필요한 오픈소스 도구를 직접 만들고 있습니다.",
-      "descriptionEn": "I contribute to external open source projects and build tools that support development."
+      "description": "외부 프로젝트의 이슈와 PR을 살펴보며 기여할 부분을 찾고 있습니다.",
+      "descriptionEn": "Looking through issues and PRs on external projects to find ways to contribute."
     },
     {
       "id": "career",
@@ -2398,63 +2427,47 @@
   "about": {
     "heading": "만들고, 운영하며, 함께 성장합니다.",
     "headingEn": "Building, running, and growing together.",
-    "introduction": "백엔드 개발을 중심으로 실제 사용되는 서비스를 만들고 있습니다. 서비스 운영과 제품 기획에도 관심이 있으며, 팀과 함께 문제를 해결하는 과정을 중요하게 생각합니다.",
-    "introductionEn": "I build services people use, with a focus on backend development. I am also interested in operating services and shaping products, and I value solving problems with a team.",
+    "introduction": "백엔드 개발을 중심으로 실제 사용되는 서비스를 만들고 있습니다. 개발부터 배포와 운영까지 경험하며, 팀과 함께 문제를 해결하고 더 나은 서비스를 만드는 과정에 관심이 있습니다.",
+    "introductionEn": "I build services centered on backend development that are actually used. I've experienced the full process from development to deployment and operation, and I care about solving problems together with a team to build better services.",
     "identity": [
       {
-        "id": "development",
+        "id": "development-operations",
         "published": true,
-        "title": "서비스 개발",
-        "titleEn": "Development",
-        "description": "필요한 서비스를 만듭니다.",
-        "descriptionEn": "I build services people need.",
-        "icon": "code"
-      },
-      {
-        "id": "operations",
-        "published": true,
-        "title": "서비스 운영",
-        "titleEn": "Operations",
-        "description": "개발 이후의 운영도 고민합니다.",
-        "descriptionEn": "I care about what happens after launch.",
+        "title": "서비스 개발 및 운영",
+        "titleEn": "Service Development & Operations",
+        "description": "실제 사용자를 위한 서비스 개발과 안정적인 운영",
+        "descriptionEn": "Building services for real users and operating them reliably",
         "icon": "server"
       },
       {
-        "id": "collaboration",
+        "id": "leadership",
         "published": true,
-        "title": "팀과 협업",
-        "titleEn": "Collaboration",
-        "description": "팀과 함께 성장합니다.",
-        "descriptionEn": "I grow through working with others.",
+        "title": "프로젝트 리더십",
+        "titleEn": "Project Leadership",
+        "description": "팀의 방향 설정과 개발 과정 조율",
+        "descriptionEn": "Setting direction and coordinating the development process with the team",
+        "icon": "branch"
+      },
+      {
+        "id": "open-source",
+        "published": true,
+        "title": "오픈소스 활동",
+        "titleEn": "Open Source",
+        "description": "외부 오픈소스 프로젝트 기여와 개발 도구 제작",
+        "descriptionEn": "Contributing to external open-source projects and building developer tools",
+        "icon": "gitPullRequest"
+      },
+      {
+        "id": "student-council",
+        "published": true,
+        "title": "학생 자치",
+        "titleEn": "Student Leadership",
+        "description": "제9대 전교 학생회장으로 학생 자치회 운영",
+        "descriptionEn": "Leading the student council as the ninth student body president",
         "icon": "people"
       }
     ],
-    "leadership": [
-      {
-        "id": "management",
-        "published": true,
-        "title": "프로젝트 관리",
-        "titleEn": "Project management",
-        "description": "프로젝트 요구사항 및 일정, 팀 협업 관리",
-        "descriptionEn": "Coordinating requirements, schedules, and teamwork."
-      },
-      {
-        "id": "team",
-        "published": true,
-        "title": "팀 리더십",
-        "titleEn": "Team leadership",
-        "description": "동아리 운영 및 후배 온보딩",
-        "descriptionEn": "Running a club and welcoming younger developers."
-      },
-      {
-        "id": "council",
-        "published": true,
-        "title": "학생 자치",
-        "titleEn": "Student leadership",
-        "description": "학생 자치회 운영 및 학생 의견 수렴",
-        "descriptionEn": "Leading student council work and listening to students."
-      }
-    ]
+    "leadership": []
   },
   "events": [
     {
@@ -2466,7 +2479,11 @@
       "description": "전국 5개 소프트웨어마이스터고 연합 해커톤 참가",
       "descriptionEn": "Joined a hackathon with five software meister high schools",
       "role": "참가",
-      "roleEn": "Participant"
+      "roleEn": "Participant",
+      "venue": "여수 히든베이호텔",
+      "venueEn": "Hidden Bay Hotel, Yeosu",
+      "project": "trace",
+      "url": "https://github.com/9-jodae/Trace-Server"
     },
     {
       "id": "future-education",
@@ -2477,7 +2494,10 @@
       "description": "부스 운영",
       "descriptionEn": "Operated a booth",
       "role": "부스 운영",
-      "roleEn": "Booth operator"
+      "roleEn": "Booth operator",
+      "venue": "광주 AI교육원",
+      "venueEn": "Gwangju AI Education Center",
+      "project": "poppy"
     },
     {
       "id": "softwave",
@@ -2488,7 +2508,10 @@
       "description": "부스 운영",
       "descriptionEn": "Operated a booth",
       "role": "부스 운영",
-      "roleEn": "Booth operator"
+      "roleEn": "Booth operator",
+      "venue": "서울 코엑스 A홀",
+      "venueEn": "COEX Hall A, Seoul",
+      "project": "goms"
     },
     {
       "id": "vocational",
@@ -2496,10 +2519,12 @@
       "year": 2025,
       "title": "광주 직업교육박람회",
       "titleEn": "Gwangju Vocational Education Expo",
-      "description": "부스 운영",
-      "descriptionEn": "Operated a booth",
-      "role": "부스 운영",
-      "roleEn": "Booth operator"
+      "description": "행사 운영 지원",
+      "descriptionEn": "Supported event operations",
+      "role": "운영 도우미",
+      "roleEn": "Event assistant",
+      "venue": "광주여대 시립유니버시아드체육관",
+      "venueEn": "Gwangju Universiade Gymnasium, Gwangju Women's University"
     },
     {
       "id": "aisw",
@@ -2507,10 +2532,12 @@
       "year": 2025,
       "title": "AI·SW체험축전",
       "titleEn": "AI & Software Experience Festival",
-      "description": "부스 운영",
-      "descriptionEn": "Operated a booth",
-      "role": "부스 운영",
-      "roleEn": "Booth operator"
+      "description": "행사 운영 지원",
+      "descriptionEn": "Supported event operations",
+      "role": "운영 도우미",
+      "roleEn": "Event assistant",
+      "venue": "광주 김대중컨벤션센터",
+      "venueEn": "Kimdaejung Convention Center, Gwangju"
     },
     {
       "id": "ai-tech-plus-2025",
@@ -2518,10 +2545,13 @@
       "year": 2025,
       "title": "AI TECH+ 2025",
       "titleEn": "AI TECH+ 2025",
-      "description": "광주 김대중컨벤션센터 부스 운영",
-      "descriptionEn": "Operated a booth at Kimdaejung Convention Center, Gwangju",
+      "description": "부스 운영",
+      "descriptionEn": "Operated a booth",
       "role": "부스 운영",
-      "roleEn": "Booth operator"
+      "roleEn": "Booth operator",
+      "venue": "광주 김대중컨벤션센터",
+      "venueEn": "Kimdaejung Convention Center, Gwangju",
+      "project": "gsmc"
     }
   ],
   "uses": [
@@ -3264,6 +3294,81 @@
           "icon": "semantic:activity",
           "featured": true
         }
+      ]
+    }
+  ],
+  "homepageUses": [
+    {
+      "id": "home-backend",
+      "published": true,
+      "name": "백엔드 개발",
+      "nameEn": "Backend Engineering",
+      "itemIds": [
+        "kotlin",
+        "java",
+        "spring-boot",
+        "spring-security",
+        "spring-data-jpa"
+      ]
+    },
+    {
+      "id": "home-database",
+      "published": true,
+      "name": "데이터베이스",
+      "nameEn": "Database & Cache",
+      "itemIds": [
+        "mysql",
+        "postgresql",
+        "redis"
+      ]
+    },
+    {
+      "id": "home-infra",
+      "published": true,
+      "name": "인프라 및 서비스 운영",
+      "nameEn": "Infrastructure & Operations",
+      "itemIds": [
+        "docker",
+        "nginx",
+        "github-actions",
+        "prometheus",
+        "grafana"
+      ]
+    },
+    {
+      "id": "home-api",
+      "published": true,
+      "name": "API 설계 및 품질 관리",
+      "nameEn": "API & Quality Engineering",
+      "itemIds": [
+        "graphql",
+        "openapi",
+        "junit-5",
+        "testcontainers"
+      ]
+    },
+    {
+      "id": "home-dev",
+      "published": true,
+      "name": "개발 및 자동화",
+      "nameEn": "Development & Automation",
+      "itemIds": [
+        "gradle",
+        "intellij-idea",
+        "openai-codex",
+        "claude-code"
+      ]
+    },
+    {
+      "id": "home-pm",
+      "published": true,
+      "name": "프로젝트 관리 및 협업",
+      "nameEn": "Project Management & Collaboration",
+      "itemIds": [
+        "github-issues",
+        "notion",
+        "figma",
+        "slack"
       ]
     }
   ]

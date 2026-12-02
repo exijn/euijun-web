@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import sharp from 'sharp'
@@ -17,13 +18,17 @@ test('approved main project roles, statuses, and side-project selection remain i
     ['Poppy', '팀 리더 · 백엔드 파트 리더', '운영 중'],
   ])
   assert.deepEqual(content.projects.filter((item) => item.category === 'side' && item.published).map((item) => item.name), [
-    'Inryeok Bot', 'Trace', 'GAMI (개미)', 'Damapan', 'FocusGuard', 'Metamong Bot', 'HCBC', 'GOMS Discord Bot', 'euijun-web',
+    'Inryeok Bot', 'Trace', 'GAMI', '다마판', 'FocusGuard', 'Metamong Bot', 'HCBC', 'GOMS Discord Bot', 'euijun-web',
   ])
+  const damapan = content.projects.find((item) => item.id === 'damapan')!
+  assert.equal(damapan.nameEn, 'Damapan')
+  const gami = content.projects.find((item) => item.id === 'gami')!
+  assert.equal(gami.nameEn, undefined)
 })
 
 test('Content V2 remains compatible with older version-3 fields', () => {
   const old = structuredClone(original)
-  delete old.about; delete old.events; delete old.uses
+  delete old.about; delete old.events; delete old.uses; delete old.homepageUses
   for (const project of old.projects) {
     for (const key of ['slug','detailEnabled','logo','logoAlt','mockup','mockupAlt','overview','overviewEn','background','backgroundEn','platforms','teamSize','features','links','media'] as const) delete project[key]
   }
@@ -90,4 +95,83 @@ test('real mockups are referenced at their original paths with honest bilingual 
   }
   assert.equal(content.projects.find((item) => item.id === 'gsmsv')?.mockupKind, 'placeholder')
   assert.equal(content.projects.find((item) => item.id === 'poppy')?.mockupKind, 'real')
+})
+
+test('original project logo and mockup bytes are unchanged (owner excluded optimizing these assets)', () => {
+  const expected: Record<string, string> = {
+    'public/images/projects/goms-logo.png': '515119082b6a52a9e8b26c58efe9b78d65f7ee0e3667e6b79ef3e9d5a02b914a',
+    'public/images/projects/goms-mockup.png': '646f244ce636707b6872c19ef85253a48727be659decf9b9259662ce297fb75d',
+    'public/images/projects/gsmc-logo.png': '08bd5fe3c677b3af1a087ed13855cc337932136e45f015d22599f1ac85d14bdb',
+    'public/images/projects/gsmc-mockup.png': '9c8abb5c22e8555fa1e50730954a0fd4dd10333b32c49096bea63207e1243faa',
+    'public/images/projects/gsmsv-logo.png': '78b53284edcb6d57f4f192b2ad1e9bf9ada3718bfa1f87dfc1874ddd0c1424b0',
+    'public/images/projects/gsmsv-mockup.png': '3de4a79bea36b30c417718648534d7f9cda456e3e78cba38bfdbb6f57f730c42',
+    'public/images/projects/poppy-logo.png': '7d72ed2ed97323c457adfa878ceafc67fa3b054623340f557a0329f98d137c59',
+    'public/images/projects/poppy-mockup.png': 'ee34d272a5594dc74f6fcd6d504e463e470307b362650061839a134e41974e9e',
+    'public/images/projects/washer-logo.png': '8b02109e498dded29726adaf6eb4dcc7fe6107e8cfd1488d0a41e3e1fc76f584',
+    'public/images/projects/washer-mockup.png': '7c615649c8e21988f1a77cd633462ef59e0106a874f1c5c9c2d585a9cd2355f5',
+  }
+  for (const [path, hash] of Object.entries(expected)) {
+    const actual = createHash('sha256').update(readFileSync(path)).digest('hex')
+    assert.equal(actual, hash, `${path} bytes changed — original logos and mockups must not be recompressed or resized`)
+  }
+})
+
+test('homepage shows exactly the approved 6 categories and 25 representative technologies', () => {
+  const homepageUses = content.homepageUses ?? []
+  assert.equal(homepageUses.length, 6)
+  const allIds = new Set((content.uses ?? []).flatMap((group) => group.items).map((item) => typeof item === 'string' ? null : item.id).filter((value): value is string => value !== null))
+  let total = 0
+  const seen = new Set<string>()
+  for (const category of homepageUses) {
+    for (const id of category.itemIds) {
+      assert.ok(allIds.has(id), `homepageUses references unknown technology id: ${id}`)
+      assert.ok(!seen.has(id), `homepageUses lists ${id} more than once`)
+      seen.add(id)
+      total += 1
+    }
+  }
+  assert.equal(total, 25)
+  assert.deepEqual(homepageUses.map((item) => item.name), ['백엔드 개발', '데이터베이스', '인프라 및 서비스 운영', 'API 설계 및 품질 관리', '개발 및 자동화', '프로젝트 관리 및 협업'])
+})
+
+test('About communicates the four approved experience areas and Now is worded distinctly', () => {
+  assert.ok(content.about)
+  assert.deepEqual(content.about!.identity.map((item) => item.title), ['서비스 개발 및 운영', '프로젝트 리더십', '오픈소스 활동', '학생 자치'])
+  assert.equal(content.about!.leadership.length, 0)
+  const now = content.now ?? []
+  for (const aboutItem of content.about!.identity) {
+    const nowItem = now.find((item) => item.title === aboutItem.title)
+    if (nowItem) assert.notEqual(nowItem.description, aboutItem.description, `Now and About restate "${aboutItem.title}" with identical wording`)
+  }
+})
+
+test('event roles, venues, and project associations match the approved list; no invented links for assistants', () => {
+  const byId = Object.fromEntries((content.events ?? []).map((item) => [item.id, item]))
+  assert.equal(byId.hackathon.venue, '여수 히든베이호텔')
+  assert.equal(byId.hackathon.project, 'trace')
+  assert.equal(byId.hackathon.url, 'https://github.com/9-jodae/Trace-Server')
+  assert.equal(byId['future-education'].project, 'poppy')
+  assert.equal(byId.softwave.venue, '서울 코엑스 A홀')
+  assert.equal(byId.softwave.project, 'goms')
+  assert.equal(byId['ai-tech-plus-2025'].project, 'gsmc')
+  assert.equal(byId['ai-tech-plus-2025'].venue, '광주 김대중컨벤션센터')
+  assert.equal(byId.vocational.project, undefined)
+  assert.equal(byId.vocational.url, undefined)
+  assert.deepEqual([byId.vocational.role, byId.vocational.roleEn], ['운영 도우미', 'Event assistant'])
+  assert.deepEqual([byId.vocational.description, byId.vocational.descriptionEn], ['행사 운영 지원', 'Supported event operations'])
+  assert.equal(byId.aisw.project, undefined)
+  assert.equal(byId.aisw.url, undefined)
+  assert.deepEqual([byId.aisw.role, byId.aisw.roleEn], ['운영 도우미', 'Event assistant'])
+  assert.deepEqual([byId.aisw.description, byId.aisw.descriptionEn], ['행사 운영 지원', 'Supported event operations'])
+})
+
+test('FocusGuard, Damapan, and Washer carry the approved service and repository links', () => {
+  const focusguard = content.projects.find((item) => item.id === 'focusguard')!
+  assert.equal(focusguard.github, 'https://github.com/exijn/focus-guard')
+  assert.ok(focusguard.links?.some((link) => link.url === 'https://chromewebstore.google.com/detail/focusguard/bfkbebelhflgijlimkoijlccnbaeocki'))
+  const damapan = content.projects.find((item) => item.id === 'damapan')!
+  assert.equal(damapan.github, 'https://github.com/exijn/damapan')
+  assert.ok(damapan.links?.some((link) => link.url === 'https://damapan.exijn.com/'))
+  const washer = content.projects.find((item) => item.id === 'washer')!
+  assert.ok(washer.links?.some((link) => link.url === 'https://www.washer-gsm.com/'))
 })

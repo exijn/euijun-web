@@ -62,8 +62,9 @@ export function createHandler({ config, root = process.cwd(), fetcher = fetch, b
           if (!content.projects.some((item) => item.slug === detail[1] && item.detailEnabled && item.published)) throw new HttpError(404, 'NOT_FOUND', 'Not found')
           return await serve(res, 'dist', `/${path.startsWith('/en/') ? 'en/' : ''}projects/${detail[1]}/index.html`, req.method === 'HEAD')
         }
-        if (!/^\/(?:$|en\/?$|index\.html$|favicon\.(?:svg|ico)$|favicon-(?:16x16|32x32)\.png$|apple-touch-icon\.png$|portfolio\/portfolio\.pdf$|robots\.txt$|sitemap\.xml$|assets\/[a-zA-Z0-9_.-]+$|icons\/[a-zA-Z0-9_.-]+\.svg$|images\/[a-zA-Z0-9/_.-]+$|fonts\/[a-zA-Z0-9/_.-]+$)/.test(path) || path.includes('..') || path.includes('\\')) throw new HttpError(404, 'NOT_FOUND', 'Not found')
-        return await serve(res, 'dist', path === '/' ? '/index.html' : path === '/en' || path === '/en/' ? '/en/index.html' : path, req.method === 'HEAD')
+        if (!/^\/(?:$|en\/?$|uses\/?$|en\/uses\/?$|index\.html$|favicon\.(?:svg|ico)$|favicon-(?:16x16|32x32)\.png$|apple-touch-icon\.png$|portfolio\/portfolio\.pdf$|robots\.txt$|sitemap\.xml$|assets\/[a-zA-Z0-9_.-]+$|icons\/[a-zA-Z0-9_.-]+\.svg$|images\/[a-zA-Z0-9/_.-]+$|fonts\/[a-zA-Z0-9/_.-]+$)/.test(path) || path.includes('..') || path.includes('\\')) throw new HttpError(404, 'NOT_FOUND', 'Not found')
+        const staticIndex: Record<string, string> = { '/': '/index.html', '/en': '/en/index.html', '/en/': '/en/index.html', '/uses': '/uses/index.html', '/uses/': '/uses/index.html', '/en/uses': '/en/uses/index.html', '/en/uses/': '/en/uses/index.html' }
+        return await serve(res, 'dist', staticIndex[path] ?? path, req.method === 'HEAD')
       }
       res.setHeader('Cache-Control', 'private, no-store, max-age=0')
       res.setHeader('Vary', 'Cookie')

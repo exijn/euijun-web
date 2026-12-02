@@ -51,6 +51,26 @@ test('production metadata and sitemap use the configured domain', async () => {
     assert.equal(image.height, 630)
   }
   assert.ok(readFileSync('dist/sitemap.xml', 'utf8').includes(`<loc>${profile.website}/en</loc>`))
+  assert.ok(readFileSync('dist/sitemap.xml', 'utf8').includes(`<loc>${profile.website}/uses</loc>`))
+  assert.ok(readFileSync('dist/sitemap.xml', 'utf8').includes(`<loc>${profile.website}/en/uses</loc>`))
+})
+test('every project page and the full Uses page reference their own lightweight Open Graph image', async () => {
+  const { profile } = contentSchema.parse(JSON.parse(readFileSync('content/site.json', 'utf8')))
+  for (const slug of ['goms', 'washer', 'gsmc', 'gsmsv', 'poppy']) {
+    for (const [dir, suffix] of [['dist/projects', ''], ['dist/en/projects', '-en']] as const) {
+      const html = readFileSync(`${dir}/${slug}/index.html`, 'utf8')
+      assert.ok(html.includes(`property="og:image" content="${profile.website}/images/og-${slug}${suffix}.png"`), `${dir}/${slug} should reference its own OG image`)
+      const bytes = readFileSync(`public/images/og-${slug}${suffix}.png`)
+      const image = await sharp(bytes).metadata()
+      assert.equal(image.width, 1200)
+      assert.equal(image.height, 630)
+      assert.ok(bytes.length < 300 * 1024, `og-${slug}${suffix}.png should stay lightweight`)
+    }
+  }
+  const usesHtml = readFileSync('dist/uses/index.html', 'utf8')
+  assert.ok(usesHtml.includes(`property="og:image" content="${profile.website}/images/og-uses.png"`))
+  const usesEnHtml = readFileSync('dist/en/uses/index.html', 'utf8')
+  assert.ok(usesEnHtml.includes(`property="og:image" content="${profile.website}/images/og-uses-en.png"`))
 })
 test('legacy content remains valid and new public collections filter drafts', () => {
   assert.equal(contentSchema.safeParse(initialContent).success, true)

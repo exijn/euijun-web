@@ -27,7 +27,7 @@ const color = z.string().regex(/^#[0-9a-f]{6}$/i, '색상은 #rrggbb 형식의 1
 const portfolioUrl = z.string().max(500).refine((value) => !value || /^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\/portfolio\/[a-zA-Z0-9/_.-]+\.pdf$/.test(value), 'Vercel Blob의 portfolio/ 경로 PDF 주소만 허용합니다.')
 
 export const projectSchema = z.object({
-  ...base, name: required(60), headline: required(150), team: text(60), role: required(150), status: text(60), color,
+  ...base, name: required(60), nameEn: text(60).optional(), headline: required(150), team: text(60), role: required(150), status: text(60), color,
   category: z.enum(['main', 'side']).optional(), headlineEn: text(150).optional(), roleEn: text(150).optional(),
   slug: id.optional(), detailEnabled: z.boolean().optional(), logo: image.optional(), logoAlt: text(200).optional(), logoAltEn: text(200).optional(), mockup: image.optional(), mockupAlt: text(200).optional(), mockupAltEn: text(200).optional(),
   mockupKind: z.enum(['real', 'placeholder']).optional(), mockupCaption: text(300).optional(), mockupCaptionEn: text(300).optional(),
@@ -101,8 +101,9 @@ export const contentSchema = z.object({
   now: z.array(z.object({ ...base, title: required(150), titleEn: required(150), description: text(400), descriptionEn: text(400) }).strict()).max(8).optional(),
   nowUpdatedAt: z.union([z.literal(''), z.iso.date()]).optional(),
   about: z.object({ heading: required(200), headingEn: required(200), introduction: required(800), introductionEn: required(800), identity: z.array(z.object({ ...base, ...localizedItem, icon: text(50) }).strict()).max(6), leadership: z.array(z.object({ ...base, ...localizedItem }).strict()).max(6) }).strict().optional(),
-  events: z.array(z.object({ ...base, ...localizedItem, year: z.number().int().min(2000).max(2100), role: required(150), roleEn: required(150), image: eventImage.optional(), imageAlt: text(200).optional(), imageAltEn: text(200).optional(), url: link.optional() }).strict()).max(30).optional(),
+  events: z.array(z.object({ ...base, ...localizedItem, year: z.number().int().min(2000).max(2100), role: required(150), roleEn: required(150), venue: text(150).optional(), venueEn: text(150).optional(), project: id.optional(), image: eventImage.optional(), imageAlt: text(200).optional(), imageAltEn: text(200).optional(), url: link.optional() }).strict()).max(30).optional(),
   uses: z.array(z.object({ ...base, name: required(100), nameEn: required(100), items: z.array(z.union([required(80), z.object({ ...base, name: required(80), icon: z.string().refine((value) => Object.hasOwn(technologyIcons, value), '등록된 아이콘을 선택하세요.'), featured: z.boolean() }).strict()])).min(1).max(30) }).strict()).max(20).optional(),
+  homepageUses: z.array(z.object({ ...base, name: required(100), nameEn: required(100), itemIds: z.array(id).min(1).max(10) }).strict()).max(10).optional(),
   writing: z.array(z.object({ ...base, title: required(180), titleEn: required(180), description: text(300), descriptionEn: text(300), publishedAt: z.iso.date(), url: requiredUrl() }).strict()).max(20).optional(),
   interests: z.array(z.object({ ...base, title: required(100), titleEn: required(100), description: text(300), descriptionEn: text(300), icon: text(50).optional() }).strict()).max(12).optional(),
   skills: z.array(z.object({ ...base, name: required(60), items: z.array(required(60)).min(1).max(20) }).strict()).max(8),
@@ -117,6 +118,7 @@ export const contentSchema = z.object({
     [['profile', 'links'], content.profile.links ?? []], [['openSource', 'owned'], content.openSource.owned ?? []],
     [['now'], content.now ?? []], [['writing'], content.writing ?? []], [['interests'], content.interests ?? []], [['events'], content.events ?? []], [['uses'], content.uses ?? []],
     [['about', 'identity'], content.about?.identity ?? []], [['about', 'leadership'], content.about?.leadership ?? []],
+    [['homepageUses'], content.homepageUses ?? []],
   ] as const) {
     const ids = new Set<string>()
     items.forEach((item, index) => {
@@ -136,6 +138,15 @@ export const contentSchema = z.object({
       if (typeof item === 'string') return
       if (ids.has(item.id)) ctx.addIssue({ code: 'custom', path: ['uses', groupIndex, 'items', index, 'id'], message: '기술 ID가 중복되었습니다.' })
       ids.add(item.id)
+    })
+  })
+  content.events?.forEach((event, eventIndex) => {
+    if (event.project && !content.projects.some((item) => item.id === event.project)) ctx.addIssue({ code: 'custom', path: ['events', eventIndex, 'project'], message: '연결된 프로젝트 ID를 찾을 수 없습니다.' })
+  })
+  const allTechnologyIds = new Set((content.uses ?? []).flatMap((group) => group.items).map((item) => typeof item === 'string' ? null : item.id).filter((value): value is string => value !== null))
+  content.homepageUses?.forEach((group, groupIndex) => {
+    group.itemIds.forEach((itemId, itemIndex) => {
+      if (!allTechnologyIds.has(itemId)) ctx.addIssue({ code: 'custom', path: ['homepageUses', groupIndex, 'itemIds', itemIndex], message: '전체 기술 목록에 없는 ID입니다.' })
     })
   })
   content.projects.forEach((project, projectIndex) => {
@@ -190,6 +201,7 @@ export function publicContent(content: SiteContent): SiteContent {
     interests: content.interests?.filter((item) => item.published),
     events: content.events?.filter((item) => item.published),
     uses: content.uses?.filter((item) => item.published).map((group) => ({ ...group, items: group.items.filter((item) => typeof item === 'string' || item.published) })),
+    homepageUses: content.homepageUses?.filter((item) => item.published),
     about: content.about && { ...content.about, identity: content.about.identity.filter((item) => item.published), leadership: content.about.leadership.filter((item) => item.published) },
   }
 }

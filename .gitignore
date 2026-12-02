@@ -12,3 +12,5 @@ playwright-report/
 .env.local
 projects/*/index.html
 en/projects/*/index.html
+uses/index.html
+en/uses/index.html

@@ -8,13 +8,14 @@ import { ThemeSelector } from './components/ThemeSelector'
 import { useLanguageTransition } from './motion/useLanguageTransition'
 import { useAnimatedDisclosure } from './motion/useAnimatedDisclosure'
 import { useHeaderVisibility } from './motion/useHeaderVisibility'
-import technologyIcons from '../content/technology-icons.json' with { type: 'json' }
+import { HomepageTechShowcase } from './components/Technology'
+import { applyTheme } from './motion/applyTheme'
 
 type Language = 'ko' | 'en'
 type Theme = 'light' | 'dark' | 'system'
 const copy = {
-  ko: { skip: '본문으로 바로가기', about: '소개', focus: '관심을 두는 일', now: '요즘', projects: '만든 서비스', side: '작은 프로젝트', journey: '함께한 일', oss: '오픈소스', writing: '글', interests: '관심사', events: '행사와 커뮤니티', uses: '사용하는 개발 환경 및 도구', toc: '목차', connect: '연락하기', menu: '메뉴', close: '메뉴 닫기', portfolio: '포트폴리오', portfolioPreparing: '준비 중', portfolioView: 'PDF 보기', portfolioDownload: 'PDF 다운로드', portfolioUpdated: '최근 수정', socialHeading: '연결', emailSend: '이메일 보내기', koreanPdf: '한국어 PDF', open: '열기', repository: '저장소', links: '바로가기', owned: '직접 만든 도구', contributed: '기여한 프로젝트', contact: '연락과 공유', email: '이메일 복사', saved: '이메일을 복사했습니다.', discordCopied: 'Discord 사용자명을 복사했습니다.', copyFailed: '복사하지 못했습니다. 이메일 링크를 사용해 주세요.', save: '연락처 저장', share: '프로필 공유', shared: '공유했습니다.', linkCopied: '프로필 링크를 복사했습니다.', shareFailed: '공유하지 못했습니다. 주소를 직접 복사해 주세요.', theme: '화면 테마', system: '시스템', light: '라이트', dark: '다크', top: '맨 위로', updated: '업데이트', role: '역할', status: '상태', more: '상세 보기', school: '재학', getInTouch: '프로젝트나 오픈소스 이야기를 나누고 싶다면 연락 주세요.' },
-  en: { skip: 'Skip to content', about: 'About', focus: 'What I focus on', now: 'Now', projects: 'Services', side: 'Side projects', journey: 'Along the way', oss: 'Open source', writing: 'Writing', interests: 'Interests', events: 'Events & Community', uses: 'Things I use', toc: 'Contents', connect: 'Connect', menu: 'Menu', close: 'Close menu', portfolio: 'Portfolio', portfolioPreparing: 'Coming soon', portfolioView: 'View PDF', portfolioDownload: 'Download PDF', portfolioUpdated: 'Updated', socialHeading: 'Find me', emailSend: 'Send email', koreanPdf: 'Korean PDF', open: 'Open', repository: 'Repository', links: 'Links', owned: 'A tool I built', contributed: 'Contributions', contact: 'Contact and share', email: 'Copy email', saved: 'Email copied.', discordCopied: 'Discord username copied.', copyFailed: 'Could not copy. Please use the email link.', save: 'Save contact', share: 'Share profile', shared: 'Profile shared.', linkCopied: 'Profile link copied.', shareFailed: 'Could not share. Please copy the URL directly.', theme: 'Theme', system: 'System', light: 'Light', dark: 'Dark', top: 'Back to top', updated: 'Updated', role: 'Role', status: 'Status', more: 'View project', school: 'Student', getInTouch: 'Get in touch about projects or open source.' },
+  ko: { skip: '본문으로 바로가기', about: '소개', focus: '관심을 두는 일', now: '요즘', projects: '만든 서비스', side: '작은 프로젝트', journey: '함께한 일', oss: '오픈소스', writing: '글', interests: '관심사', events: '행사와 커뮤니티', uses: '사용하는 개발 환경 및 도구', usesAll: '전체 기술 및 개발 도구 보기', toc: '목차', connect: '연락하기', menu: '메뉴', close: '메뉴 닫기', portfolio: '포트폴리오', portfolioPreparing: '준비 중', portfolioView: 'PDF 보기', portfolioDownload: 'PDF 다운로드', portfolioUpdated: '최근 수정', socialHeading: '연결', emailSend: '이메일 보내기', koreanPdf: '한국어 PDF', open: '열기', repository: '저장소', links: '바로가기', owned: '직접 만든 도구', contributed: '기여한 프로젝트', contact: '연락과 공유', email: '이메일 복사', saved: '이메일을 복사했습니다.', discordCopied: 'Discord 사용자명을 복사했습니다.', copyFailed: '복사하지 못했습니다. 이메일 링크를 사용해 주세요.', save: '연락처 저장', share: '프로필 공유', shared: '공유했습니다.', linkCopied: '프로필 링크를 복사했습니다.', shareFailed: '공유하지 못했습니다. 주소를 직접 복사해 주세요.', theme: '화면 테마', system: '시스템', light: '라이트', dark: '다크', top: '맨 위로', updated: '업데이트', role: '역할', status: '상태', more: '상세 보기', school: '재학', getInTouch: '프로젝트나 오픈소스 이야기를 나누고 싶다면 연락 주세요.' },
+  en: { skip: 'Skip to content', about: 'About', focus: 'What I focus on', now: 'Now', projects: 'Services', side: 'Side projects', journey: 'Along the way', oss: 'Open source', writing: 'Writing', interests: 'Interests', events: 'Events & Community', uses: 'Things I use', usesAll: 'View all technologies and tools', toc: 'Contents', connect: 'Connect', menu: 'Menu', close: 'Close menu', portfolio: 'Portfolio', portfolioPreparing: 'Coming soon', portfolioView: 'View PDF', portfolioDownload: 'Download PDF', portfolioUpdated: 'Updated', socialHeading: 'Find me', emailSend: 'Send email', koreanPdf: 'Korean PDF', open: 'Open', repository: 'Repository', links: 'Links', owned: 'A tool I built', contributed: 'Contributions', contact: 'Contact and share', email: 'Copy email', saved: 'Email copied.', discordCopied: 'Discord username copied.', copyFailed: 'Could not copy. Please use the email link.', save: 'Save contact', share: 'Share profile', shared: 'Profile shared.', linkCopied: 'Profile link copied.', shareFailed: 'Could not share. Please copy the URL directly.', theme: 'Theme', system: 'System', light: 'Light', dark: 'Dark', top: 'Back to top', updated: 'Updated', role: 'Role', status: 'Status', more: 'View project', school: 'Student', getInTouch: 'Get in touch about projects or open source.' },
 } as const
 
 function useLanguage(forced?: Language) {
@@ -42,23 +43,25 @@ function useTheme(forced?: Theme) {
     if (forced) return forced
     try { const saved = localStorage.getItem('profile-theme'); return saved === 'light' || saved === 'dark' ? saved : 'system' } catch { return 'system' }
   })
+  const mounted = useRef(false)
   useEffect(() => {
     const next = forced ?? theme
-    const media = matchMedia('(prefers-color-scheme: dark)')
-    const sync = () => {
-      document.documentElement.dataset.theme = next
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'dark' || (next === 'system' && media.matches) ? '#17181b' : '#edeef0')
-    }
-    sync()
-    media.addEventListener('change', sync)
+    applyTheme(next, { animate: mounted.current })
+    mounted.current = true
     if (!forced) { try { localStorage.setItem('profile-theme', next) } catch { /* Keep the current page usable. */ } }
+  }, [theme, forced])
+  useEffect(() => {
+    if ((forced ?? theme) !== 'system') return
+    const media = matchMedia('(prefers-color-scheme: dark)')
+    const sync = () => applyTheme('system', { animate: false })
+    media.addEventListener('change', sync)
     return () => media.removeEventListener('change', sync)
   }, [theme, forced])
   return [theme, setTheme] as const
 }
 
 function localized(ko: string, en: string | undefined, language: Language) { return language === 'en' && en ? en : ko }
-function profileIcon(name: string | undefined): IconName { return (['code','server','people','layers','branch','terminal','spark'] as string[]).includes(name ?? '') ? name as IconName : 'spark' }
+function profileIcon(name: string | undefined): IconName { return (['code','server','people','layers','branch','terminal','spark','gitPullRequest'] as string[]).includes(name ?? '') ? name as IconName : 'spark' }
 function Outbound({ href, children, className = '' }: { href: string; children: React.ReactNode; className?: string }) { return <a className={className} href={href} target="_blank" rel="noopener noreferrer">{children}<span className="out-arrow" aria-hidden="true">↗</span></a> }
 function SectionHeading({ id, icon, children }: { id: string; icon: IconName; children: React.ReactNode }) { return <h2 id={id} className="section-title"><Icon name={icon} /><span data-lang-text>{children}</span></h2> }
 
@@ -114,7 +117,9 @@ export function Site({ content, preview = false, previewLanguage, previewTheme }
   const now = publicData.now ?? []
   const interests = publicData.interests ?? []
   const events = publicData.events ?? []
+  const projectById = useMemo(() => new Map(publicData.projects.map((item) => [item.id, item])), [publicData.projects])
   const uses = publicData.uses ?? []
+  const homepageUses = publicData.homepageUses ?? []
   const owned = publicData.openSource.owned ?? []
   const representative = publicData.openSource.representativeIds ?? []
   const contributions = representative.map((id) => publicData.openSource.contributions.find((item) => item.id === id && item.status === 'merged')).filter((item) => item !== undefined)
@@ -122,16 +127,20 @@ export function Site({ content, preview = false, previewLanguage, previewTheme }
   const portfolio = profile.portfolio
   const portfolioVisible = portfolioStatus(portfolio) !== 'hidden'
   const portfolioUrl = portfolioDocumentUrl(portfolio)
-  const nav = useMemo(() => [{ id: 'top', label: language === 'ko' ? '프로필' : 'Profile' }, { id: 'about', label: t.about }, ...(portfolioVisible ? [{ id: 'portfolio', label: t.portfolio }] : []), ...(now.length ? [{ id: 'now', label: t.now }] : []), ...(main.length ? [{ id: 'projects', label: t.projects }] : []), ...(activities.length ? [{ id: 'journey', label: t.journey }] : []), ...(side.length ? [{ id: 'side', label: t.side }] : []), ...(owned.length || contributions.length ? [{ id: 'oss', label: t.oss }] : []), ...(events.length ? [{ id: 'events', label: t.events }] : []), ...(interests.length ? [{ id: 'interests', label: t.interests }] : []), ...(uses.length ? [{ id: 'uses', label: t.uses }] : []), { id: 'connect', label: t.connect }], [language, t, portfolioVisible, now.length, main.length, activities.length, side.length, owned.length, contributions.length, events.length, interests.length, uses.length])
+  const nav = useMemo(() => [{ id: 'top', label: language === 'ko' ? '프로필' : 'Profile' }, { id: 'about', label: t.about }, ...(portfolioVisible ? [{ id: 'portfolio', label: t.portfolio }] : []), ...(now.length ? [{ id: 'now', label: t.now }] : []), ...(main.length ? [{ id: 'projects', label: t.projects }] : []), ...(activities.length ? [{ id: 'journey', label: t.journey }] : []), ...(side.length ? [{ id: 'side', label: t.side }] : []), ...(owned.length || contributions.length ? [{ id: 'oss', label: t.oss }] : []), ...(events.length ? [{ id: 'events', label: t.events }] : []), ...(interests.length ? [{ id: 'interests', label: t.interests }] : []), ...(homepageUses.length ? [{ id: 'uses', label: t.uses }] : []), { id: 'connect', label: t.connect }], [language, t, portfolioVisible, now.length, main.length, activities.length, side.length, owned.length, contributions.length, events.length, interests.length, homepageUses.length])
   useEffect(() => {
     if (preview || !location.hash) return
+    // A programmatic jump to any hash target (not just #top) must not read as a user scrolling down.
+    suspendHeaderScroll(true)
+    showHeader()
     const frame = requestAnimationFrame(() => {
       const target = document.getElementById(decodeURIComponent(location.hash.slice(1)))
-      if (location.hash === '#top') { scrollTo({ top: 0, behavior: 'instant' }); showHeader() }
+      if (location.hash === '#top') scrollTo({ top: 0, behavior: 'instant' })
       else if (target && scrollY < 24) target.scrollIntoView({ block: 'start', behavior: 'instant' })
+      requestAnimationFrame(() => suspendHeaderScroll(false))
     })
     return () => cancelAnimationFrame(frame)
-  }, [preview, showHeader])
+  }, [preview, showHeader, suspendHeaderScroll])
   useEffect(() => {
     if (preview) return
     const exactTop = () => { if (location.hash === '#top') { scrollTo({ top: 0, behavior: 'instant' }); showHeader() } }
@@ -233,7 +242,7 @@ export function Site({ content, preview = false, previewLanguage, previewTheme }
       </section>
 
       <section className="profile-wrap editorial-section about-section" id="about" data-unfold aria-labelledby="about-title">
-        <div className="about-content unfold-inner"><SectionHeading id="about-title" icon="userRound">{localized(publicData.about?.heading || t.focus, publicData.about?.headingEn, language)}</SectionHeading><p data-lang-text>{localized(publicData.about?.introduction || profile.introduction, publicData.about?.introductionEn, language)}</p>{publicData.about && <><div className="identity-list">{publicData.about.identity.map((item) => <div key={item.id}><Icon name={profileIcon(item.icon)} /><strong data-lang-text>{localized(item.title,item.titleEn,language)}</strong><span data-lang-text>{localized(item.description,item.descriptionEn,language)}</span></div>)}</div><div className="leadership-list">{publicData.about.leadership.map((item) => <p key={item.id}><strong data-lang-text>{localized(item.title,item.titleEn,language)}</strong><span data-lang-text>{localized(item.description,item.descriptionEn,language)}</span></p>)}</div></>}</div>
+        <div className="about-content unfold-inner"><SectionHeading id="about-title" icon="userRound">{localized(publicData.about?.heading || t.focus, publicData.about?.headingEn, language)}</SectionHeading><p data-lang-text>{localized(publicData.about?.introduction || profile.introduction, publicData.about?.introductionEn, language)}</p>{publicData.about && <><div className="identity-list">{publicData.about.identity.map((item) => <div key={item.id}><Icon name={profileIcon(item.icon)} /><strong data-lang-text>{localized(item.title,item.titleEn,language)}</strong><span data-lang-text>{localized(item.description,item.descriptionEn,language)}</span></div>)}</div>{publicData.about.leadership.length > 0 && <div className="leadership-list">{publicData.about.leadership.map((item) => <p key={item.id}><strong data-lang-text>{localized(item.title,item.titleEn,language)}</strong><span data-lang-text>{localized(item.description,item.descriptionEn,language)}</span></p>)}</div>}</>}</div>
       </section>
 
       {portfolioVisible && <section className="profile-wrap editorial-section portfolio-section" id="portfolio" data-unfold aria-labelledby="portfolio-title"><div className="unfold-inner"><SectionHeading id="portfolio-title" icon="fileText">{t.portfolio}</SectionHeading><div className="portfolio-content"><Icon name="doc" className="portfolio-document-icon" /><div><h3 data-lang-text>{localized(portfolio.title || 'Developer Portfolio', portfolio.titleEn, language)}</h3><p data-lang-text>{localized(portfolio.description || '프로젝트 경험, 기술적 성과 및 개발 활동을 정리한 포트폴리오입니다.', portfolio.descriptionEn || 'A portfolio covering my project experience, technical achievements, and development activities.', language)}</p>{portfolioUrl ? <div className="portfolio-actions"><a href={portfolioUrl} target="_blank" rel="noopener noreferrer" data-lang-text>{t.portfolioView}</a><a href={portfolioUrl} download={portfolioUrl === defaultPortfolioPath ? 'portfolio.pdf' : undefined} target="_blank" rel="noopener noreferrer" data-lang-text>{t.portfolioDownload}</a></div> : <span className="portfolio-status"><Icon name="clock" /><span data-lang-text>{t.portfolioPreparing}</span></span>}{portfolioUrl && portfolio.updatedAt && <small data-lang-text>{t.portfolioUpdated} {portfolio.updatedAt}</small>}</div></div></div></section>}
@@ -250,10 +259,27 @@ export function Site({ content, preview = false, previewLanguage, previewTheme }
 
       {(owned.length > 0 || contributions.length > 0) && <section className="profile-wrap editorial-section oss-section" id="oss" data-unfold aria-labelledby="oss-title"><div className="unfold-inner"><SectionHeading id="oss-title" icon="gitPullRequest">{t.oss}</SectionHeading>{owned.map((item) => <div key={item.id} className="owned-oss"><span><small data-lang-text>{t.owned}</small><strong>{item.name}</strong><span data-lang-text>{localized(item.description, item.descriptionEn, language)}</span></span><div className="owned-links"><Outbound href={item.url}>GitHub</Outbound>{item.links?.map((link) => <Outbound key={link.id} href={link.url}>{localized(link.label,link.labelEn,language)}</Outbound>)}</div></div>)}{contributions.length > 0 && <div className="contributions"><h3>{publicData.openSource.displayThreshold} <span data-lang-text>{language === 'ko' ? '외부 오픈소스 병합 기여' : 'Merged Open Source Contributions'}</span></h3><ul>{contributions.map((item) => <li key={item.id}><Outbound href={item.url}><strong>{item.name}</strong><span data-lang-text>{localized(item.description, item.descriptionEn, language)}</span></Outbound></li>)}</ul><Outbound href={profile.github}>{language === 'ko' ? 'GitHub에서 더 보기' : 'More on GitHub'}</Outbound></div>}</div></section>}
 
-      {events.length > 0 && <section className="profile-wrap editorial-section" id="events" data-unfold aria-labelledby="events-title"><div className="unfold-inner"><SectionHeading id="events-title" icon="calendarDays">{t.events}</SectionHeading><div className="event-years">{[...new Set(events.map((item) => item.year))].sort((a,b) => b-a).map((year) => <div key={year}><h3>{year}</h3><ul className="event-list">{events.filter((item) => item.year === year).map((item) => <li key={item.id}>{item.image && <img src={item.image} alt={localized(item.imageAlt || item.title,item.imageAltEn,language)} loading="lazy" />}<strong data-lang-text>{localized(item.title,item.titleEn,language)}</strong><span data-lang-text>{localized(item.description,item.descriptionEn,language)}</span>{item.url && <Outbound href={item.url}>{t.more}</Outbound>}</li>)}</ul></div>)}</div></div></section>}
+      {events.length > 0 && <section className="profile-wrap editorial-section" id="events" data-unfold aria-labelledby="events-title"><div className="unfold-inner"><SectionHeading id="events-title" icon="calendarDays">{t.events}</SectionHeading><div className="event-years">{[...new Set(events.map((item) => item.year))].sort((a,b) => b-a).map((year) => <div key={year}><h3>{year}</h3><ul className="event-list">{events.filter((item) => item.year === year).map((item) => {
+        const linked = item.project ? projectById.get(item.project) : undefined
+        const destination = item.url || (linked?.detailEnabled && linked.slug ? `${language === 'en' ? '/en' : ''}/projects/${linked.slug}` : linked?.github)
+        return <li key={item.id}>
+          <div className="event-row">
+            <div className="event-copy">
+              <strong data-lang-text>{localized(item.title,item.titleEn,language)}</strong>
+              <span className="event-role" data-lang-text>{localized(item.role, item.roleEn, language)}</span>
+              {localized(item.description, item.descriptionEn, language) !== localized(item.role, item.roleEn, language) && <span data-lang-text>{localized(item.description, item.descriptionEn, language)}</span>}
+              {(item.venue || item.venueEn) && <span className="event-venue" data-lang-text>{localized(item.venue || '', item.venueEn, language)}</span>}
+            </div>
+          </div>
+          {destination && <a className="event-project-link" href={destination} target={item.url ? '_blank' : undefined} rel={item.url ? 'noopener noreferrer' : undefined}>
+            {linked?.logo ? <img className="event-project-logo" src={linked.logo} alt="" width="28" height="28" loading="lazy" /> : linked ? <span className="event-project-logo brand-icon" style={{ maskImage: 'url(/icons/github.svg)' }} aria-hidden="true" /> : null}
+            <span data-lang-text>{linked ? localized(linked.name, linked.nameEn, language) : t.more}</span><span className="event-project-arrow" aria-hidden="true">{item.url ? '↗' : '→'}</span>
+          </a>}
+        </li>
+      })}</ul></div>)}</div></div></section>}
       {interests.length > 0 && <section className="profile-wrap editorial-section" id="interests" data-unfold aria-labelledby="interests-title"><div className="unfold-inner"><SectionHeading id="interests-title" icon="compass">{t.interests}</SectionHeading><ul className="interest-list">{interests.map((item) => <li key={item.id}><Icon name={profileIcon(item.icon)} /><strong data-lang-text>{localized(item.title, item.titleEn, language)}</strong>{localized(item.description, item.descriptionEn, language) && <span data-lang-text>{localized(item.description, item.descriptionEn, language)}</span>}</li>)}</ul></div></section>}
 
-      {uses.length > 0 && <section className="profile-wrap editorial-section uses-section" id="uses" data-unfold aria-labelledby="uses-title"><div className="unfold-inner"><UsesDisclosure uses={uses} language={language} title={t.uses} /></div></section>}
+      {homepageUses.length > 0 && <section className="profile-wrap editorial-section uses-section" id="uses" data-unfold aria-labelledby="uses-title"><div className="unfold-inner"><HomeUsesDisclosure homepageUses={homepageUses} uses={uses} language={language} title={t.uses} moreHref={`${language === 'en' ? '/en' : ''}/uses`} moreLabel={t.usesAll} /></div></section>}
 
       <section className="connect-section" id="connect" data-unfold aria-labelledby="connect-title"><div className="profile-wrap connect-inner unfold-inner"><div><p className="eyebrow" data-lang-text>{t.contact}</p><SectionHeading id="connect-title" icon="mail">{t.connect}</SectionHeading><p data-lang-text>{localized(profile.contactText, profile.contactTextEn, language)}</p></div><div className="connect-actions">{profile.email && <a className="connect-email" href={'mailto:' + profile.email}>{profile.email}<span aria-hidden="true">↗</span></a>}{links.map((item) => item.action === 'copy' ? <button key={item.id} type="button" className="connect-link" onClick={() => void copyUsername(item.username || '')}><span className="connect-platform">{socialIcon(item.icon || item.platform)}<span><strong>{localized(item.label,item.labelEn,language)}</strong><small>{item.username}</small></span></span><span aria-hidden="true">⧉</span></button> : <Outbound key={item.id} href={item.url} className="connect-link"><span className="connect-platform">{socialIcon(item.icon || item.platform)}<span><strong>{localized(item.label, item.labelEn, language)}</strong><small>{item.username || localized(item.description, item.descriptionEn, language)}</small></span></span></Outbound>)}</div></div></section>
     </main>
@@ -262,53 +288,29 @@ export function Site({ content, preview = false, previewLanguage, previewTheme }
   </div>
 }
 
+function HomeUsesDisclosure({ homepageUses, uses, language, title, moreHref, moreLabel }: {
+  homepageUses: NonNullable<SiteContent['homepageUses']>; uses: NonNullable<SiteContent['uses']>; language: Language; title: string; moreHref: string; moreLabel: string
+}) {
+  const { details, expanded, toggle } = useAnimatedDisclosure()
+  return <details className="uses-disclosure home-uses-disclosure" ref={details}>
+    <summary onClick={toggle} aria-expanded={expanded}><SectionHeading id="uses-title" icon="laptop">{title}</SectionHeading><span className="uses-toggle" aria-hidden="true" /></summary>
+    <div className="home-uses-panel" data-disclosure-panel><HomepageTechShowcase homepageUses={homepageUses} uses={uses} language={language} moreHref={moreHref} moreLabel={moreLabel} /></div>
+  </details>
+}
+
 function ProjectRow({ project, language, t }: { project: Project; language: Language; t: typeof copy[Language] }) {
   return <article className="project-row">
     {project.logo && <img className="project-logo" src={project.logo} alt="" width="52" height="52" loading="lazy" />}
-    <div className="project-info"><h3>{project.name}</h3><p data-lang-text>{localized(project.headline, project.headlineEn, language)}</p><div className="project-meta"><span data-lang-text>{localized(project.role, project.roleEn, language)}</span>{project.period && <span data-lang-text>{localizedPeriod(project.period,language)}</span>}{project.status && <span data-lang-text>{localized(project.status, project.statusEn, language)}</span>}</div></div>
+    <div className="project-info"><h3>{localized(project.name, project.nameEn, language)}</h3><p data-lang-text>{localized(project.headline, project.headlineEn, language)}</p><div className="project-meta"><span data-lang-text>{localized(project.role, project.roleEn, language)}</span>{project.period && <span data-lang-text>{localizedPeriod(project.period,language)}</span>}{project.status && <span data-lang-text>{localized(project.status, project.statusEn, language)}</span>}</div></div>
     <div className="project-actions">{project.detailEnabled && project.slug ? <a href={`${language === 'en' ? '/en' : ''}/projects/${project.slug}`}>{t.more}<span aria-hidden="true"> →</span></a> : <>{project.serviceUrl && <Outbound href={project.serviceUrl}>{t.open}</Outbound>}{project.github && <Outbound href={project.github}>{t.repository}</Outbound>}</>}</div>
   </article>
 }
 
 function SideProject({ project, language, t }: { project: Project; language: Language; t: typeof copy[Language] }) {
   const { details, expanded, toggle } = useAnimatedDisclosure()
+  const links = (project.links ?? []).filter((item) => item.published)
   return <details ref={details}>
-    <summary aria-expanded={expanded} onClick={toggle}><span>{project.name}</span><small data-lang-text>{localized(project.headline, project.headlineEn, language)}</small><span className="detail-plus" aria-hidden="true">+</span></summary>
-    <div className="side-detail" data-disclosure-panel><div className="side-detail-inner"><p data-lang-text>{localized(project.role, project.roleEn, language)}</p>{project.github && <Outbound href={project.github}>{t.repository}</Outbound>}</div></div>
+    <summary aria-expanded={expanded} onClick={toggle}><span>{localized(project.name, project.nameEn, language)}</span><small data-lang-text>{localized(project.headline, project.headlineEn, language)}</small><span className="detail-plus" aria-hidden="true">+</span></summary>
+    <div className="side-detail" data-disclosure-panel><div className="side-detail-inner"><p data-lang-text>{localized(project.role, project.roleEn, language)}</p><div className="side-detail-links">{links.map((link) => <Outbound key={link.id} href={link.url}>{localized(link.label, link.labelEn, language)}</Outbound>)}{project.github && <Outbound href={project.github}>{t.repository}</Outbound>}</div></div></div>
   </details>
-}
-
-function UsesDisclosure({ uses, language, title }: { uses: NonNullable<SiteContent['uses']>; language: Language; title: string }) {
-  const { details, expanded, toggle } = useAnimatedDisclosure()
-  return <details className="uses-disclosure" ref={details}>
-    <summary aria-expanded={expanded} onClick={toggle}><h2 id="uses-title" className="section-title"><Icon name="laptop" /><span data-lang-text>{title}</span></h2><span className="uses-toggle" aria-hidden="true">+</span></summary>
-    <div data-disclosure-panel className="uses-panel"><div className="uses-groups">{uses.map((item) => <TechnologyCategory key={item.id} group={item} language={language} />)}</div></div>
-  </details>
-}
-
-type TechnologyGroup = NonNullable<SiteContent['uses']>[number]
-type TechnologyEntry = TechnologyGroup['items'][number]
-function TechnologyMark({ entry }: { entry: TechnologyEntry }) {
-  const key = typeof entry === 'string' ? 'semantic:code' : entry.icon
-  const item = technologyIcons[key as keyof typeof technologyIcons]
-  if (item?.type === 'asset' && 'path' in item) return <img className="technology-logo" src={item.path} alt="" aria-hidden="true" width="18" height="18" loading="lazy" />
-  const icon = item?.type === 'semantic' && 'icon' in item ? item.icon as IconName : 'code'
-  return <Icon name={icon} className="technology-logo technology-fallback" />
-}
-function TechnologyList({ items }: { items: TechnologyEntry[] }) {
-  return <ul className="technology-list">{items.map((entry) => <li key={typeof entry === 'string' ? entry : entry.id}><TechnologyMark entry={entry} /><span>{typeof entry === 'string' ? entry : entry.name}</span></li>)}</ul>
-}
-function TechnologyCategory({ group, language }: { group: TechnologyGroup; language: Language }) {
-  const { details, expanded, toggle } = useAnimatedDisclosure()
-  const entries = group.items.map((item, index) => typeof item === 'string' ? { id: `legacy-${index}`, published: true, name: item, icon: 'semantic:code', featured: index < 5 } : item)
-  const representative = entries.filter((item) => item.featured).slice(0, 5)
-  const additional = entries.filter((item) => !item.featured)
-  return <div className="technology-category">
-    <h3 data-lang-text>{localized(group.name, group.nameEn, language)}</h3>
-    <TechnologyList items={representative} />
-    {additional.length > 0 && <details className="technology-more" ref={details}>
-      <summary onClick={toggle} aria-expanded={expanded}><span data-lang-text>{expanded ? language === 'ko' ? '접기' : 'Show less' : language === 'ko' ? `+${additional.length}개 더 보기` : `View ${additional.length} more`}</span><Icon name="chevronDown" /></summary>
-      <div data-disclosure-panel><TechnologyList items={additional} /></div>
-    </details>}
-  </div>
 }
