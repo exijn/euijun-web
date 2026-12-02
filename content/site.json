@@ -2251,6 +2251,14 @@
         "url": "https://github.com/inryeok-office/spring-config-contract",
         "links": [
           {
+            "id": "maven-central",
+            "published": true,
+            "type": "other",
+            "label": "Maven Central",
+            "labelEn": "Maven Central",
+            "url": "https://central.sonatype.com/artifact/io.github.inryeok-office/config-contract-core"
+          },
+          {
             "id": "gradle-plugin-portal",
             "published": true,
             "type": "other",
@@ -2563,8 +2571,8 @@
       "year": 2025,
       "title": "광주 직업교육박람회",
       "titleEn": "Gwangju Vocational Education Expo",
-      "description": "행사 운영 지원",
-      "descriptionEn": "Supported event operations",
+      "description": "운영 도우미",
+      "descriptionEn": "Event assistant",
       "role": "운영 도우미",
       "roleEn": "Event assistant",
       "venue": "광주여대 시립유니버시아드체육관",
@@ -2576,8 +2584,8 @@
       "year": 2025,
       "title": "AI·SW체험축전",
       "titleEn": "AI & Software Experience Festival",
-      "description": "행사 운영 지원",
-      "descriptionEn": "Supported event operations",
+      "description": "운영 도우미",
+      "descriptionEn": "Event assistant",
       "role": "운영 도우미",
       "roleEn": "Event assistant",
       "venue": "광주 김대중컨벤션센터",

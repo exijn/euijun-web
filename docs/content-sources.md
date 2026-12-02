@@ -46,6 +46,21 @@ Now의 교내 서비스 운영과 학생회장 활동은 기존 공개 콘텐츠
 2026-11-30에 위 10개 PR의 `user: exijn`, `merged: true`를 GitHub REST API에서 다시 확인했습니다. 홈페이지는 정확한 평생 집계 대신 대표 링크 네 개만 보여줍니다. 자체 공개 프로젝트 [Spring Config Contract](https://github.com/inryeok-office/spring-config-contract)는 [v0.1.0 릴리스](https://github.com/inryeok-office/spring-config-contract/releases/tag/v0.1.0)를 확인했지만 사이트에는 버전 숫자나 배포처 주장을 넣지 않았습니다. 원본 데이터는 `docs/archive/initial-content.json`에 보존했습니다. 관리자에서 이후 편집하는 내용은 소유자가 근거를 확인해야 하며 서버가 PR 성과를 자동 인증하지는 않습니다.
 
 **JJWT [#1066](https://github.com/jwtk/jjwt/pull/1066)은 제외**했습니다. 병합 SHA `95d00223113df6c7e5dca8304e4acc697e445c43`를 되돌린 [revert commit](https://github.com/jwtk/jjwt/commit/1b768013e8bf58775564209021d86b1cfc473b81)이 실제로 존재합니다. 프로필 README에 남아 있어도 대표 기여·집계에는 포함하지 않습니다.
+
+## 행사 장소 외부 검증 (2026-12-02, F08)
+
+6개 행사 전부의 연도·명칭·장소를 외부 언론·공식 행사 자료로 교차 검증했습니다(연도가 다른 동명 행사와 혼동하지 않도록 연도와 장소를 함께 확인). 전부 **VERIFIED**(외부 공식 출처로 확인됨)로 분류합니다.
+
+| 행사 | 연도 | 확인된 장소 | 출처 |
+| --- | --- | --- | --- |
+| SW마이스터고 연합 해커톤 | 2026 | 전남 여수 히든베이호텔 | ["2026학년도 SW마이스터고 연합 해커톤'은 지난 4일부터 6일까지 전남 여수 히든베이호텔에서 2박 3일간 열렸다"](http://www.enewstoday.co.kr/news/articleView.html?idxno=2490630) |
+| AI미래교육박람회 | 2026 | 광주 AI교육원 | ["전남광주교육청, 2026 AI미래교육 박람회 개최…71개 체험 프로그램"](https://www.newssunday.co.kr/news/view.php?no=255421), 10월 31일~11월 1일 광주 AI교육원 개최 |
+| Softwave 2025 | 2025 | 서울 코엑스 A홀 | [코엑스 공식 행사 페이지](https://www.coexcenter.com/events/softwave-2025/), [전자신문 "'소프트웨이브 2025' 12월 3일 개막"](https://www.etnews.com/20251202000292) — 2025.12.3~5, 코엑스 A홀 |
+| 광주 직업교육박람회 | 2025 | 광주여대 시립유니버시아드체육관 | [웹이코노미 "광주시교육청, 2025 광주 직업교육 박람회 11~12일 개최"](https://www.webeconomy.co.kr/news/articleView.html?idxno=2014187), 체육관 정식 명칭은 [디지털광주문화대전](https://www.grandculture.net/gwangju/namgu/toc/GC60003773) "광주여대시립유니버시아드체육관"으로 재확인 |
+| AI·SW체험축전 | 2025 | 광주 김대중컨벤션센터 | ["2025 광주광역시교육청 AI·SW 체험축전'…미래 기술 체험 열기 후끈"](https://www.thefairnews.co.kr/news/articleView.html?idxno=48107), 2025.5.24~25 김대중컨벤션센터 전시장 A·B·C홀 |
+| AI TECH+ 2025 | 2025 | 광주 김대중컨벤션센터 | [주최 측 공식 행사 안내](https://kdjcenter.gjto.or.kr/events/40277/view)(README.md에 기존 기재) |
+
+부스/행사 운영이라는 **개인 참여 사실 자체**는 외부 자료로 검증되지 않으며 소유자 확인(OWNER-CONFIRMED)입니다 — 외부 출처는 행사의 실재·연도·장소만 확인하며, 그 행사에 소유자가 참여했다는 사실을 독립적으로 입증하지 않습니다. 6건 모두 기존 공개 콘텐츠의 장소 표기와 일치해 수정하지 않았습니다.
 # 2026-12-01 프로젝트 콘텐츠 갱신
 
 이 절은 아래의 2026-11-30 기록 중 프로젝트 상태·링크·이미지에 관한 오래된 설명보다 우선합니다. 운영 수치, 출시 월, 역할, 기능 상태와 참여 기간은 소유자가 이번 작업에서 직접 승인한 정보입니다. 공개 저장소 URL은 GitHub API에서 존재를 확인했지만, 저장소 설정만으로 현재 운영 환경의 배포 기술을 단정하지 않습니다.

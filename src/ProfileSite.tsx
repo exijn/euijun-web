@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { SiteContent, Project } from '../shared/content'
 import { defaultPortfolioPath, localizedPeriod, portfolioDocumentUrl, portfolioStatus, publicContent } from '../shared/content'
+import { resolveMetadata } from '../shared/metadata'
 import { copyText, saveVCard, shareProfile } from './contact'
 import { useOneTimeReveal } from './motion/useOneTimeReveal'
 import { Icon, type IconName } from './components/Icon'
@@ -75,22 +76,27 @@ export function Site({ content, preview = false, previewLanguage, previewTheme }
   useEffect(() => {
     if (preview) return
     const name = language === 'en' ? profile.englishName : profile.name
-    const description = `${localized(profile.tagline, profile.taglineEn, language)} ${localized(profile.introduction, profile.introductionEn, language)}`
-    const url = profile.website.replace(/\/$/, '') + (language === 'en' ? '/en' : '/')
+    const resolved = resolveMetadata(profile, language)
     document.title = name
     const set = (selector: string, value: string, attribute = 'content') => document.querySelector(selector)?.setAttribute(attribute, value)
-    set('meta[name="description"]', description)
+    set('meta[name="description"]', resolved.description)
     set('meta[property="og:title"]', name)
-    set('meta[property="og:description"]', description)
-    set('meta[property="og:url"]', url)
-    set('meta[property="og:locale"]', language === 'en' ? 'en_US' : 'ko_KR')
-    set('link[rel="canonical"]', url, 'href')
+    set('meta[property="og:description"]', resolved.description)
+    set('meta[property="og:url"]', resolved.canonical)
+    set('meta[property="og:locale"]', resolved.locale)
+    set('meta[property="og:image"]', resolved.ogImage)
+    set('meta[property="og:image:alt"]', resolved.ogImageAlt)
+    set('meta[property="og:image:width"]', resolved.ogImageWidth)
+    set('meta[property="og:image:height"]', resolved.ogImageHeight)
+    set('meta[name="twitter:image"]', resolved.ogImage)
+    set('meta[name="twitter:image:alt"]', resolved.ogImageAlt)
+    set('link[rel="canonical"]', resolved.canonical, 'href')
   }, [language, preview, profile])
   const root = useRef<HTMLDivElement>(null)
   const [menuOpen, setMenuOpen] = useState(false)
   const { headerRef, scrolled, headerHidden, suspendHeaderScroll, showHeader } = useHeaderVisibility(preview, menuOpen)
   const languageAnchor = useRef<{ id: string; top: number } | null>(null)
-  useEffect(() => { if (languageMotion.phase === 'idle') suspendHeaderScroll(false) }, [languageMotion.phase, suspendHeaderScroll])
+  useEffect(() => { suspendHeaderScroll(false) }, [languageMotion.settledAt, suspendHeaderScroll])
   useLayoutEffect(() => {
     const anchor = languageAnchor.current
     languageAnchor.current = null

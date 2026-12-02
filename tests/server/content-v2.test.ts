@@ -158,13 +158,23 @@ test('event roles, venues, and project associations match the approved list; no 
   assert.equal(byId.vocational.project, undefined)
   assert.equal(byId.vocational.url, undefined)
   assert.deepEqual([byId.vocational.role, byId.vocational.roleEn], ['운영 도우미', 'Event assistant'])
-  assert.deepEqual([byId.vocational.description, byId.vocational.descriptionEn], ['행사 운영 지원', 'Supported event operations'])
+  assert.deepEqual([byId.vocational.description, byId.vocational.descriptionEn], [byId.vocational.role, byId.vocational.roleEn])
   assert.equal(byId.aisw.project, undefined)
   assert.equal(byId.aisw.url, undefined)
   assert.deepEqual([byId.aisw.role, byId.aisw.roleEn], ['운영 도우미', 'Event assistant'])
-  assert.deepEqual([byId.aisw.description, byId.aisw.descriptionEn], ['행사 운영 지원', 'Supported event operations'])
+  assert.deepEqual([byId.aisw.description, byId.aisw.descriptionEn], [byId.aisw.role, byId.aisw.roleEn])
+  assert.notEqual(byId.hackathon.description, byId.hackathon.role, 'the joint hackathon keeps its richer description, not a role duplicate')
 })
 
+test('Spring Config Contract links GitHub, a published Maven Central artifact, and the Gradle Plugin Portal in that order', () => {
+  const owned = content.openSource.owned!.find((item) => item.id === 'spring-config-contract')!
+  assert.equal(owned.url, 'https://github.com/inryeok-office/spring-config-contract')
+  assert.deepEqual(owned.links?.map((link) => link.id), ['maven-central', 'gradle-plugin-portal'])
+  const maven = owned.links!.find((link) => link.id === 'maven-central')!
+  assert.equal(maven.url, 'https://central.sonatype.com/artifact/io.github.inryeok-office/config-contract-core')
+  assert.equal(maven.label, 'Maven Central')
+  assert.equal(maven.published, true)
+})
 test('FocusGuard, Damapan, and Washer carry the approved service and repository links', () => {
   const focusguard = content.projects.find((item) => item.id === 'focusguard')!
   assert.equal(focusguard.github, 'https://github.com/exijn/focus-guard')

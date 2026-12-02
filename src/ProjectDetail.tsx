@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Project, SiteContent } from '../shared/content'
 import { localizedPeriod, publicContent } from '../shared/content'
+import { resolveMetadata } from '../shared/metadata'
 import { Icon, type IconName } from './components/Icon'
 import { ThemeSelector, type ThemeChoice } from './components/ThemeSelector'
 import { useLanguageTransition } from './motion/useLanguageTransition'
@@ -35,7 +36,7 @@ export function ProjectDetail({ content, slug, preview = false, previewLanguage,
     }
     setLanguage(next)
   }, preview)
-  useEffect(() => { if (languageMotion.phase === 'idle') suspendHeaderScroll(false) }, [languageMotion.phase, suspendHeaderScroll])
+  useEffect(() => { suspendHeaderScroll(false) }, [languageMotion.settledAt, suspendHeaderScroll])
   useEffect(() => {
     if (preview) return
     const sync = () => setLanguage(location.pathname.startsWith('/en/') ? 'en' : 'ko')
@@ -60,18 +61,22 @@ export function ProjectDetail({ content, slug, preview = false, previewLanguage,
   const project = data.projects.find((item) => item.slug === slug && item.detailEnabled)
   useEffect(() => {
     if (preview || !project) return
-    const name = language === 'en' ? data.profile.englishName : data.profile.name
-    const description = language === 'en' ? project.headlineEn || project.headline : project.headline
-    const canonical = data.profile.website.replace(/\/$/, '') + `${language === 'en' ? '/en' : ''}/projects/${slug}`
-    document.title = `${name} · ${project.name}`
+    const resolved = resolveMetadata(data.profile, language, project)
+    document.title = resolved.title
     const set = (selector: string, value: string, attribute = 'content') => document.querySelector(selector)?.setAttribute(attribute, value)
-    set('meta[name="description"]', description)
-    set('meta[property="og:title"]', document.title)
-    set('meta[property="og:description"]', description)
-    set('meta[property="og:url"]', canonical)
-    set('meta[property="og:locale"]', language === 'en' ? 'en_US' : 'ko_KR')
-    set('link[rel="canonical"]', canonical, 'href')
-  }, [language, data.profile.website, data.profile.name, data.profile.englishName, preview, project, slug])
+    set('meta[name="description"]', resolved.description)
+    set('meta[property="og:title"]', resolved.title)
+    set('meta[property="og:description"]', resolved.description)
+    set('meta[property="og:url"]', resolved.canonical)
+    set('meta[property="og:locale"]', resolved.locale)
+    set('meta[property="og:image"]', resolved.ogImage)
+    set('meta[property="og:image:alt"]', resolved.ogImageAlt)
+    set('meta[property="og:image:width"]', resolved.ogImageWidth)
+    set('meta[property="og:image:height"]', resolved.ogImageHeight)
+    set('meta[name="twitter:image"]', resolved.ogImage)
+    set('meta[name="twitter:image:alt"]', resolved.ogImageAlt)
+    set('link[rel="canonical"]', resolved.canonical, 'href')
+  }, [language, data.profile, preview, project])
   const home = language === 'en' ? '/en' : '/'
   const route = (item: Project) => `${language === 'en' ? '/en' : ''}/projects/${item.slug}`
   const t = labels[language]

@@ -58,6 +58,141 @@ test('project language changes keep the same service and update metadata without
   await expect(page).toHaveURL('http://localhost:4175/en/projects/goms')
 })
 
+test('header scroll-hide resumes after a language switch, with or without reduced motion', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) !== 1440)
+  const scrollDownThenUp = async () => {
+    await page.evaluate(() => scrollTo({ top: 420, behavior: 'instant' }))
+    await expect(page.locator('.profile-header')).toHaveClass(/is-hidden/)
+    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
+    await expect(page.locator('.profile-header')).not.toHaveClass(/is-hidden/)
+  }
+  for (const [route, afterSwitch] of [['/', () => page.getByRole('button', { name: 'EN', exact: true }).click()], ['/projects/goms', () => page.getByRole('button', { name: 'EN', exact: true }).click()], ['/uses', () => page.getByRole('button', { name: 'EN', exact: true }).click()]] as const) {
+    // Normal motion: the animated out/in cycle must still resume scroll-hide once settled.
+    // Phase starts at 'idle' before the click too, so wait for the real 'out' leg first or the
+    // idle assertion below would trivially pass on the stale pre-click value.
+    await page.goto(route)
+    await afterSwitch()
+    await expect(page.locator('.profile-site')).toHaveAttribute('data-language-phase', 'out')
+    await expect(page.locator('.profile-site')).toHaveAttribute('data-language-phase', 'idle')
+    await scrollDownThenUp()
+
+    // Reduced motion: the transition commits immediately and phase never leaves 'idle', which is
+    // exactly the path that used to leave suspendHeaderScroll(true) stuck forever (F02).
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto(route)
+    await afterSwitch()
+    await expect(page.locator('.profile-site')).toHaveAttribute('data-language-phase', 'idle')
+    await scrollDownThenUp()
+
+    // Rapid consecutive switches (still reduced motion) must not leave scroll-hide suspended either.
+    await page.getByRole('button', { name: 'KO', exact: true }).click()
+    await page.getByRole('button', { name: 'EN', exact: true }).click()
+    await expect(page.locator('.profile-site')).toHaveAttribute('data-language-phase', 'idle')
+    await scrollDownThenUp()
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+  }
+})
+
+test('the English school-name label wraps at word boundaries instead of being clipped at narrow widths (F06)', async ({ page }) => {
+  test.skip(![320, 375, 390, 430].includes(page.viewportSize()?.width ?? 0))
+  await page.goto('/en')
+  const label = page.locator('.hero-copy .eyebrow span').first()
+  await expect(label).toHaveText(/Gwangju Software Meister High School/)
+  const [labelBox, viewport] = await Promise.all([label.boundingBox(), page.viewportSize()])
+  expect(labelBox).not.toBeNull()
+  expect(labelBox!.x + labelBox!.width).toBeLessThanOrEqual(viewport!.width + 1)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  // Korean stays on one line (no space to legally wrap at) while the comparable English phrase wraps cleanly.
+  await page.goto('/')
+  const koLabel = page.locator('.hero-copy .eyebrow span').first()
+  const koBox = await koLabel.boundingBox()
+  expect(await koLabel.evaluate((el) => el.getClientRects().length)).toBe(1)
+  expect(koBox!.x + koBox!.width).toBeLessThanOrEqual((page.viewportSize()?.width ?? 0) + 1)
+})
+
+test('theme sweep animates smoothly left-to-right in both directions, settles correctly under rapid switching and reduced motion, and preserves scroll and disclosure state (F07)', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) !== 1440)
+  const sampleSweep = () => page.evaluate(() => new Promise<{ trace: number[]; finalTheme: string | null }>((resolve) => {
+    const start = performance.now()
+    const trace: number[] = []
+    function sample() {
+      const raw = getComputedStyle(document.documentElement, '::view-transition-new(root)').getPropertyValue('--theme-sweep').trim()
+      const value = raw.endsWith('%') ? Number(raw.slice(0, -1)) : NaN
+      if (!Number.isNaN(value)) trace.push(value)
+      if (performance.now() - start < 1200) requestAnimationFrame(sample)
+      else resolve({ trace, finalTheme: document.documentElement.getAttribute('data-theme') })
+    }
+    requestAnimationFrame(sample)
+  }))
+  const isMonotonicRun = (trace: number[]) => {
+    const nonZero = trace.filter((v) => v > 0.5)
+    if (nonZero.length < 3) return false
+    return nonZero.every((v, i) => i === 0 || v >= nonZero[i - 1] - 0.01)
+  }
+
+  await page.goto('/')
+  await page.locator('.theme-trigger').click()
+  await page.locator('[data-theme-choice="light"]').click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+
+  // An expanded disclosure must survive a theme change. Expanding it scrolls the (non-fixed)
+  // summary into view, so re-settle to a small, known offset afterwards.
+  await page.locator('.home-uses-disclosure > summary').click()
+  await expect(page.locator('.home-uses-disclosure')).toHaveAttribute('open', '')
+
+  // A small scroll offset (well under the header's hide threshold, so the trigger stays put and
+  // Playwright never needs to auto-scroll a translated-offscreen header to reach it) must survive
+  // a theme change untouched.
+  await page.evaluate(() => scrollTo({ top: 10, behavior: 'instant' }))
+  const scrollBefore = await page.evaluate(() => scrollY)
+
+  // Light -> dark: new (dark) content sweeps in left-to-right.
+  await page.locator('.theme-trigger').click()
+  const darkClickAndSample = Promise.all([page.locator('[data-theme-choice="dark"]').click(), sampleSweep()])
+  const [, darkSample] = await darkClickAndSample
+  expect(isMonotonicRun(darkSample.trace), `light->dark trace was not a smooth increasing sweep: ${JSON.stringify(darkSample.trace)}`).toBe(true)
+  expect(darkSample.finalTheme).toBe('dark')
+  expect(await page.evaluate(() => scrollY)).toBe(scrollBefore)
+  await expect(page.locator('.home-uses-disclosure')).toHaveAttribute('open', '')
+
+  // Dark -> light: same left-to-right mechanism, opposite theme.
+  await page.locator('.theme-trigger').click()
+  const lightClickAndSample = Promise.all([page.locator('[data-theme-choice="light"]').click(), sampleSweep()])
+  const [, lightSample] = await lightClickAndSample
+  expect(isMonotonicRun(lightSample.trace), `dark->light trace was not a smooth increasing sweep: ${JSON.stringify(lightSample.trace)}`).toBe(true)
+  expect(lightSample.finalTheme).toBe('light')
+
+  // Reduced motion: the switch must be immediate, with no sweep animation left running.
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.locator('.theme-trigger').click()
+  await page.locator('[data-theme-choice="dark"]').click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  expect(await page.evaluate(() => document.getAnimations().some((a) => (a as CSSAnimation).animationName === 'theme-sweep-reveal' && a.playState === 'running'))).toBe(false)
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+
+  // Rapid consecutive switches must settle on the last deliberate choice with no stale overlay.
+  await page.locator('.theme-trigger').click()
+  await page.locator('[data-theme-choice="light"]').click()
+  await page.locator('.theme-trigger').click()
+  await page.locator('[data-theme-choice="dark"]').click()
+  await page.locator('.theme-trigger').click()
+  await page.locator('[data-theme-choice="light"]').click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await expect.poll(() => page.evaluate(() => document.getAnimations().filter((a) => (a as CSSAnimation).animationName === 'theme-sweep-reveal').length)).toBe(0)
+
+  // System mode still applies the same (unanimated or animated per OS preference) resolution.
+  await page.locator('.theme-trigger').click()
+  await page.locator('[data-theme-choice="system"]').click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'system')
+
+  // Unsupported View Transition API: the theme still switches, just without the sweep.
+  await page.addInitScript(() => { Reflect.deleteProperty(Document.prototype, 'startViewTransition') })
+  await page.reload()
+  await page.locator('.theme-trigger').click()
+  await page.locator('[data-theme-choice="dark"]').click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+})
+
 test('approved homepage content and social actions', async ({ page, context }) => {
   await page.goto('/')
   expect(await page.locator('main > section').evaluateAll((items) => items.map((item) => item.id))).toEqual(['top','about','portfolio','now','projects','journey','side','oss','events','interests','uses','connect'])

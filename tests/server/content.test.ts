@@ -54,6 +54,26 @@ test('production metadata and sitemap use the configured domain', async () => {
   assert.ok(readFileSync('dist/sitemap.xml', 'utf8').includes(`<loc>${profile.website}/uses</loc>`))
   assert.ok(readFileSync('dist/sitemap.xml', 'utf8').includes(`<loc>${profile.website}/en/uses</loc>`))
 })
+test('all public route types carry complete og:image dimensions and twitter:image metadata in both languages', () => {
+  const { profile } = contentSchema.parse(JSON.parse(readFileSync('content/site.json', 'utf8')))
+  const routes = [
+    ['dist/index.html', 'og.png'],
+    ['dist/en/index.html', 'og-en.png'],
+    ['dist/projects/goms/index.html', 'og-goms.png'],
+    ['dist/en/projects/goms/index.html', 'og-goms-en.png'],
+    ['dist/uses/index.html', 'og-uses.png'],
+    ['dist/en/uses/index.html', 'og-uses-en.png'],
+  ] as const
+  for (const [path, image] of routes) {
+    const html = readFileSync(path, 'utf8')
+    assert.ok(html.includes(`property="og:image" content="${profile.website}/images/${image}"`), `${path} missing og:image`)
+    assert.ok(html.includes('property="og:image:width" content="1200"'), `${path} missing og:image:width`)
+    assert.ok(html.includes('property="og:image:height" content="630"'), `${path} missing og:image:height`)
+    assert.ok(html.includes('name="twitter:card" content="summary_large_image"'), `${path} missing twitter:card`)
+    assert.ok(html.includes(`name="twitter:image" content="${profile.website}/images/${image}"`), `${path} missing twitter:image`)
+    assert.match(html, /name="twitter:image:alt" content="[^"]+"/, `${path} missing twitter:image:alt`)
+  }
+})
 test('every project page and the full Uses page reference their own lightweight Open Graph image', async () => {
   const { profile } = contentSchema.parse(JSON.parse(readFileSync('content/site.json', 'utf8')))
   for (const slug of ['goms', 'washer', 'gsmc', 'gsmsv', 'poppy']) {

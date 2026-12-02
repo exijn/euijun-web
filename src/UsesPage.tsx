@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { SiteContent } from '../shared/content'
 import { publicContent } from '../shared/content'
+import { resolveMetadata } from '../shared/metadata'
 import { ThemeSelector, type ThemeChoice } from './components/ThemeSelector'
 import { TechnologyCategory } from './components/Technology'
 import { useLanguageTransition } from './motion/useLanguageTransition'
@@ -28,7 +29,7 @@ export function UsesPage({ content, preview = false, previewLanguage, previewThe
     }
     setLanguage(next)
   }, preview)
-  useEffect(() => { if (languageMotion.phase === 'idle') suspendHeaderScroll(false) }, [languageMotion.phase, suspendHeaderScroll])
+  useEffect(() => { suspendHeaderScroll(false) }, [languageMotion.settledAt, suspendHeaderScroll])
   useEffect(() => {
     if (preview) return
     const sync = () => setLanguage(location.pathname.startsWith('/en/') ? 'en' : 'ko')
@@ -52,17 +53,22 @@ export function UsesPage({ content, preview = false, previewLanguage, previewThe
   }, [theme, preview])
   useEffect(() => {
     if (preview) return
-    const name = language === 'en' ? data.profile.englishName : data.profile.name
-    document.title = `${name} · ${t.heading}`
-    const canonical = data.profile.website.replace(/\/$/, '') + `${language === 'en' ? '/en' : ''}/uses`
+    const resolved = resolveMetadata(data.profile, language, undefined, 'uses')
+    document.title = resolved.title
     const set = (selector: string, value: string, attribute = 'content') => document.querySelector(selector)?.setAttribute(attribute, value)
-    set('meta[name="description"]', t.intro)
-    set('meta[property="og:title"]', document.title)
-    set('meta[property="og:description"]', t.intro)
-    set('meta[property="og:url"]', canonical)
-    set('meta[property="og:locale"]', language === 'en' ? 'en_US' : 'ko_KR')
-    set('link[rel="canonical"]', canonical, 'href')
-  }, [language, preview, data.profile.website, data.profile.name, data.profile.englishName]) // eslint-disable-line react-hooks/exhaustive-deps
+    set('meta[name="description"]', resolved.description)
+    set('meta[property="og:title"]', resolved.title)
+    set('meta[property="og:description"]', resolved.description)
+    set('meta[property="og:url"]', resolved.canonical)
+    set('meta[property="og:locale"]', resolved.locale)
+    set('meta[property="og:image"]', resolved.ogImage)
+    set('meta[property="og:image:alt"]', resolved.ogImageAlt)
+    set('meta[property="og:image:width"]', resolved.ogImageWidth)
+    set('meta[property="og:image:height"]', resolved.ogImageHeight)
+    set('meta[name="twitter:image"]', resolved.ogImage)
+    set('meta[name="twitter:image:alt"]', resolved.ogImageAlt)
+    set('link[rel="canonical"]', resolved.canonical, 'href')
+  }, [language, preview, data.profile])
   const home = language === 'en' ? '/en' : '/'
   const uses = data.uses ?? []
   return <div className="profile-site project-site uses-page" data-language-phase={languageMotion.phase}>
