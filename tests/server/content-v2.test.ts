@@ -77,13 +77,12 @@ test('project logos and mockups are valid images and the real Poppy mockup is no
   }
 })
 
-test('publication-safe mockups are referenced with honest bilingual metadata', async () => {
+test('real mockups are referenced at their original paths with honest bilingual metadata', async () => {
   for (const slug of ['goms','washer','gsmc']) {
     const project = content.projects.find((item) => item.id === slug)!
-    assert.equal(project.mockup, `/images/projects/${slug}-mockup-safe.png`)
+    assert.equal(project.mockup, `/images/projects/${slug}-mockup.png`)
     assert.equal(project.mockupKind, 'real')
-    assert.match(project.mockupCaption ?? '', /개인정보를 제거해 재구성/)
-    assert.match(project.mockupCaptionEn ?? '', /Privacy-safe illustrative/)
+    assert.ok(project.mockupCaption && project.mockupCaptionEn)
     assert.ok(project.mockupAlt && project.mockupAltEn)
     const metadata = await sharp(readFileSync(`public${project.mockup}`)).metadata()
     assert.equal(metadata.format,'png')

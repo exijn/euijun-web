@@ -126,8 +126,8 @@
       "detailEnabled": true,
       "logo": "/images/projects/goms-logo.png",
       "logoAlt": "GOMS 곰 로고",
-      "mockup": "/images/projects/goms-mockup-safe.png",
-      "mockupAlt": "개인정보를 제거한 GOMS 외출 관리 서비스 화면 예시",
+      "mockup": "/images/projects/goms-mockup.png",
+      "mockupAlt": "GOMS 외출 관리 서비스 앱 화면 목업",
       "overview": "광주소프트웨어마이스터고등학교 학생들의 외출과 복귀를 간편하게 관리하는 모바일 서비스입니다. QR 코드로 외출 및 복귀를 인증하고 실시간 외출 현황과 지각 정보를 확인할 수 있습니다. 지도 기반 주변 장소 탐색, 장소 추천 및 후기 기능을 제공하며, Discord Bot과 연계해 학생 자치회의 외출제 운영 업무를 자동화합니다.",
       "overviewEn": "GOMS helps students at Gwangju Software Meister High School manage outings and returns on mobile. QR codes confirm departures and returns, while students and the student council can check outing status and lateness. Nearby place discovery, recommendations, reviews, and Discord Bot integration support everyday use and student council operations.",
       "background": "기존 수기로 관리하던 외출제의 불편함을 해결하고, 외출 및 복귀 과정의 대기 시간과 학생 자치회의 업무 부담을 줄이기 위해 개발되었습니다.",
@@ -472,9 +472,9 @@
       ],
       "logoAltEn": "GOMS bear logo",
       "mockupKind": "real",
-      "mockupAltEn": "Privacy-safe illustrative GOMS outing management interface",
-      "mockupCaption": "제공받은 목업을 바탕으로 개인정보를 제거해 재구성한 화면 예시",
-      "mockupCaptionEn": "Privacy-safe illustrative reconstruction based on the supplied mockup"
+      "mockupAltEn": "GOMS outing management app screen mockup",
+      "mockupCaption": "제공받은 GOMS 서비스 목업 이미지",
+      "mockupCaptionEn": "Supplied GOMS service mockup image"
     },
     {
       "id": "washer",
@@ -512,8 +512,8 @@
       "detailEnabled": true,
       "logo": "/images/projects/washer-logo.png",
       "logoAlt": "Washer 로고",
-      "mockup": "/images/projects/washer-mockup-safe.png",
-      "mockupAlt": "개인정보와 기기 식별 정보를 제거한 Washer 세탁 예약 서비스 화면 예시",
+      "mockup": "/images/projects/washer-mockup.png",
+      "mockupAlt": "Washer 세탁 예약 서비스 앱 화면 목업",
       "overview": "기숙사의 공용 세탁기와 건조기를 효율적으로 이용할 수 있도록 돕는 서비스입니다. Samsung SmartThings API로 실제 기기의 작동 상태를 확인하고, 기기를 예약하거나 사용 완료 알림을 받을 수 있습니다. 웹과 모바일 앱을 지원합니다.",
       "overviewEn": "Washer helps dormitory students use shared washing machines and dryers. It checks appliance status through the Samsung SmartThings API, supports reservations, and sends completion alerts through web and mobile apps.",
       "background": "공용 기기의 중복 사용, 불필요한 대기 시간, 사용 완료 여부를 직접 확인해야 하는 불편함을 줄이기 위해 개발되었습니다.",
@@ -839,9 +839,9 @@
       ],
       "logoAltEn": "Washer logo",
       "mockupKind": "real",
-      "mockupAltEn": "Privacy-safe illustrative Washer laundry reservation interface",
-      "mockupCaption": "제공받은 목업을 바탕으로 개인정보를 제거해 재구성한 화면 예시",
-      "mockupCaptionEn": "Privacy-safe illustrative reconstruction based on the supplied mockup"
+      "mockupAltEn": "Washer laundry reservation app screen mockup",
+      "mockupCaption": "제공받은 Washer 서비스 목업 이미지",
+      "mockupCaptionEn": "Supplied Washer service mockup image"
     },
     {
       "id": "gsmc",
@@ -880,8 +880,8 @@
       "detailEnabled": true,
       "logo": "/images/projects/gsmc-logo.png",
       "logoAlt": "GSMC 로고",
-      "mockup": "/images/projects/gsmc-mockup-safe.png",
-      "mockupAlt": "개인정보와 인증 점수를 제거한 GSMC 인증제 서비스 화면 예시",
+      "mockup": "/images/projects/gsmc-mockup.png",
+      "mockupAlt": "GSMC 인증제 관리 서비스 웹 화면 목업",
       "overview": "학교의 역량 인증제를 디지털화하여 전공 활동, 프로젝트, 증빙자료와 인증 점수를 통합 관리하는 웹 서비스입니다. 학생은 활동과 인증 현황을 확인하고 증빙자료를 제출할 수 있으며, 교사는 제출 자료를 검토하고 평가할 수 있습니다.",
       "overviewEn": "GSMC digitizes the school competency certification program. Students can review their activities, projects, evidence, and scores and submit supporting material. Teachers can review and evaluate those submissions through the same web platform.",
       "background": "인증제 운영 과정의 복잡한 문서 작성, 증빙자료 관리, 점수 집계와 교사 검토 업무를 개선하기 위해 개발되었습니다.",
@@ -1180,9 +1180,9 @@
       ],
       "logoAltEn": "GSMC logo",
       "mockupKind": "real",
-      "mockupAltEn": "Privacy-safe illustrative GSMC certification management interface",
-      "mockupCaption": "제공받은 목업을 바탕으로 개인정보를 제거해 재구성한 화면 예시",
-      "mockupCaptionEn": "Privacy-safe illustrative reconstruction based on the supplied mockup"
+      "mockupAltEn": "GSMC certification management web screen mockup",
+      "mockupCaption": "제공받은 GSMC 서비스 목업 이미지",
+      "mockupCaptionEn": "Supplied GSMC service mockup image"
     },
     {
       "id": "gsmsv",

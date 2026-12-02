@@ -89,7 +89,7 @@ test('localized detail routes and static assets work directly', async ({ page, r
     await expect(page.locator('html')).toHaveAttribute('lang', prefix ? 'en' : 'ko')
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://exijn.com${url}`)
     await expect(page.locator('.project-detail-heading img')).toHaveAttribute('src', `/images/projects/${slug}-logo.png`)
-    await expect(page.locator('.project-mockup img')).toHaveAttribute('src', `/images/projects/${slug}-mockup${['goms','washer','gsmc'].includes(slug) ? '-safe' : ''}.png`)
+    await expect(page.locator('.project-mockup img')).toHaveAttribute('src', `/images/projects/${slug}-mockup.png`)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     await page.reload()
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
