@@ -4,6 +4,566 @@ import { createCipheriv, createDecipheriv, createHash, randomBytes, timingSafeEq
 import { z } from "zod";
 import { handleUpload } from "@vercel/blob/client";
 import sharp from "sharp";
+var technology_icons_default = {
+	kotlin: {
+		"type": "asset",
+		"path": "/images/technologies/kotlin.svg",
+		"mapping": "parent",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/kotlin/kotlin-original.svg",
+		"license": "MIT",
+		"brand": "kotlin",
+		"usedBy": {
+			"Kotlin": "exact",
+			"MockK": "parent",
+			"ktlint": "parent",
+			"detekt": "parent"
+		}
+	},
+	java: {
+		"type": "asset",
+		"path": "/images/technologies/java.svg",
+		"mapping": "exact",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/java/java-original.svg",
+		"license": "MIT",
+		"brand": "java",
+		"usedBy": { "Java": "exact" }
+	},
+	python: {
+		"type": "asset",
+		"path": "/images/technologies/python.svg",
+		"mapping": "parent",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/python/python-original.svg",
+		"license": "MIT",
+		"brand": "python",
+		"usedBy": {
+			"Python": "exact",
+			"mypy": "parent"
+		}
+	},
+	"semantic:server": {
+		"type": "semantic",
+		"icon": "server",
+		"mapping": "fallback",
+		"source": "Lucide-style local Icon component",
+		"license": "repository implementation",
+		"usedBy": {
+			"SQL": "fallback",
+			"Alembic": "fallback",
+			"systemd": "fallback",
+			"ERDCloud": "fallback"
+		}
+	},
+	spring: {
+		"type": "asset",
+		"path": "/images/technologies/spring.svg",
+		"mapping": "parent",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/spring/spring-original.svg",
+		"license": "MIT",
+		"brand": "spring",
+		"usedBy": {
+			"Spring Boot": "exact",
+			"Spring Security": "parent",
+			"Spring Data JPA": "parent",
+			"Spring for GraphQL": "parent",
+			"Spring Cloud OpenFeign": "parent",
+			"Spring Boot Actuator": "parent"
+		}
+	},
+	hibernate: {
+		"type": "asset",
+		"path": "/images/technologies/hibernate.svg",
+		"mapping": "exact",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/hibernate/hibernate-original.svg",
+		"license": "MIT",
+		"brand": "hibernate",
+		"usedBy": { "Hibernate": "exact" }
+	},
+	"semantic:code": {
+		"type": "semantic",
+		"icon": "code",
+		"mapping": "fallback",
+		"source": "Lucide-style local Icon component",
+		"license": "repository implementation",
+		"usedBy": {
+			"QueryDSL": "fallback",
+			"Unitree SDK": "fallback"
+		}
+	},
+	"semantic:link": {
+		"type": "semantic",
+		"icon": "link",
+		"mapping": "fallback",
+		"source": "Lucide-style local Icon component",
+		"license": "repository implementation",
+		"usedBy": {
+			"JWT": "fallback",
+			"REST API": "fallback",
+			"OAuth 2.0": "fallback",
+			"WebSocket": "fallback",
+			"Webhooks": "fallback",
+			"Cyclone DDS": "fallback"
+		}
+	},
+	mysql: {
+		"type": "asset",
+		"path": "/images/technologies/mysql.svg",
+		"mapping": "exact",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/mysql/mysql-original.svg",
+		"license": "MIT",
+		"brand": "mysql",
+		"usedBy": { "MySQL": "exact" }
+	},
+	mariadb: {
+		"type": "asset",
+		"path": "/images/technologies/mariadb.svg",
+		"mapping": "exact",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/mariadb/mariadb-original.svg",
+		"license": "MIT",
+		"brand": "mariadb",
+		"usedBy": { "MariaDB": "exact" }
+	},
+	postgresql: {
+		"type": "asset",
+		"path": "/images/technologies/postgresql.svg",
+		"mapping": "exact",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/postgresql/postgresql-original.svg",
+		"license": "MIT",
+		"brand": "postgresql",
+		"usedBy": { "PostgreSQL": "exact" }
+	},
+	redis: {
+		"type": "asset",
+		"path": "/images/technologies/redis.svg",
+		"mapping": "exact",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/redis/redis-original.svg",
+		"license": "MIT",
+		"brand": "redis",
+		"usedBy": { "Redis": "exact" }
+	},
+	flyway: {
+		"type": "asset",
+		"path": "/images/technologies/flyway.svg",
+		"mapping": "exact",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/flyway/flyway-original.svg",
+		"license": "MIT",
+		"brand": "flyway",
+		"usedBy": { "Flyway": "exact" }
+	},
+	graphql: {
+		"type": "asset",
+		"path": "/images/technologies/graphql.svg",
+		"mapping": "exact",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/graphql/graphql-plain.svg",
+		"license": "MIT",
+		"brand": "graphql",
+		"usedBy": {
+			"GraphQL": "exact",
+			"GraphiQL": "exact"
+		}
+	},
+	openapi: {
+		"type": "asset",
+		"path": "/images/technologies/openapi.svg",
+		"mapping": "exact",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/openapi/openapi-original.svg",
+		"license": "MIT",
+		"brand": "openapi",
+		"usedBy": { "OpenAPI": "exact" }
+	},
+	"semantic:activity": {
+		"type": "semantic",
+		"icon": "activity",
+		"mapping": "fallback",
+		"source": "Lucide-style local Icon component",
+		"license": "repository implementation",
+		"usedBy": {
+			"SSE": "fallback",
+			"Micrometer": "fallback",
+			"Unitree Go2 EDU": "fallback"
+		}
+	},
+	swagger: {
+		"type": "asset",
+		"path": "/images/technologies/swagger.svg",
+		"mapping": "exact",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/swagger/swagger-original.svg",
+		"license": "MIT",
+		"brand": "swagger",
+		"usedBy": { "Swagger UI": "exact" }
+	},
+	firebase: {
+		"type": "asset",
+		"path": "/images/technologies/firebase.svg",
+		"mapping": "parent",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/firebase/firebase-original.svg",
+		"license": "MIT",
+		"brand": "firebase",
+		"usedBy": { "Firebase Cloud Messaging": "parent" }
+	},
+	smartthings: {
+		"type": "asset",
+		"path": "/images/technologies/smartthings.svg",
+		"mapping": "parent",
+		"source": "https://github.com/simple-icons/simple-icons/blob/b272c440b09ea0d2518bc5f3f27bfd028382dcde/icons/smartthings.svg",
+		"license": "CC0 collection; brand rights retained",
+		"brand": "smartthings",
+		"usedBy": { "Samsung SmartThings API": "parent" }
+	},
+	discord: {
+		"type": "asset",
+		"path": "/images/technologies/discord.svg",
+		"mapping": "exact",
+		"source": "https://github.com/simple-icons/simple-icons/blob/b272c440b09ea0d2518bc5f3f27bfd028382dcde/icons/discord.svg",
+		"license": "CC0 collection; brand rights retained",
+		"brand": "discord",
+		"usedBy": {
+			"Discord API": "parent",
+			"Discord": "exact"
+		}
+	},
+	github: {
+		"type": "asset",
+		"path": "/images/technologies/github.svg",
+		"mapping": "parent",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/github/github-original.svg",
+		"license": "MIT",
+		"brand": "github",
+		"usedBy": {
+			"GitHub API": "parent",
+			"GitHub Apps": "parent",
+			"GitHub": "exact",
+			"GitHub CLI": "parent",
+			"GitHub Issues": "parent",
+			"GitHub Pull Requests": "parent"
+		}
+	},
+	ubuntu: {
+		"type": "asset",
+		"path": "/images/technologies/ubuntu.svg",
+		"mapping": "exact",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/ubuntu/ubuntu-original.svg",
+		"license": "MIT",
+		"brand": "ubuntu",
+		"usedBy": { "Ubuntu": "exact" }
+	},
+	docker: {
+		"type": "asset",
+		"path": "/images/technologies/docker.svg",
+		"mapping": "parent",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/docker/docker-original.svg",
+		"license": "MIT",
+		"brand": "docker",
+		"usedBy": {
+			"Docker": "exact",
+			"Docker Compose": "parent",
+			"Testcontainers": "parent"
+		}
+	},
+	nginx: {
+		"type": "asset",
+		"path": "/images/technologies/nginx.svg",
+		"mapping": "exact",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/nginx/nginx-original.svg",
+		"license": "MIT",
+		"brand": "nginx",
+		"usedBy": { "Nginx": "exact" }
+	},
+	githubactions: {
+		"type": "asset",
+		"path": "/images/technologies/githubactions.svg",
+		"mapping": "exact",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/githubactions/githubactions-original.svg",
+		"license": "MIT",
+		"brand": "githubactions",
+		"usedBy": { "GitHub Actions": "exact" }
+	},
+	linux: {
+		"type": "asset",
+		"path": "/images/technologies/linux.svg",
+		"mapping": "exact",
+		"source": "https://github.com/simple-icons/simple-icons/blob/b272c440b09ea0d2518bc5f3f27bfd028382dcde/icons/linux.svg",
+		"license": "CC0 collection; brand rights retained",
+		"brand": "linux",
+		"usedBy": { "Linux": "exact" }
+	},
+	caddy: {
+		"type": "asset",
+		"path": "/images/technologies/caddy.svg",
+		"mapping": "exact",
+		"source": "https://github.com/simple-icons/simple-icons/blob/b272c440b09ea0d2518bc5f3f27bfd028382dcde/icons/caddy.svg",
+		"license": "CC0 collection; brand rights retained",
+		"brand": "caddy",
+		"usedBy": { "Caddy": "exact" }
+	},
+	cloudflare: {
+		"type": "asset",
+		"path": "/images/technologies/cloudflare.svg",
+		"mapping": "parent",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/cloudflare/cloudflare-original.svg",
+		"license": "MIT",
+		"brand": "cloudflare",
+		"usedBy": {
+			"Cloudflare": "exact",
+			"Cloudflare Tunnel": "parent"
+		}
+	},
+	letsencrypt: {
+		"type": "asset",
+		"path": "/images/technologies/letsencrypt.svg",
+		"mapping": "exact",
+		"source": "https://github.com/simple-icons/simple-icons/blob/b272c440b09ea0d2518bc5f3f27bfd028382dcde/icons/letsencrypt.svg",
+		"license": "CC0 collection; brand rights retained",
+		"brand": "letsencrypt",
+		"usedBy": { "Let's Encrypt": "exact" }
+	},
+	vercel: {
+		"type": "asset",
+		"path": "/images/technologies/vercel.svg",
+		"mapping": "exact",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/vercel/vercel-original.svg",
+		"license": "MIT",
+		"brand": "vercel",
+		"usedBy": { "Vercel": "exact" }
+	},
+	"semantic:terminal": {
+		"type": "semantic",
+		"icon": "terminal",
+		"mapping": "fallback",
+		"source": "Lucide-style local Icon component",
+		"license": "repository implementation",
+		"usedBy": {
+			"SSH": "fallback",
+			"venv": "fallback"
+		}
+	},
+	prometheus: {
+		"type": "asset",
+		"path": "/images/technologies/prometheus.svg",
+		"mapping": "parent",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/prometheus/prometheus-original.svg",
+		"license": "MIT",
+		"brand": "prometheus",
+		"usedBy": {
+			"Prometheus": "exact",
+			"Node Exporter": "parent"
+		}
+	},
+	grafana: {
+		"type": "asset",
+		"path": "/images/technologies/grafana.svg",
+		"mapping": "exact",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/grafana/grafana-original.svg",
+		"license": "MIT",
+		"brand": "grafana",
+		"usedBy": { "Grafana": "exact" }
+	},
+	junit: {
+		"type": "asset",
+		"path": "/images/technologies/junit.svg",
+		"mapping": "exact",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/junit/junit-original.svg",
+		"license": "MIT",
+		"brand": "junit",
+		"usedBy": { "JUnit 5": "exact" }
+	},
+	playwright: {
+		"type": "asset",
+		"path": "/images/technologies/playwright.svg",
+		"mapping": "exact",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/playwright/playwright-original.svg",
+		"license": "MIT",
+		"brand": "playwright",
+		"usedBy": { "Playwright": "exact" }
+	},
+	pytest: {
+		"type": "asset",
+		"path": "/images/technologies/pytest.svg",
+		"mapping": "exact",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/pytest/pytest-original.svg",
+		"license": "MIT",
+		"brand": "pytest",
+		"usedBy": { "pytest": "exact" }
+	},
+	vitest: {
+		"type": "asset",
+		"path": "/images/technologies/vitest.svg",
+		"mapping": "exact",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/vitest/vitest-original.svg",
+		"license": "MIT",
+		"brand": "vitest",
+		"usedBy": { "Vitest": "exact" }
+	},
+	ruff: {
+		"type": "asset",
+		"path": "/images/technologies/ruff.svg",
+		"mapping": "exact",
+		"source": "https://github.com/simple-icons/simple-icons/blob/b272c440b09ea0d2518bc5f3f27bfd028382dcde/icons/ruff.svg",
+		"license": "CC0 collection; brand rights retained",
+		"brand": "ruff",
+		"usedBy": { "Ruff": "exact" }
+	},
+	eslint: {
+		"type": "asset",
+		"path": "/images/technologies/eslint.svg",
+		"mapping": "exact",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/eslint/eslint-original.svg",
+		"license": "MIT",
+		"brand": "eslint",
+		"usedBy": { "ESLint": "exact" }
+	},
+	prettier: {
+		"type": "asset",
+		"path": "/images/technologies/prettier.svg",
+		"mapping": "exact",
+		"source": "https://github.com/simple-icons/simple-icons/blob/b272c440b09ea0d2518bc5f3f27bfd028382dcde/icons/prettier.svg",
+		"license": "CC0 collection; brand rights retained",
+		"brand": "prettier",
+		"usedBy": { "Prettier": "exact" }
+	},
+	gradle: {
+		"type": "asset",
+		"path": "/images/technologies/gradle.svg",
+		"mapping": "parent",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/gradle/gradle-original.svg",
+		"license": "MIT",
+		"brand": "gradle",
+		"usedBy": {
+			"Gradle": "exact",
+			"Gradle Kotlin DSL": "parent",
+			"Gradle Plugin Portal": "parent"
+		}
+	},
+	npm: {
+		"type": "asset",
+		"path": "/images/technologies/npm.svg",
+		"mapping": "exact",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/npm/npm-original.svg",
+		"license": "MIT",
+		"brand": "npm",
+		"usedBy": { "npm": "exact" }
+	},
+	pypi: {
+		"type": "asset",
+		"path": "/images/technologies/pypi.svg",
+		"mapping": "exact",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/pypi/pypi-original.svg",
+		"license": "MIT",
+		"brand": "pypi",
+		"usedBy": { "pip": "exact" }
+	},
+	apachemaven: {
+		"type": "asset",
+		"path": "/images/technologies/apachemaven.svg",
+		"mapping": "exact",
+		"source": "https://github.com/simple-icons/simple-icons/blob/b272c440b09ea0d2518bc5f3f27bfd028382dcde/icons/apachemaven.svg",
+		"license": "CC0 collection; brand rights retained",
+		"brand": "apachemaven",
+		"usedBy": { "Maven Central": "exact" }
+	},
+	git: {
+		"type": "asset",
+		"path": "/images/technologies/git.svg",
+		"mapping": "parent",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/git/git-original.svg",
+		"license": "MIT",
+		"brand": "git",
+		"usedBy": {
+			"Git": "exact",
+			"Git Worktree": "parent",
+			"Git Bash": "parent"
+		}
+	},
+	intellij: {
+		"type": "asset",
+		"path": "/images/technologies/intellij.svg",
+		"mapping": "exact",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/intellij/intellij-original.svg",
+		"license": "MIT",
+		"brand": "intellij",
+		"usedBy": { "IntelliJ IDEA": "exact" }
+	},
+	vscode: {
+		"type": "asset",
+		"path": "/images/technologies/vscode.svg",
+		"mapping": "exact",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/vscode/vscode-original.svg",
+		"license": "MIT",
+		"brand": "vscode",
+		"usedBy": { "Visual Studio Code": "exact" }
+	},
+	powershell: {
+		"type": "asset",
+		"path": "/images/technologies/powershell.svg",
+		"mapping": "exact",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/powershell/powershell-original.svg",
+		"license": "MIT",
+		"brand": "powershell",
+		"usedBy": { "PowerShell": "exact" }
+	},
+	chrome: {
+		"type": "asset",
+		"path": "/images/technologies/chrome.svg",
+		"mapping": "exact",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/chrome/chrome-original.svg",
+		"license": "MIT",
+		"brand": "chrome",
+		"usedBy": { "Chrome DevTools": "exact" }
+	},
+	eclipse: {
+		"type": "asset",
+		"path": "/images/technologies/eclipse.svg",
+		"mapping": "exact",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/eclipse/eclipse-original.svg",
+		"license": "MIT",
+		"brand": "eclipse",
+		"usedBy": { "Eclipse IDE": "exact" }
+	},
+	codex: {
+		"type": "asset",
+		"path": "/images/technologies/codex.svg",
+		"mapping": "exact",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/codex/codex-original.svg",
+		"license": "MIT",
+		"brand": "codex",
+		"usedBy": { "OpenAI Codex": "exact" }
+	},
+	claude: {
+		"type": "asset",
+		"path": "/images/technologies/claude.svg",
+		"mapping": "exact",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/claude/claude-original.svg",
+		"license": "MIT",
+		"brand": "claude",
+		"usedBy": { "Claude Code": "exact" }
+	},
+	notion: {
+		"type": "asset",
+		"path": "/images/technologies/notion.svg",
+		"mapping": "exact",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/notion/notion-original.svg",
+		"license": "MIT",
+		"brand": "notion",
+		"usedBy": { "Notion": "exact" }
+	},
+	figma: {
+		"type": "asset",
+		"path": "/images/technologies/figma.svg",
+		"mapping": "exact",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/figma/figma-original.svg",
+		"license": "MIT",
+		"brand": "figma",
+		"usedBy": { "Figma": "exact" }
+	},
+	slack: {
+		"type": "asset",
+		"path": "/images/technologies/slack.svg",
+		"mapping": "exact",
+		"source": "https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/slack/slack-original.svg",
+		"license": "MIT",
+		"brand": "slack",
+		"usedBy": { "Slack": "exact" }
+	}
+};
 // shared/content.ts
 var text = (max = 500) => z.string().trim().max(max).refine((value) => ![...value].some((char) => char.charCodeAt(0) < 32 && ![
 	"\n",
@@ -375,7 +935,12 @@ var contentSchema = z.object({
 		...base,
 		name: required(100),
 		nameEn: required(100),
-		items: z.array(required(80)).min(1).max(30)
+		items: z.array(z.union([required(80), z.object({
+			...base,
+			name: required(80),
+			icon: z.string().refine((value) => Object.hasOwn(technology_icons_default, value), "등록된 아이콘을 선택하세요."),
+			featured: z.boolean()
+		}).strict()])).min(1).max(30)
 	}).strict()).max(20).optional(),
 	writing: z.array(z.object({
 		...base,
@@ -457,6 +1022,33 @@ var contentSchema = z.object({
 				message: "ID가 중복되었습니다."
 			});
 			ids.add(link.id);
+		});
+	});
+	content.uses?.forEach((group, groupIndex) => {
+		if (group.items.filter((item) => typeof item !== "string" && item.featured).length > 5) ctx.addIssue({
+			code: "custom",
+			path: [
+				"uses",
+				groupIndex,
+				"items"
+			],
+			message: "대표 기술은 분류당 최대 5개입니다."
+		});
+		const ids = /* @__PURE__ */ new Set();
+		group.items.forEach((item, index) => {
+			if (typeof item === "string") return;
+			if (ids.has(item.id)) ctx.addIssue({
+				code: "custom",
+				path: [
+					"uses",
+					groupIndex,
+					"items",
+					index,
+					"id"
+				],
+				message: "기술 ID가 중복되었습니다."
+			});
+			ids.add(item.id);
 		});
 	});
 	content.projects.forEach((project, projectIndex) => {

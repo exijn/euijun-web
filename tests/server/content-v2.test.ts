@@ -10,9 +10,9 @@ const content = contentSchema.parse(original)
 test('approved main project roles, statuses, and side-project selection remain intact', () => {
   const main = content.projects.filter((item) => item.category === 'main' && item.published)
   assert.deepEqual(main.map((item) => [item.name, item.role, item.status]), [
-    ['GOMS V3', '팀 리더 · 백엔드 파트 리더', '운영 중'],
-    ['Washer V2', '팀 리더 · 백엔드 파트 리더', '운영 중'],
-    ['GSMC V4', '팀 리더', '운영 중'],
+    ['GOMS', '팀 리더 · 백엔드 파트 리더', '운영 중'],
+    ['Washer', '팀 리더 · 백엔드 파트 리더', '운영 중'],
+    ['GSMC', '팀 리더', '운영 중'],
     ['GSMSV', '백엔드 개발자', 'V2 개발 중'],
     ['Poppy', '팀 리더 · 백엔드 파트 리더', '운영 중'],
   ])
@@ -57,8 +57,8 @@ test('unpublished project details and nested data are removed from public conten
   const result = publicContent(draft)
   assert.equal(result.projects.some((item) => item.id === 'goms'), false)
   assert.equal(result.projects[0].links?.length, 0)
-  assert.equal(result.events?.length, 5)
-  assert.equal(result.uses?.length, 7)
+  assert.equal(result.events?.length, 6)
+  assert.equal(result.uses?.length, 13)
 })
 
 test('project logos and mockups are valid images and the real Poppy mockup is not distorted', async () => {
@@ -75,4 +75,20 @@ test('project logos and mockups are valid images and the real Poppy mockup is no
       } else if (slug !== 'gsmsv') assert.ok(Math.abs(meta.width / meta.height - 16 / 9) < 0.002, path)
     }
   }
+})
+
+test('publication-safe mockups are referenced with honest bilingual metadata', async () => {
+  for (const slug of ['goms','washer','gsmc']) {
+    const project = content.projects.find((item) => item.id === slug)!
+    assert.equal(project.mockup, `/images/projects/${slug}-mockup-safe.png`)
+    assert.equal(project.mockupKind, 'real')
+    assert.match(project.mockupCaption ?? '', /개인정보를 제거해 재구성/)
+    assert.match(project.mockupCaptionEn ?? '', /Privacy-safe illustrative/)
+    assert.ok(project.mockupAlt && project.mockupAltEn)
+    const metadata = await sharp(readFileSync(`public${project.mockup}`)).metadata()
+    assert.equal(metadata.format,'png')
+    assert.ok(metadata.width && metadata.height && Math.abs(metadata.width/metadata.height-16/9)<.01)
+  }
+  assert.equal(content.projects.find((item) => item.id === 'gsmsv')?.mockupKind, 'placeholder')
+  assert.equal(content.projects.find((item) => item.id === 'poppy')?.mockupKind, 'real')
 })

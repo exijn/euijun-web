@@ -17,11 +17,12 @@ export function useAnimatedDisclosure() {
     const opening = !desired.current
     desired.current = opening
     const from = element.open ? panel.getBoundingClientRect().height : 0
+    // Fix the current visual height before cancelling a reversed animation.
+    panel.style.height = `${from}px`
+    panel.style.overflow = 'hidden'
     animation.current?.cancel()
     animation.current = null
     element.open = true
-    panel.style.height = `${from}px`
-    panel.style.overflow = 'hidden'
     setExpanded(opening)
     const finish = () => {
       element.open = opening
@@ -31,7 +32,7 @@ export function useAnimatedDisclosure() {
     }
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || !panel.animate) { finish(); return }
     const to = opening ? panel.scrollHeight : 0
-    const motion = panel.animate([{ height: `${from}px`, opacity: opening ? .7 : 1 }, { height: `${to}px`, opacity: opening ? 1 : .7 }], { duration: 400, easing: 'cubic-bezier(.2,.75,.2,1)', fill: 'forwards' })
+    const motion = panel.animate([{ height: `${from}px` }, { height: `${to}px` }], { duration: 400, easing: 'cubic-bezier(.2,.75,.2,1)', fill: 'forwards' })
     animation.current = motion
     motion.onfinish = () => { if (animation.current === motion) { motion.cancel(); animation.current = null; finish() } }
   }

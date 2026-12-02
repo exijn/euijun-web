@@ -4,6 +4,7 @@ import { localizedPeriod, publicContent } from '../shared/content'
 import { Icon, type IconName } from './components/Icon'
 import { ThemeSelector, type ThemeChoice } from './components/ThemeSelector'
 import { useLanguageTransition } from './motion/useLanguageTransition'
+import { useHeaderVisibility } from './motion/useHeaderVisibility'
 
 type Language = 'ko' | 'en'
 const localized = (ko: string, en: string | undefined, language: Language) => language === 'en' && en ? en : ko
@@ -21,6 +22,7 @@ export function ProjectDetail({ content, slug, preview = false, previewLanguage,
   const [internalTheme, setTheme] = useState<ThemeChoice>(() => { const saved = localStorage.getItem('profile-theme'); return saved === 'light' || saved === 'dark' ? saved : 'system' })
   const language = previewLanguage ?? internalLanguage
   const theme = previewTheme ?? internalTheme
+  const { headerRef, scrolled, headerHidden, suspendHeaderScroll } = useHeaderVisibility(preview)
   const languageMotion = useLanguageTransition(language, (next) => {
     if (!preview) {
       history.pushState(null, '', `${next === 'en' ? '/en' : ''}/projects/${slug}`)
@@ -28,6 +30,7 @@ export function ProjectDetail({ content, slug, preview = false, previewLanguage,
     }
     setLanguage(next)
   }, preview)
+  useEffect(() => { if (languageMotion.phase === 'idle') suspendHeaderScroll(false) }, [languageMotion.phase, suspendHeaderScroll])
   useEffect(() => {
     if (preview) return
     const sync = () => setLanguage(location.pathname.startsWith('/en/') ? 'en' : 'ko')
@@ -87,7 +90,7 @@ export function ProjectDetail({ content, slug, preview = false, previewLanguage,
   ].filter(([, value]) => Boolean(value))
   return <div className="profile-site project-site" data-language-phase={languageMotion.phase}>
     {!preview && <a className="profile-skip" href="#project-main">{language === 'en' ? 'Skip to project' : '프로젝트 본문으로'}</a>}
-    <header className="profile-header"><div className="profile-wrap header-inner"><a className="project-header-home" href={home + '#projects'}><span aria-hidden="true">←</span><span data-lang-text>{t.back}</span></a><div className="header-controls"><div className="language-control" aria-label={language === 'en' ? 'Language' : '언어 선택'}>{(['ko','en'] as const).map((item) => <button key={item} type="button" className={language === item ? 'active' : ''} aria-pressed={language === item} lang={item} onClick={() => languageMotion.change(item)}>{item.toUpperCase()}</button>)}</div><ThemeSelector value={theme} onChange={setTheme} language={language} /></div></div></header>
+    <header ref={headerRef} className={'profile-header assembly-header' + (scrolled ? ' is-scrolled' : '') + (headerHidden ? ' is-hidden' : '')}><div className="profile-wrap header-inner"><a className="project-header-home" href={home + '#projects'}><span aria-hidden="true">←</span><span data-lang-text>{t.back}</span></a><div className="header-controls"><div className="language-control" aria-label={language === 'en' ? 'Language' : '언어 선택'}>{(['ko','en'] as const).map((item) => <button key={item} type="button" className={language === item ? 'active' : ''} aria-pressed={language === item} lang={item} onClick={() => { if (item !== language) suspendHeaderScroll(true); languageMotion.change(item) }}>{item.toUpperCase()}</button>)}</div><ThemeSelector value={theme} onChange={setTheme} language={language} /></div></div></header>
     <main id="project-main" className="profile-wrap project-detail-main">
       <div className="project-detail-heading"><img src={project.logo || `/images/projects/${slug}-logo.png`} alt={language === 'en' ? project.logoAltEn || `${project.name} logo` : project.logoAlt || `${project.name} 로고`} width="100" height="100" /><div><p className="eyebrow" data-lang-text>{localized(project.status, project.statusEn, language)}</p><h1>{project.name}</h1><p data-lang-text>{localized(project.headline, project.headlineEn, language)}</p></div></div>
       <figure className="project-mockup"><img src={project.mockup || `/images/projects/${slug}-mockup.png`} alt={language === 'en' ? project.mockupAltEn || `${project.name} service image` : project.mockupAlt || `${project.name} 서비스 이미지`} width="1920" height="1080" />{project.mockupKind !== 'real' && <figcaption data-lang-text>{t.placeholder}</figcaption>}{project.mockupKind === 'real' && project.mockupCaption && <figcaption data-lang-text>{localized(project.mockupCaption, project.mockupCaptionEn, language)}</figcaption>}</figure>

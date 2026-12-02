@@ -8,7 +8,7 @@ exijn.com은 한의준의 개인 프로필, 디지털 명함, 활동 기록과 �
 
 홈페이지 순서: Profile → About → Portfolio → Now → Main Projects → Journey → Side Projects → Open Source → Events & Community → Interests → Uses → Connect. Writing, Beyond Code, Gallery, Awards는 독립 공개 섹션으로 표시하지 않지만 기존 저장 콘텐츠는 유지한다. Uses는 기본 접힘 상태다. 오른쪽 데스크톱 목차와 모바일 헤더 목차는 실제 공개 섹션만 표시한다. Portfolio는 PDF가 준비 중일 때 상태만 보여주며 보기·다운로드 작업은 제공하지 않는다.
 
-대표 프로젝트는 GOMS V3, Washer V2, GSMC V4, GSMSV, Poppy 순서다. 홈페이지에는 로고, 짧은 서비스 설명, 역할, 참여 기간, 상태와 상세 이동을 표시한다. 기존 slug의 한국어 `/projects/:slug`와 영어 `/en/projects/:slug` 정적 페이지는 서비스 자체를 소개한다. 상세에는 개요, 배경, 대상, 버전별 상태, 주요 기능, 범위가 명시된 이용 지표, 운영 사실, 분야별 기술, 향후 방향, 역할별 저장소와 서비스 링크를 제공한다. GSMSV V1 운영과 V2 개발 범위를 구분한다. 정보가 없으면 선택 영역을 숨긴다. 승인받은 사실 외에 수치·성과·링크를 추측하지 않는다.
+대표 프로젝트의 공개 이름은 GOMS, Washer, GSMC, GSMSV, Poppy 순서다. 개발·출시 역사와 저장소명에는 필요한 버전 정보를 유지한다. 홈페이지에는 로고, 짧은 서비스 설명, 역할, 참여 기간, 상태와 상세 이동을 표시한다. 기존 slug의 한국어 `/projects/:slug`와 영어 `/en/projects/:slug` 정적 페이지는 서비스 자체를 소개한다. 상세에는 개요, 배경, 대상, 버전별 상태, 주요 기능, 범위가 명시된 이용 지표, 운영 사실, 분야별 기술, 향후 방향, 역할별 저장소와 서비스 링크를 제공한다. GSMSV V1 운영과 V2 개발 범위를 구분한다. 정보가 없으면 선택 영역을 숨긴다. 승인받은 사실 외에 수치·성과·링크를 추측하지 않는다.
 
 ## 데이터와 공개 기준
 
@@ -18,7 +18,7 @@ exijn.com은 한의준의 개인 프로필, 디지털 명함, 활동 기록과 �
 
 ## 상호작용과 접근성
 
-초기 화면은 애니메이션 없이 즉시 보인다. 아래로 처음 탐색할 때 새 섹션만 IntersectionObserver로 한 번 나타난다. 위로 이동하거나 재방문해도 사라지거나 다시 실행되지 않는다. JavaScript·Observer가 없거나 모션 감소 설정이면 콘텐츠는 그대로 보인다. 키보드 초점과 직접 앵커 이동도 숨김 상태를 해제한다.
+초기 화면은 애니메이션 없이 즉시 보인다. 새 문서 방문·새 탭·새로고침은 각각 새로운 Fade Reveal 생명주기를 시작한다. 같은 문서 안에서 아래로 처음 탐색할 때 새 섹션만 IntersectionObserver로 한 번 나타난다. 위로 이동하거나 해당 문서에서 다시 방문해도 사라지거나 다시 실행되지 않는다. 언어·테마·접힘 상태 변경은 새 방문이 아니다. JavaScript·Observer가 없거나 모션 감소 설정이면 콘텐츠는 그대로 보인다. 키보드 초점과 직접 앵커 이동도 숨김 상태를 해제한다.
 
 GitHub, LinkedIn, Instagram은 안전한 외부 링크다. Discord는 공개 사용자명 `e.jxn_2` 복사 동작이다. 프로필 카드의 오른쪽에 각 플랫폼 이름과 동작을 명시하고, 카드 안에 이메일 복사·연락처 vCard·공유 작업을 둔다. PDF 공개는 관리자의 명시적 상태 변경이 필요하다. 라이트·다크·시스템 테마와 한국어·영어를 지원하며 언어 전환 시 텍스트만 짧게 전환한다.
 
@@ -27,3 +27,5 @@ GitHub, LinkedIn, Instagram은 안전한 외부 링크다. Discord는 공개 사
 ## Refined browsing layout
 
 The public site uses a 1232px shared container and headings above section content. A subtle right-edge TOC appears on large screens, while smaller screens use the header TOC button. The theme selector is a keyboard-accessible popover shared by the homepage and project detail pages. Social rows have clear interaction states. Project rows favor a coherent logo-and-content group; detail pages use a consistent showcase width. The header omits repeated name branding, tracks the same active section as the TOC and browser title, and hides during sustained downward scrolling. The first downward exploration fades content in once at its settled position; previous sections remain static.
+
+개인 Uses는 승인된 13개 분류, 91개 항목으로 구성한다. 전체는 기본 접힘, 분류별 대표 58개는 전체 펼침 직후 표시, 추가 33개는 각 분류의 독립 펼침으로 확인한다. 분류 내부 상태는 같은 방문에서 전체 Uses를 다시 열어도 유지한다. 아이콘은 검증된 로컬 SVG 또는 의미 아이콘이며 `content/technology-icons.json`에서 출처와 매핑을 관리한다. 관리자는 분류·항목·대표 여부·순서·등록 아이콘을 편집한다. 행사 기록에는 소유자가 확인한 AI TECH+ 2025 광주 부스 운영을 포함한다.

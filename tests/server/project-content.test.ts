@@ -8,7 +8,7 @@ const projects = content.projects.filter((project) => project.category === 'main
 
 test('five service showcases keep approved names, facts, roles, and scoped metrics', () => {
   assert.deepEqual(projects.map(({ slug, name }) => [slug, name]), [
-    ['goms', 'GOMS V3'], ['washer', 'Washer V2'], ['gsmc', 'GSMC V4'], ['gsmsv', 'GSMSV'], ['poppy', 'Poppy'],
+    ['goms', 'GOMS'], ['washer', 'Washer'], ['gsmc', 'GSMC'], ['gsmsv', 'GSMSV'], ['poppy', 'Poppy'],
   ])
   const byId = Object.fromEntries(projects.map((project) => [project.id, project]))
   assert.deepEqual(byId.goms.usageMetrics?.map(({ label, value }) => [label, value]), [['누적 가입자', '600명'], ['현재 이용자', '약 300명']])

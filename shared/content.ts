@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import technologyIcons from '../content/technology-icons.json' with { type: 'json' }
 
 const text = (max = 500) => z.string().trim().max(max).refine((value) => ![...value].some((char) => char.charCodeAt(0) < 32 && !['\n', '\r', '\t'].includes(char)), '제어 문자는 사용할 수 없습니다.')
 const required = (max = 100) => text(max).min(1, '필수 항목입니다.')
@@ -101,7 +102,7 @@ export const contentSchema = z.object({
   nowUpdatedAt: z.union([z.literal(''), z.iso.date()]).optional(),
   about: z.object({ heading: required(200), headingEn: required(200), introduction: required(800), introductionEn: required(800), identity: z.array(z.object({ ...base, ...localizedItem, icon: text(50) }).strict()).max(6), leadership: z.array(z.object({ ...base, ...localizedItem }).strict()).max(6) }).strict().optional(),
   events: z.array(z.object({ ...base, ...localizedItem, year: z.number().int().min(2000).max(2100), role: required(150), roleEn: required(150), image: eventImage.optional(), imageAlt: text(200).optional(), imageAltEn: text(200).optional(), url: link.optional() }).strict()).max(30).optional(),
-  uses: z.array(z.object({ ...base, name: required(100), nameEn: required(100), items: z.array(required(80)).min(1).max(30) }).strict()).max(20).optional(),
+  uses: z.array(z.object({ ...base, name: required(100), nameEn: required(100), items: z.array(z.union([required(80), z.object({ ...base, name: required(80), icon: z.string().refine((value) => Object.hasOwn(technologyIcons, value), '등록된 아이콘을 선택하세요.'), featured: z.boolean() }).strict()])).min(1).max(30) }).strict()).max(20).optional(),
   writing: z.array(z.object({ ...base, title: required(180), titleEn: required(180), description: text(300), descriptionEn: text(300), publishedAt: z.iso.date(), url: requiredUrl() }).strict()).max(20).optional(),
   interests: z.array(z.object({ ...base, title: required(100), titleEn: required(100), description: text(300), descriptionEn: text(300), icon: text(50).optional() }).strict()).max(12).optional(),
   skills: z.array(z.object({ ...base, name: required(60), items: z.array(required(60)).min(1).max(20) }).strict()).max(8),
@@ -126,6 +127,16 @@ export const contentSchema = z.object({
   content.openSource.owned?.forEach((item, index) => {
     const ids = new Set<string>()
     item.links?.forEach((link, linkIndex) => { if (ids.has(link.id)) ctx.addIssue({ code: 'custom', path: ['openSource','owned',index,'links',linkIndex,'id'], message: 'ID가 중복되었습니다.' }); ids.add(link.id) })
+  })
+  content.uses?.forEach((group, groupIndex) => {
+    const featured = group.items.filter((item) => typeof item !== 'string' && item.featured)
+    if (featured.length > 5) ctx.addIssue({ code: 'custom', path: ['uses', groupIndex, 'items'], message: '대표 기술은 분류당 최대 5개입니다.' })
+    const ids = new Set<string>()
+    group.items.forEach((item, index) => {
+      if (typeof item === 'string') return
+      if (ids.has(item.id)) ctx.addIssue({ code: 'custom', path: ['uses', groupIndex, 'items', index, 'id'], message: '기술 ID가 중복되었습니다.' })
+      ids.add(item.id)
+    })
   })
   content.projects.forEach((project, projectIndex) => {
     if (project.detailEnabled && !project.slug) ctx.addIssue({ code: 'custom', path: ['projects', projectIndex, 'slug'], message: '상세 페이지에는 slug가 필요합니다.' })
@@ -178,7 +189,7 @@ export function publicContent(content: SiteContent): SiteContent {
     writing: content.writing?.filter((item) => item.published),
     interests: content.interests?.filter((item) => item.published),
     events: content.events?.filter((item) => item.published),
-    uses: content.uses?.filter((item) => item.published),
+    uses: content.uses?.filter((item) => item.published).map((group) => ({ ...group, items: group.items.filter((item) => typeof item === 'string' || item.published) })),
     about: content.about && { ...content.about, identity: content.about.identity.filter((item) => item.published), leadership: content.about.leadership.filter((item) => item.published) },
   }
 }

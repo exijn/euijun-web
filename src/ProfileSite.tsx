@@ -7,6 +7,8 @@ import { Icon, type IconName } from './components/Icon'
 import { ThemeSelector } from './components/ThemeSelector'
 import { useLanguageTransition } from './motion/useLanguageTransition'
 import { useAnimatedDisclosure } from './motion/useAnimatedDisclosure'
+import { useHeaderVisibility } from './motion/useHeaderVisibility'
+import technologyIcons from '../content/technology-icons.json' with { type: 'json' }
 
 type Language = 'ko' | 'en'
 type Theme = 'light' | 'dark' | 'system'
@@ -82,7 +84,10 @@ export function Site({ content, preview = false, previewLanguage, previewTheme }
     set('link[rel="canonical"]', url, 'href')
   }, [language, preview, profile])
   const root = useRef<HTMLDivElement>(null)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const { headerRef, scrolled, headerHidden, suspendHeaderScroll, showHeader } = useHeaderVisibility(preview, menuOpen)
   const languageAnchor = useRef<{ id: string; top: number } | null>(null)
+  useEffect(() => { if (languageMotion.phase === 'idle') suspendHeaderScroll(false) }, [languageMotion.phase, suspendHeaderScroll])
   useLayoutEffect(() => {
     const anchor = languageAnchor.current
     languageAnchor.current = null
@@ -91,8 +96,6 @@ export function Site({ content, preview = false, previewLanguage, previewTheme }
     if (section) scrollBy({ top: section.getBoundingClientRect().top - anchor.top, behavior: 'instant' })
   }, [language])
   useOneTimeReveal(root, preview)
-  const [menuOpen, setMenuOpen] = useState(false)
-  const headerRef = useRef<HTMLElement>(null)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     if (!menuOpen) return
@@ -101,35 +104,9 @@ export function Site({ content, preview = false, previewLanguage, previewTheme }
     addEventListener('keydown', keyDown)
     document.addEventListener('pointerdown', outside)
     return () => { removeEventListener('keydown', keyDown); document.removeEventListener('pointerdown', outside) }
-  }, [menuOpen])
+  }, [menuOpen, headerRef])
   const [activeSection, setActiveSection] = useState('top')
-  const [scrolled, setScrolled] = useState(false)
-  const [headerHidden, setHeaderHidden] = useState(false)
   const [message, setMessage] = useState('')
-  useEffect(() => {
-    if (preview) return
-    let lastY = scrollY
-    let distance = 0
-    let frame = 0
-    const update = () => {
-      frame = 0
-      const y = scrollY
-      const delta = y - lastY
-      if (Math.sign(delta) !== Math.sign(distance)) distance = 0
-      distance += delta
-      lastY = y
-      setScrolled(y > 24)
-      const busy = menuOpen || headerRef.current?.querySelector(':focus-visible') || headerRef.current?.querySelector('.theme-trigger[aria-expanded="true"]')
-      if (y < 90 || busy || distance < -16) { setHeaderHidden(false); distance = 0 }
-      else if (distance > 50) { setHeaderHidden(true); distance = 0 }
-    }
-    const scroll = () => { if (!frame) frame = requestAnimationFrame(update) }
-    const focus = () => setHeaderHidden(false)
-    const header = headerRef.current
-    addEventListener('scroll', scroll, { passive: true })
-    header?.addEventListener('focusin', focus)
-    return () => { cancelAnimationFrame(frame); removeEventListener('scroll', scroll); header?.removeEventListener('focusin', focus) }
-  }, [menuOpen, preview])
   useEffect(() => { if (!message) return; const timer = setTimeout(() => setMessage(''), 4000); return () => clearTimeout(timer) }, [message])
   const main = publicData.projects.filter((item) => item.category !== 'side')
   const side = publicData.projects.filter((item) => item.category === 'side')
@@ -150,10 +127,18 @@ export function Site({ content, preview = false, previewLanguage, previewTheme }
     if (preview || !location.hash) return
     const frame = requestAnimationFrame(() => {
       const target = document.getElementById(decodeURIComponent(location.hash.slice(1)))
-      if (target && scrollY < 24) target.scrollIntoView({ block: 'start', behavior: 'instant' })
+      if (location.hash === '#top') { scrollTo({ top: 0, behavior: 'instant' }); showHeader() }
+      else if (target && scrollY < 24) target.scrollIntoView({ block: 'start', behavior: 'instant' })
     })
     return () => cancelAnimationFrame(frame)
-  }, [preview])
+  }, [preview, showHeader])
+  useEffect(() => {
+    if (preview) return
+    const exactTop = () => { if (location.hash === '#top') { scrollTo({ top: 0, behavior: 'instant' }); showHeader() } }
+    addEventListener('hashchange', exactTop)
+    addEventListener('popstate', exactTop)
+    return () => { removeEventListener('hashchange', exactTop); removeEventListener('popstate', exactTop) }
+  }, [preview, showHeader])
   useEffect(() => {
     let frame = 0
     const update = () => {
@@ -186,6 +171,8 @@ export function Site({ content, preview = false, previewLanguage, previewTheme }
   const socialBody = (item: typeof links[number]) => <>{socialIcon(item.icon || item.platform)}<span className="hero-social-copy"><strong data-lang-text>{localized(item.label, item.labelEn, language)}</strong><small data-lang-text>{item.username || localized(item.description, item.descriptionEn, language)}</small></span><Icon name={item.action === 'copy' ? 'copy' : 'external'} className="social-action-icon" /></>
   const share = async () => { try { const result = await shareProfile(name, profileUrl); if (result === 'shared') notify(t.shared); if (result === 'copied') notify(t.linkCopied) } catch { notify(t.shareFailed) } }
   const switchTo = (next: Language) => {
+    if (next === language) return
+    suspendHeaderScroll(true)
     if (next !== language && scrollY > 24) {
       const readingLine = innerHeight * .35
       const sections = [...(root.current?.querySelectorAll<HTMLElement>('[data-unfold]') ?? [])]
@@ -193,7 +180,13 @@ export function Site({ content, preview = false, previewLanguage, previewTheme }
       if (section) languageAnchor.current = { id: section.id, top: section.getBoundingClientRect().top }
     }
     languageMotion.change(next)
+  }
+  const goTop = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault()
+    history.pushState(null, '', '#top')
+    showHeader()
     setMenuOpen(false)
+    scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
   }
 
   return <div className="profile-site" ref={root} data-language-phase={languageMotion.phase}>
@@ -207,9 +200,9 @@ export function Site({ content, preview = false, previewLanguage, previewTheme }
           <button ref={menuButtonRef} className="mobile-menu-button" type="button" aria-label={menuOpen ? t.close : t.toc} aria-expanded={menuOpen} aria-controls="profile-mobile-menu" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? '×' : '☷'}</button>
         </div>
       </div>
-      {menuOpen && <nav className="mobile-nav" id="profile-mobile-menu" aria-label={t.toc}>{nav.map((item) => <a key={item.id} href={'#' + item.id} aria-current={activeSection === item.id ? 'location' : undefined} onClick={() => setMenuOpen(false)}><span data-lang-text>{item.label}</span></a>)}</nav>}
+      {menuOpen && <nav className="mobile-nav" id="profile-mobile-menu" aria-label={t.toc}>{nav.map((item) => <a key={item.id} href={'#' + item.id} aria-current={activeSection === item.id ? 'location' : undefined} onClick={item.id === 'top' ? goTop : () => setMenuOpen(false)}><span data-lang-text>{item.label}</span></a>)}</nav>}
     </header>}
-    {!preview && <nav className="profile-toc" aria-label={t.toc} tabIndex={0}>{nav.map((item) => <a key={item.id} href={'#' + item.id} aria-label={item.label} aria-current={activeSection === item.id ? 'location' : undefined}><span className="toc-mark" aria-hidden="true"/><span className="toc-label">{item.label}</span></a>)}</nav>}
+    {!preview && <nav className="profile-toc" aria-label={t.toc} tabIndex={0}>{nav.map((item) => <a key={item.id} href={'#' + item.id} onClick={item.id === 'top' ? goTop : undefined} aria-label={item.label} aria-current={activeSection === item.id ? 'location' : undefined}><span className="toc-mark" aria-hidden="true"/><span className="toc-label">{item.label}</span></a>)}</nav>}
 
     <main id="main" tabIndex={-1}>
       <section className="profile-wrap hero-section" id="top" aria-labelledby="profile-name">
@@ -264,7 +257,7 @@ export function Site({ content, preview = false, previewLanguage, previewTheme }
 
       <section className="connect-section" id="connect" data-unfold aria-labelledby="connect-title"><div className="profile-wrap connect-inner unfold-inner"><div><p className="eyebrow" data-lang-text>{t.contact}</p><SectionHeading id="connect-title" icon="mail">{t.connect}</SectionHeading><p data-lang-text>{localized(profile.contactText, profile.contactTextEn, language)}</p></div><div className="connect-actions">{profile.email && <a className="connect-email" href={'mailto:' + profile.email}>{profile.email}<span aria-hidden="true">↗</span></a>}{links.map((item) => item.action === 'copy' ? <button key={item.id} type="button" className="connect-link" onClick={() => void copyUsername(item.username || '')}><span className="connect-platform">{socialIcon(item.icon || item.platform)}<span><strong>{localized(item.label,item.labelEn,language)}</strong><small>{item.username}</small></span></span><span aria-hidden="true">⧉</span></button> : <Outbound key={item.id} href={item.url} className="connect-link"><span className="connect-platform">{socialIcon(item.icon || item.platform)}<span><strong>{localized(item.label, item.labelEn, language)}</strong><small>{item.username || localized(item.description, item.descriptionEn, language)}</small></span></span></Outbound>)}</div></div></section>
     </main>
-    {!preview && <footer className="profile-wrap profile-footer"><span>© {profile.name} · {profile.domain}</span><a href="#top">{t.top} ↑</a></footer>}
+    {!preview && <footer className="profile-wrap profile-footer"><span>© {profile.name} · {profile.domain}</span><a href="#top" onClick={goTop}>{t.top} ↑</a></footer>}
     {message && <div className="profile-toast" role="status">{message}</div>}
   </div>
 }
@@ -281,7 +274,7 @@ function SideProject({ project, language, t }: { project: Project; language: Lan
   const { details, expanded, toggle } = useAnimatedDisclosure()
   return <details ref={details}>
     <summary aria-expanded={expanded} onClick={toggle}><span>{project.name}</span><small data-lang-text>{localized(project.headline, project.headlineEn, language)}</small><span className="detail-plus" aria-hidden="true">+</span></summary>
-    <div className="side-detail" data-disclosure-panel><p data-lang-text>{localized(project.role, project.roleEn, language)}</p>{project.github && <Outbound href={project.github}>{t.repository}</Outbound>}</div>
+    <div className="side-detail" data-disclosure-panel><div className="side-detail-inner"><p data-lang-text>{localized(project.role, project.roleEn, language)}</p>{project.github && <Outbound href={project.github}>{t.repository}</Outbound>}</div></div>
   </details>
 }
 
@@ -289,6 +282,33 @@ function UsesDisclosure({ uses, language, title }: { uses: NonNullable<SiteConte
   const { details, expanded, toggle } = useAnimatedDisclosure()
   return <details className="uses-disclosure" ref={details}>
     <summary aria-expanded={expanded} onClick={toggle}><h2 id="uses-title" className="section-title"><Icon name="laptop" /><span data-lang-text>{title}</span></h2><span className="uses-toggle" aria-hidden="true">+</span></summary>
-    <div data-disclosure-panel className="uses-panel"><dl>{uses.map((item) => <div key={item.id}><dt data-lang-text>{localized(item.name,item.nameEn,language)}</dt><dd>{item.items.join(' · ')}</dd></div>)}</dl></div>
+    <div data-disclosure-panel className="uses-panel"><div className="uses-groups">{uses.map((item) => <TechnologyCategory key={item.id} group={item} language={language} />)}</div></div>
   </details>
+}
+
+type TechnologyGroup = NonNullable<SiteContent['uses']>[number]
+type TechnologyEntry = TechnologyGroup['items'][number]
+function TechnologyMark({ entry }: { entry: TechnologyEntry }) {
+  const key = typeof entry === 'string' ? 'semantic:code' : entry.icon
+  const item = technologyIcons[key as keyof typeof technologyIcons]
+  if (item?.type === 'asset' && 'path' in item) return <img className="technology-logo" src={item.path} alt="" aria-hidden="true" width="18" height="18" loading="lazy" />
+  const icon = item?.type === 'semantic' && 'icon' in item ? item.icon as IconName : 'code'
+  return <Icon name={icon} className="technology-logo technology-fallback" />
+}
+function TechnologyList({ items }: { items: TechnologyEntry[] }) {
+  return <ul className="technology-list">{items.map((entry) => <li key={typeof entry === 'string' ? entry : entry.id}><TechnologyMark entry={entry} /><span>{typeof entry === 'string' ? entry : entry.name}</span></li>)}</ul>
+}
+function TechnologyCategory({ group, language }: { group: TechnologyGroup; language: Language }) {
+  const { details, expanded, toggle } = useAnimatedDisclosure()
+  const entries = group.items.map((item, index) => typeof item === 'string' ? { id: `legacy-${index}`, published: true, name: item, icon: 'semantic:code', featured: index < 5 } : item)
+  const representative = entries.filter((item) => item.featured).slice(0, 5)
+  const additional = entries.filter((item) => !item.featured)
+  return <div className="technology-category">
+    <h3 data-lang-text>{localized(group.name, group.nameEn, language)}</h3>
+    <TechnologyList items={representative} />
+    {additional.length > 0 && <details className="technology-more" ref={details}>
+      <summary onClick={toggle} aria-expanded={expanded}><span data-lang-text>{expanded ? language === 'ko' ? '접기' : 'Show less' : language === 'ko' ? `+${additional.length}개 더 보기` : `View ${additional.length} more`}</span><Icon name="chevronDown" /></summary>
+      <div data-disclosure-panel><TechnologyList items={additional} /></div>
+    </details>}
+  </div>
 }
