@@ -252,6 +252,7 @@ a:hover .out-arrow { color: var(--accent-text); }
 .event-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .event-role { color: var(--accent-text) !important; font-weight: 650; }
 .event-project-link { display: inline-flex; align-items: center; justify-self: end; gap: 8px; min-height: 40px; padding: 5px 9px; border-radius: 5px; background: var(--surface2); font-size: 13px; font-weight: 700; white-space: nowrap; text-decoration: none; color: var(--accent-text); transition: background 200ms ease, color 200ms ease; }
+.event-list li[id^='event-'] { scroll-margin-top: 82px; }
 .event-project-link > span:not(.event-project-logo) { color: inherit; }
 .event-project-link:hover { background: var(--surface); color: var(--accent-hover); }
 .event-project-arrow { margin-left: 4px; }
@@ -655,6 +656,7 @@ a:hover .out-arrow { color: var(--accent-text); }
 .project-related-links a > svg:last-child { width: 14px; height: 14px; margin-left: auto; opacity: .55; }
 .project-related-links a:hover { background: var(--surface2); border-color: var(--line); }
 .project-pagination { margin-top: 60px; }
+.project-quick-nav { display: none; }
 @media (max-width: 700px) {
   .project-detail-main { padding-top: 16px; }
   .project-detail-main .project-external { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); margin-bottom: 36px; }
@@ -664,5 +666,44 @@ a:hover .out-arrow { color: var(--accent-text); }
   .project-detail-section > p { font-size: 16px; }
   .detail-feature-list, .technology-groups, .project-related-links { grid-template-columns: 1fr; }
   .project-facts { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 700px) {
+  .project-quick-nav { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 8px; margin: -12px 0 30px; }
+  .project-quick-nav > div:last-child { display: flex; justify-content: flex-end; }
+  .project-quick-nav a { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 44px; max-width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 5px; color: var(--accent-text); text-decoration: none; font-size: 13px; }
+  .project-quick-nav a:hover { background: var(--surface2); }
+  .project-quick-nav strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+  .project-quick-count { color: var(--muted); font-size: 13px; font-weight: 700; white-space: nowrap; }
+}
+@media (max-width: 360px) { .project-quick-nav strong { display: none; } }
+@media (max-width: 900px) and (pointer: coarse) {
+  .project-actions a, .event-project-link, .owned-links a, .side-detail-links a { display: inline-flex; align-items: center; min-height: 44px; padding-block: 8px; }
+}
+@media (max-width: 900px) {
+  .mobile-nav.has-more-below { box-shadow: 0 8px 22px rgba(0,0,0,.1), inset 0 -16px 12px -13px var(--accent-text); }
+  .mobile-nav.has-more-above { border-top-color: var(--accent-text); }
+}
+@container profile (max-width: 480px) {
+  .hero-section { padding-top: 16px; padding-bottom: 30px; }
+  .hero-card { padding: 16px; }
+  .hero-main { grid-template-columns: 104px minmax(0,1fr); gap: 0 14px; }
+  .hero-main .portrait-motion { width: 104px; grid-column: 1; grid-row: 2 / 5; margin: 0; }
+  .hero-copy { display: contents; }
+  .hero-copy .eyebrow { grid-column: 1 / -1; grid-row: 1; margin: 0 0 12px; font-size: 12px; line-height: 1.45; }
+  .hero-copy h1 { grid-column: 2; grid-row: 2; font-size: clamp(29px, 8vw, 37px); }
+  .hero-copy .secondary-name { grid-column: 2; grid-row: 3; font-size: 13px; }
+  .hero-copy .hero-role { grid-column: 2; grid-row: 4; font-size: 13px; line-height: 1.45; }
+  .hero-copy .hero-leadership { grid-column: 1 / -1; grid-row: 5; margin: 12px 0 0; font-size: 13px; line-height: 1.45; }
+  .hero-copy .hero-intro { grid-column: 1 / -1; grid-row: 6; margin-top: 12px; font-size: 15px; }
+  .hero-social-panel { margin-top: 14px; padding-top: 14px; }
+  .hero-social-heading { margin-bottom: 7px; }
+  .hero-links { gap: 4px; }
+  .hero-social-row { padding: 6px 8px; }
+  .hero-card .quick-actions { gap: 6px; margin-top: 14px; padding-top: 12px; }
+  .language-control button { min-width: 44px; min-height: 44px; }
+}
+@container profile (max-width: 340px) {
+  .hero-main { grid-template-columns: 104px minmax(0,1fr); gap: 0 12px; }
+  .hero-links { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { .project-external a { transition: none; } }

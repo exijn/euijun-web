@@ -24,6 +24,10 @@ const outbound = (url: string, label: string, key: string, type: string) => <a k
 
 export function ProjectDetail({ content, slug, preview = false, previewLanguage, previewTheme }: { content: SiteContent; slug: string; preview?: boolean; previewLanguage?: Language; previewTheme?: 'light' | 'dark' }) {
   const data = preview ? content : publicContent(content)
+  const fromEvents = !preview && new URLSearchParams(location.search).get('from') === 'events'
+  const requestedEvent = !preview ? new URLSearchParams(location.search).get('event') : null
+  const eventId = fromEvents ? data.events?.find((item) => item.id === requestedEvent && !item.url && item.project && data.projects.some((candidate) => candidate.id === item.project && candidate.detailEnabled && candidate.slug))?.id : undefined
+  const contextQuery = fromEvents ? `?from=events${eventId ? `&event=${encodeURIComponent(eventId)}` : ''}` : ''
   const [internalLanguage, setLanguage] = useState<Language>(location.pathname.startsWith('/en') ? 'en' : 'ko')
   const [internalTheme, setTheme] = useState<ThemeChoice>(() => { const saved = localStorage.getItem('profile-theme'); return saved === 'light' || saved === 'dark' ? saved : 'system' })
   const language = previewLanguage ?? internalLanguage
@@ -31,7 +35,7 @@ export function ProjectDetail({ content, slug, preview = false, previewLanguage,
   const { headerRef, scrolled, headerHidden, suspendHeaderScroll } = useHeaderVisibility(preview)
   const languageMotion = useLanguageTransition(language, (next) => {
     if (!preview) {
-      history.pushState(null, '', `${next === 'en' ? '/en' : ''}/projects/${slug}`)
+      history.pushState(null, '', `${next === 'en' ? '/en' : ''}/projects/${slug}${contextQuery}`)
       try { localStorage.setItem('profile-language', next) } catch { /* Navigation remains available. */ }
     }
     setLanguage(next)
@@ -78,7 +82,9 @@ export function ProjectDetail({ content, slug, preview = false, previewLanguage,
     set('link[rel="canonical"]', resolved.canonical, 'href')
   }, [language, data.profile, preview, project])
   const home = language === 'en' ? '/en' : '/'
-  const route = (item: Project) => `${language === 'en' ? '/en' : ''}/projects/${item.slug}`
+  const returnUrl = home + (fromEvents ? eventId ? `#event-${eventId}` : '#events' : '#projects')
+  const returnLabel = fromEvents ? (language === 'en' ? 'Back to Events & Community' : '행사와 커뮤니티로 돌아가기') : labels[language].back
+  const route = (item: Project) => `${language === 'en' ? '/en' : ''}/projects/${item.slug}${contextQuery}`
   const t = labels[language]
   if (!project) return <div className="profile-site"><main className="profile-wrap project-not-found"><h1>{t.notFound}</h1><a href={home}>{t.back}</a></main></div>
   const projects = data.projects.filter((item) => item.category !== 'side' && item.detailEnabled && item.slug)
@@ -106,7 +112,7 @@ export function ProjectDetail({ content, slug, preview = false, previewLanguage,
   ].filter(([, value]) => Boolean(value))
   return <div className="profile-site project-site" data-language-phase={languageMotion.phase}>
     {!preview && <a className="profile-skip" href="#project-main">{language === 'en' ? 'Skip to project' : '프로젝트 본문으로'}</a>}
-    <header ref={headerRef} className={'profile-header assembly-header' + (scrolled ? ' is-scrolled' : '') + (headerHidden ? ' is-hidden' : '')}><div className="profile-wrap header-inner"><a className="project-header-home" href={home + '#projects'}><span aria-hidden="true">←</span><span data-lang-text>{t.back}</span></a><div className="header-controls"><div className="language-control" aria-label={language === 'en' ? 'Language' : '언어 선택'}>{(['ko','en'] as const).map((item) => <button key={item} type="button" className={language === item ? 'active' : ''} aria-pressed={language === item} lang={item} onClick={() => { if (item !== language) suspendHeaderScroll(true); languageMotion.change(item) }}>{item.toUpperCase()}</button>)}</div><ThemeSelector value={theme} onChange={setTheme} language={language} /></div></div></header>
+    <header ref={headerRef} className={'profile-header assembly-header' + (scrolled ? ' is-scrolled' : '') + (headerHidden ? ' is-hidden' : '')}><div className="profile-wrap header-inner"><a className="project-header-home" href={returnUrl}><span aria-hidden="true">←</span><span data-lang-text>{returnLabel}</span></a><div className="header-controls"><div className="language-control" aria-label={language === 'en' ? 'Language' : '언어 선택'}>{(['ko','en'] as const).map((item) => <button key={item} type="button" className={language === item ? 'active' : ''} aria-pressed={language === item} lang={item} onClick={() => { if (item !== language) suspendHeaderScroll(true); languageMotion.change(item) }}>{item.toUpperCase()}</button>)}</div><ThemeSelector value={theme} onChange={setTheme} language={language} /></div></div></header>
     <main id="project-main" className="profile-wrap project-detail-main">
       {/* The page's first visual element is the representative image. The h1 remains the first heading. */}
       <figure className="project-mockup-frame">
@@ -115,6 +121,11 @@ export function ProjectDetail({ content, slug, preview = false, previewLanguage,
       </figure>
       {primaryLinks.length > 0 && <nav className="project-external" aria-label={language === 'ko' ? '서비스 이용' : 'Access the service'}>{primaryLinks.map((item) => outbound(item.url, item.type === 'website' && slug === 'gsmsv' ? language === 'ko' ? '운영 중인 V1 웹사이트' : 'Current V1 website' : localized(item.label, item.labelEn, language), item.id, item.type))}</nav>}
       <div className="project-detail-heading"><img src={project.logo || `/images/projects/${slug}-logo.png`} alt={language === 'en' ? project.logoAltEn || `${name} logo` : project.logoAlt || `${name} 로고`} width="100" height="100" /><div><p className="eyebrow" data-lang-text>{localized(project.status, project.statusEn, language)}</p><h1>{name}</h1><p data-lang-text>{localized(project.headline, project.headlineEn, language)}</p>{platforms && <p className="project-platforms" data-lang-text>{platforms}</p>}</div></div>
+      <nav className="project-quick-nav" aria-label={language === 'ko' ? '프로젝트 이동' : 'Project navigation'}>
+        <div>{index > 0 && <a href={route(projects[index - 1])} aria-label={`${t.previous}: ${localized(projects[index - 1].name, projects[index - 1].nameEn, language)}`}><span aria-hidden="true">←</span><span>{language === 'ko' ? '이전' : 'Previous'}</span><strong>{localized(projects[index - 1].name, projects[index - 1].nameEn, language)}</strong></a>}</div>
+        <span className="project-quick-count" aria-label={language === 'ko' ? `${projects.length}개 중 ${index + 1}번째 프로젝트` : `Project ${index + 1} of ${projects.length}`}>{index + 1} / {projects.length}</span>
+        <div>{index < projects.length - 1 && <a href={route(projects[index + 1])} aria-label={`${t.next}: ${localized(projects[index + 1].name, projects[index + 1].nameEn, language)}`}><span>{language === 'ko' ? '다음' : 'Next'}</span><strong>{localized(projects[index + 1].name, projects[index + 1].nameEn, language)}</strong><span aria-hidden="true">→</span></a>}</div>
+      </nav>
 
       {/* C. Service overview: introduction, intended users, actual usage metrics. */}
       {(project.overview || project.overviewEn || audience || !!project.usageMetrics?.length) && <section className="project-detail-section" id="overview"><h2 data-lang-text>{t.overview}</h2>
@@ -137,7 +148,7 @@ export function ProjectDetail({ content, slug, preview = false, previewLanguage,
       {relatedLinks.length > 0 && <section className="project-detail-section"><h2 data-lang-text>{slug === 'gsmsv' ? language === 'ko' ? 'V2 개발 저장소' : 'V2 development repositories' : language === 'ko' ? '현재 관련 저장소' : 'Current repositories'}</h2><div className="project-related-links">{relatedLinks.map((item) => outbound(item.url, localized(item.label,item.labelEn,language),item.id,'github'))}</div></section>}
       <nav className="project-pagination" aria-label={t.back}>
         <div className="pagination-slot pagination-previous">{index > 0 && <a href={route(projects[index - 1])}><span data-lang-text>← {t.previous}</span><strong>{localized(projects[index - 1].name, projects[index - 1].nameEn, language)}</strong></a>}</div>
-        <div className="pagination-slot pagination-all"><a href={home + '#projects'} data-lang-text>{t.back}</a></div>
+        <div className="pagination-slot pagination-all"><a href={returnUrl} data-lang-text>{returnLabel}</a></div>
         <div className="pagination-slot pagination-next">{index >= 0 && index < projects.length - 1 && <a href={route(projects[index + 1])}><span data-lang-text>{t.next} →</span><strong>{localized(projects[index + 1].name, projects[index + 1].nameEn, language)}</strong></a>}</div>
       </nav>
     </main>

@@ -330,6 +330,7 @@ test('localized detail routes and static assets work directly', async ({ page, r
     await expect(page.locator('.project-mockup img')).toHaveAttribute('src', `/images/projects/${slug}-mockup.png`)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     await page.reload()
+    await expect(page).toHaveURL('http://localhost:4175/')
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   }
   for (const slug of slugs) for (const kind of ['logo','mockup']) {
@@ -372,6 +373,7 @@ test('language, theme, toc, and reduced motion remain accessible', async ({ page
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await expect(page).toHaveURL('http://localhost:4175/')
   await page.goto('/en')
   if ((page.viewportSize()?.width ?? 0) > 1300) {
     await expect(page.locator('.profile-toc')).toBeVisible()
@@ -387,6 +389,7 @@ test('language, theme, toc, and reduced motion remain accessible', async ({ page
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.reload()
   await expect(page.locator('.reveal-pending')).toHaveCount(0)
+  await expect(page).toHaveURL('http://localhost:4175/')
   await expect(page.locator('#projects')).toBeVisible()
 })
 

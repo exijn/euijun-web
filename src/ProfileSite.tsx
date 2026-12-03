@@ -106,6 +106,8 @@ export function Site({ content, preview = false, previewLanguage, previewTheme }
   }, [language])
   useOneTimeReveal(root, preview)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
+  const mobileNavRef = useRef<HTMLElement>(null)
+  const [menuEdges, setMenuEdges] = useState({ above: false, below: false })
   useEffect(() => {
     if (!menuOpen) return
     const keyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') { setMenuOpen(false); menuButtonRef.current?.focus() } }
@@ -129,7 +131,7 @@ export function Site({ content, preview = false, previewLanguage, previewTheme }
   const activities = publicData.activities
   const now = publicData.now ?? []
   const interests = publicData.interests ?? []
-  const events = publicData.events ?? []
+  const events = useMemo(() => publicData.events ?? [], [publicData.events])
   const projectById = useMemo(() => new Map(publicData.projects.map((item) => [item.id, item])), [publicData.projects])
   const uses = publicData.uses ?? []
   const homepageUses = publicData.homepageUses ?? []
@@ -142,18 +144,49 @@ export function Site({ content, preview = false, previewLanguage, previewTheme }
   const portfolioUrl = portfolioDocumentUrl(portfolio)
   const nav = useMemo(() => [{ id: 'top', label: language === 'ko' ? '프로필' : 'Profile' }, { id: 'about', label: t.about }, ...(portfolioVisible ? [{ id: 'portfolio', label: t.portfolio }] : []), ...(now.length ? [{ id: 'now', label: t.now }] : []), ...(main.length ? [{ id: 'projects', label: t.projects }] : []), ...(activities.length ? [{ id: 'journey', label: t.journey }] : []), ...(side.length ? [{ id: 'side', label: t.side }] : []), ...(owned.length || contributions.length ? [{ id: 'oss', label: t.oss }] : []), ...(events.length ? [{ id: 'events', label: t.events }] : []), ...(interests.length ? [{ id: 'interests', label: t.interests }] : []), ...(homepageUses.length ? [{ id: 'uses', label: t.uses }] : []), { id: 'connect', label: t.connect }], [language, t, portfolioVisible, now.length, main.length, activities.length, side.length, owned.length, contributions.length, events.length, interests.length, homepageUses.length])
   useEffect(() => {
+    if (!menuOpen) return
+    const element = mobileNavRef.current
+    if (!element) return
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const above = element.scrollTop > 2
+      const below = element.scrollTop + element.clientHeight < element.scrollHeight - 2
+      setMenuEdges((previous) => previous.above === above && previous.below === below ? previous : { above, below })
+    }
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update) }
+    const observer = new ResizeObserver(schedule)
+    observer.observe(element)
+    window.addEventListener('resize', schedule)
+    window.visualViewport?.addEventListener('resize', schedule)
+    element.addEventListener('scroll', schedule, { passive: true })
+    schedule()
+    return () => {
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+      window.removeEventListener('resize', schedule)
+      window.visualViewport?.removeEventListener('resize', schedule)
+      element.removeEventListener('scroll', schedule)
+    }
+  }, [menuOpen, language, nav])
+  useEffect(() => {
     if (preview || !location.hash) return
     // A programmatic jump to any hash target (not just #top) must not read as a user scrolling down.
     suspendHeaderScroll(true)
     showHeader()
     const frame = requestAnimationFrame(() => {
-      const target = document.getElementById(decodeURIComponent(location.hash.slice(1)))
+      let id = ''
+      try { id = decodeURIComponent(location.hash.slice(1)) } catch { /* Ignore malformed fragments. */ }
+      const eventId = id.startsWith('event-') ? id.slice(6) : ''
+      const validEvent = events.some((item) => item.id === eventId && !item.url && item.project)
+      const target = document.getElementById(id)
       if (location.hash === '#top') scrollTo({ top: 0, behavior: 'instant' })
-      else if (target && scrollY < 24) target.scrollIntoView({ block: 'start', behavior: 'instant' })
+      else if (target && (scrollY < 24 || validEvent)) target.scrollIntoView({ block: 'start', behavior: 'instant' })
+      if (validEvent) target?.querySelector<HTMLAnchorElement>('.event-project-link')?.focus({ preventScroll: true })
       requestAnimationFrame(() => suspendHeaderScroll(false))
     })
     return () => cancelAnimationFrame(frame)
-  }, [preview, showHeader, suspendHeaderScroll])
+  }, [events, preview, showHeader, suspendHeaderScroll])
   useEffect(() => {
     if (preview) return
     const exactTop = () => { if (location.hash === '#top') { scrollTo({ top: 0, behavior: 'instant' }); showHeader() } }
@@ -238,7 +271,7 @@ export function Site({ content, preview = false, previewLanguage, previewTheme }
           <button ref={menuButtonRef} className="mobile-menu-button" type="button" aria-label={menuOpen ? t.close : t.toc} aria-expanded={menuOpen} aria-controls="profile-mobile-menu" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? '×' : '☷'}</button>
         </div>
       </div>
-      {menuOpen && <nav className="mobile-nav" id="profile-mobile-menu" aria-label={t.toc}>{nav.map((item) => <a key={item.id} href={'#' + item.id} aria-current={activeSection === item.id ? 'location' : undefined} onClick={item.id === 'top' ? goTop : () => setMenuOpen(false)}><span data-lang-text>{item.label}</span></a>)}</nav>}
+      {menuOpen && <nav ref={mobileNavRef} className={'mobile-nav' + (menuEdges.above ? ' has-more-above' : '') + (menuEdges.below ? ' has-more-below' : '')} id="profile-mobile-menu" aria-label={t.toc}>{nav.map((item) => <a key={item.id} href={'#' + item.id} aria-current={activeSection === item.id ? 'location' : undefined} onClick={item.id === 'top' ? goTop : () => setMenuOpen(false)}><span data-lang-text>{item.label}</span></a>)}</nav>}
     </header>}
     {!preview && <nav className="profile-toc" aria-label={t.toc} tabIndex={0}>{nav.map((item) => <a key={item.id} href={'#' + item.id} onClick={item.id === 'top' ? goTop : undefined} aria-label={item.label} aria-current={activeSection === item.id ? 'location' : undefined}><span className="toc-mark" aria-hidden="true"/><span className="toc-label">{item.label}</span></a>)}</nav>}
 
@@ -291,8 +324,8 @@ export function Site({ content, preview = false, previewLanguage, previewTheme }
 
       {events.length > 0 && <section className="profile-wrap editorial-section" id="events" data-unfold aria-labelledby="events-title"><div className="unfold-inner"><SectionHeading id="events-title" icon="calendarDays">{t.events}</SectionHeading><div className="event-years">{[...new Set(events.map((item) => item.year))].sort((a,b) => b-a).map((year) => <div key={year}><h3>{year}</h3><ul className="event-list">{events.filter((item) => item.year === year).map((item) => {
         const linked = item.project ? projectById.get(item.project) : undefined
-        const destination = item.url || (linked?.detailEnabled && linked.slug ? `${language === 'en' ? '/en' : ''}/projects/${linked.slug}` : linked?.github)
-        return <li key={item.id}>
+        const destination = item.url || (linked?.detailEnabled && linked.slug ? `${language === 'en' ? '/en' : ''}/projects/${linked.slug}?from=events&event=${encodeURIComponent(item.id)}` : linked?.github)
+        return <li key={item.id} id={`event-${item.id}`}>
           <div className="event-row">
             <div className="event-copy">
               <strong data-lang-text>{localized(item.title,item.titleEn,language)}</strong>

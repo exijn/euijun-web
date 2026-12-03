@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>if(performance.getEntriesByType('navigation')[0]?.type==='reload'){if(location.pathname!=='/'||location.search||location.hash){location.replace('/')}else{history.scrollRestoration='manual';scrollTo(0,0);addEventListener('pageshow',()=>requestAnimationFrame(()=>{scrollTo(0,0);history.scrollRestoration='auto'}),{once:true})}}</script>
     <meta name="theme-color" content="#edeef0" />
     <script>try{const saved=localStorage.getItem('profile-theme');const theme=saved==='light'||saved==='dark'?saved:'system';document.documentElement.dataset.theme=theme;document.querySelector('meta[name="theme-color"]').content=theme==='dark'||theme==='system'&&matchMedia('(prefers-color-scheme: dark)').matches?'#17181b':'#edeef0'}catch{document.documentElement.dataset.theme='system'}</script>
     <title>한의준 · Backend Developer</title>

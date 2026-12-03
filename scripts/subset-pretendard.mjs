@@ -10,7 +10,7 @@ const PRETENDARD_TAG = 'v1.3.9'
 const WEIGHTS = { Regular: 400, Medium: 500, SemiBold: 600, Bold: 700 }
 const SOURCE_FILES = [
   'content/site.json',
-  'src/Site.tsx', 'src/ProfileSite.tsx', 'src/App.tsx',
+  'src/Site.tsx', 'src/ProfileSite.tsx', 'src/ProjectDetail.tsx', 'src/App.tsx',
   'src/components/Header.tsx', 'src/components/Lightbox.tsx', 'src/components/ExternalLink.tsx',
   'src/components/ThemeSelector.tsx',
   'admin/Editor.tsx',

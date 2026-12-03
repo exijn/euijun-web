@@ -39,7 +39,11 @@ export default defineConfig({ build: { rollupOptions: { input: inputs } }, plugi
     const slug = context.path.match(/\/projects\/([a-z0-9-]+)/)?.[1]
     const project = slug && detailProjects.find((item) => item.slug === slug)
     const page = /\/uses\/?(?:index\.html)?$/.test(context.path) ? 'uses' as const : undefined
-    return renderMetadata(html, profile, context.path.startsWith('/en') ? 'en' : 'ko', project || undefined, page)
+    const rendered = renderMetadata(html, profile, context.path.startsWith('/en') ? 'en' : 'ko', project || undefined, page)
+    // The homepage portrait is its mobile LCP image; preload only on the two homepage entries.
+    return !project && !page && profile.photo.image?.startsWith('/')
+      ? rendered.replace('</head>', `    <link rel="preload" as="image" href="${encodeURI(profile.photo.image)}" fetchpriority="high" />\n  </head>`)
+      : rendered
   },
   generateBundle() {
     const { profile } = contentSchema.parse(JSON.parse(readFileSync('content/site.json', 'utf8')))
