@@ -69,3 +69,25 @@ test('WebKit iPhone 15 Pro project rows keep identity, status, and actions align
   await expect(rows.nth(3).locator('.project-status-mobile')).toHaveText('V2 개발 중')
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
 })
+
+test('WebKit event year layout retains every internal event return target', async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 852 })
+  await page.goto('/#events')
+  const years = page.locator('#events .event-years > div')
+  await expect(years.locator('h3')).toHaveText(['2026', '2025'])
+  const gap = await years.evaluateAll((groups) => groups[1].getBoundingClientRect().top - groups[0].getBoundingClientRect().bottom)
+  expect(gap).toBeGreaterThanOrEqual(36)
+  expect(gap).toBeLessThanOrEqual(44)
+  const ids = await page.locator('#events li[id^="event-"]:has(a.event-project-link[href*="from=events"])').evaluateAll((items) => items.map((item) => item.id))
+  expect(ids).toHaveLength(3)
+  for (const id of ids) {
+    await page.locator(`#${id} .event-project-link`).click()
+    await expect(page).toHaveURL(new RegExp(`event=${id.slice('event-'.length)}`))
+    await page.locator('.project-header-home').click()
+    await expect(page.locator(`#${id} .event-project-link`)).toBeFocused()
+    await expect(page.locator(`#${id}`)).toBeInViewport()
+    const position = await page.evaluate((eventId) => ({ itemTop: document.getElementById(eventId)!.getBoundingClientRect().top, headerBottom: document.querySelector('.profile-header')!.getBoundingClientRect().bottom }), id)
+    expect(position.itemTop).toBeGreaterThanOrEqual(position.headerBottom - 2)
+    await expect(page.locator('.profile-header')).not.toHaveClass(/is-hidden/)
+  }
+})

@@ -145,3 +145,39 @@ test('English project descriptions and desktop project arrangement remain readab
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
 })
+
+test('event years have distinct headings without changing the event rows', async ({ page }) => {
+  test.skip(![390, 1440].includes(page.viewportSize()?.width ?? 0))
+  await page.goto('/#events')
+  const groups = page.locator('#events .event-years > div')
+  await expect(groups).toHaveCount(2)
+  await expect(groups.locator('h3')).toHaveText(['2026', '2025'])
+  await expect(page.locator('#events .event-list li')).toHaveCount(6)
+  const geometry = await groups.evaluateAll((items) => items.map((group) => {
+    const heading = group.querySelector('h3')!
+    const style = getComputedStyle(heading)
+    const divider = getComputedStyle(heading, '::after')
+    const outer = group.getBoundingClientRect()
+    const headingBox = heading.getBoundingClientRect()
+    const links = [...group.querySelectorAll('.event-project-link')].map((link) => link.getBoundingClientRect().height)
+    return { top: outer.top, bottom: outer.bottom, left: outer.left, headingTop: headingBox.top, fontSize: parseFloat(style.fontSize), weight: Number(style.fontWeight), dividerWidth: parseFloat(divider.width), dividerHeight: parseFloat(divider.height), links }
+  }))
+  for (const group of geometry) {
+    expect(group.fontSize).toBeGreaterThanOrEqual(22)
+    expect(group.fontSize).toBeLessThanOrEqual(24)
+    expect(group.weight).toBeGreaterThanOrEqual(700)
+    expect(group.dividerWidth).toBeGreaterThan(20)
+    expect(group.dividerHeight).toBeGreaterThan(0)
+  }
+  if (page.viewportSize()?.width === 390) {
+    const gap = geometry[1].top - geometry[0].bottom
+    expect(gap).toBeGreaterThanOrEqual(36)
+    expect(gap).toBeLessThanOrEqual(44)
+    expect(Math.abs(geometry[0].left - geometry[1].left)).toBeLessThan(2)
+    expect(geometry.flatMap((group) => group.links).every((height) => height >= 43)).toBe(true)
+  } else {
+    expect(Math.abs(geometry[0].headingTop - geometry[1].headingTop)).toBeLessThan(2)
+    expect(geometry[1].left).toBeGreaterThan(geometry[0].left)
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+})

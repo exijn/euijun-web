@@ -244,7 +244,8 @@ a:hover .out-arrow { color: var(--accent-text); }
 .project-logo { flex: 0 0 52px; width: 52px; height: 52px; object-fit: contain; border-radius: 4px; }
 .event-list { list-style: none; margin: 0; padding: 0; }
 .event-years { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 28px; }
-.event-years h3 { margin: 0 0 5px; font-size: 14px; color: var(--accent-text); }
+.event-years h3 { display: flex; align-items: center; gap: 14px; margin: 0 0 12px; color: var(--accent-text); font-size: 23px; font-weight: 700; line-height: 1.25; }
+.event-years h3::after { content: ''; flex: 1; height: 1px; background: var(--line-strong); }
 .event-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); }
 .event-list li strong, .event-list li span { display: block; }
 .event-list li span { font-size: 14px; color: var(--muted); }
@@ -354,7 +355,7 @@ a:hover .out-arrow { color: var(--accent-text); }
    threshold independent of the header nav above (which only needs room inside the header itself). */
 @media (max-width: 1300px) { .profile-toc { display: none; } }
 @media (max-width: 700px) { .identity-list { grid-template-columns: 1fr; gap: 12px; } .leadership-list { grid-template-columns: 1fr; gap: 18px; } .project-detail-heading { gap: 14px; } .project-detail-heading img { flex-basis: 72px; width: 72px; height: 72px; } .project-detail-heading p:last-child { font-size: 15px; } .project-detail-main { padding-top: 25px; } .project-facts { grid-template-columns: repeat(2,minmax(0,1fr)); } }
-@container profile (max-width: 700px) { .side-list, .now-list, .event-years { grid-template-columns: 1fr; } .interest-list { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@container profile (max-width: 700px) { .side-list, .now-list, .event-years { grid-template-columns: 1fr; } .event-years { row-gap: 40px; } .interest-list { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @container profile (max-width: 500px) { .interest-list { grid-template-columns: 1fr; } }
 .reveal-pending > .unfold-inner { opacity: 1; transform: none; }
 .reveal-seen:not(.reveal-instant) > .unfold-inner { animation: section-fade-reveal 650ms cubic-bezier(.16,1,.3,1) both; }
