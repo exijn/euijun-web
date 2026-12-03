@@ -214,7 +214,7 @@ export function Editor() {
         access: 'public', handleUploadUrl: '/api/manage/blob-upload', headers: { 'X-CSRF-Token': csrf },
         onUploadProgress: ({ percentage }) => setPdfProgress(percentage),
       })
-      update({ ...content, profile: { ...content.profile, portfolio: { ...content.profile.portfolio, label: content.profile.portfolio.label || file.name.replace(/\.pdf$/i, ''), url: result.url, updatedAt: new Date().toISOString().slice(0, 10) } } })
+      update({ ...content, profile: { ...content.profile, portfolio: { ...content.profile.portfolio, label: content.profile.portfolio.label || file.name.replace(/\.pdf$/i, ''), url: result.url, updatedAt: new Date().toISOString().slice(0, 10), fileSize: `${(file.size / 1024 / 1024).toFixed(1)}MB`, pageCount: undefined } } })
     } catch (error) { setErrors([error instanceof Error ? error.message : 'PDF 업로드에 실패했습니다.']) } finally { setPdfBusy(false) }
   }
   function exportDraft() {
@@ -279,6 +279,8 @@ export function Editor() {
                 <Field field={{ key: 'description', label: '설명 (한국어)' }} value={content.profile.portfolio.description ?? ''} change={(value) => update({ ...content, profile: { ...content.profile, portfolio: { ...content.profile.portfolio, description: String(value) } } })} />
                 <Field field={{ key: 'descriptionEn', label: '설명 (영어)' }} value={content.profile.portfolio.descriptionEn ?? ''} change={(value) => update({ ...content, profile: { ...content.profile, portfolio: { ...content.profile.portfolio, descriptionEn: String(value) } } })} />
                 <Field field={{ key: 'updatedAt', label: '최근 수정 날짜 (YYYY-MM-DD)' }} value={content.profile.portfolio.updatedAt} change={(value) => update({ ...content, profile: { ...content.profile, portfolio: { ...content.profile.portfolio, updatedAt: String(value) } } })} />
+                <Field field={{ key: 'fileSize', label: '파일 크기 (예: 11.3MB, 비우면 숨김)' }} value={content.profile.portfolio.fileSize ?? ''} change={(value) => update({ ...content, profile: { ...content.profile, portfolio: { ...content.profile.portfolio, fileSize: String(value) } } })} />
+                <Field field={{ key: 'pageCount', label: '쪽수 (선택, 비우면 숨김)', kind: 'number' }} value={content.profile.portfolio.pageCount ?? ''} change={(value) => update({ ...content, profile: { ...content.profile, portfolio: { ...content.profile.portfolio, pageCount: value === '' ? undefined : Number(value) } } })} />
                 {!blobEnabled ? <p>스토리지 미설정 — 서버에 BLOB_READ_WRITE_TOKEN이 설정되지 않아 PDF 업로드를 사용할 수 없습니다. 나머지 편집 기능은 정상 동작합니다.</p> : <>
                   <label>PDF 업로드<input type="file" accept="application/pdf" disabled={pdfBusy} onChange={(event) => void uploadPortfolio(event.target.files?.[0])} /></label>
                   <p>최대 20 MB. 업로드는 서버를 거치지 않고 Blob 저장소로 바로 전송됩니다.</p>
@@ -287,7 +289,7 @@ export function Editor() {
                 {content.profile.portfolio.url && <>
                   <Field field={{ key: 'label', label: 'PDF 버튼 라벨' }} value={content.profile.portfolio.label} change={(value) => update({ ...content, profile: { ...content.profile, portfolio: { ...content.profile.portfolio, label: String(value) } } })} />
                   <p>등록일 {content.profile.portfolio.updatedAt || '—'} · <a href={content.profile.portfolio.url} target="_blank" rel="noopener noreferrer">현재 파일 보기 (새 탭)</a></p>
-                  {button('업로드 덮어쓰기 해제 · 기본 경로 사용', () => update({ ...content, profile: { ...content.profile, portfolio: { ...content.profile.portfolio, url: '' } } }))}
+                  {button('업로드 덮어쓰기 해제 · 기본 경로 사용', () => update({ ...content, profile: { ...content.profile, portfolio: { ...content.profile.portfolio, url: '', fileSize: '11.3MB', pageCount: 11 } } }))}
                   <p>예전에 올린 PDF 파일은 자동으로 지워지지 않습니다.</p>
                 </>}
               </div>

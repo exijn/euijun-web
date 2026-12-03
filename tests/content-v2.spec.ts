@@ -1,14 +1,28 @@
 import { test, expect } from '@playwright/test'
 import sharp from 'sharp'
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 
 const slugs = ['goms','washer','gsmc','gsmsv','poppy']
 
-test('portfolio preparation, profile controls, section icons and language transition', async ({ page, request, context }) => {
+test('published portfolio, profile controls, section icons and language transition', async ({ page, request, context }) => {
   test.skip(![390, 1440].includes(page.viewportSize()?.width ?? 0))
   await page.goto('/')
   await expect(page.locator('#about + #portfolio')).toHaveCount(1)
-  await expect(page.locator('#portfolio')).toContainText('준비 중')
-  await expect(page.locator('#portfolio a[href$=".pdf"]')).toHaveCount(0)
+  await expect(page.locator('#portfolio')).not.toContainText('준비 중')
+  await expect(page.locator('#portfolio a[href="/portfolio/portfolio.pdf"]')).toHaveCount(2)
+  await expect(page.getByRole('link', { name: '포트폴리오 보기' })).not.toHaveAttribute('download')
+  await expect(page.getByRole('link', { name: '다운로드' })).toHaveAttribute('download', '한의준_Backend_Portfolio_2026_1203.pdf')
+  if (page.viewportSize()?.width === 1440) {
+    const downloadPromise = page.waitForEvent('download')
+    await page.getByRole('link', { name: '다운로드' }).click()
+    const download = await downloadPromise
+    expect(download.suggestedFilename()).toBe('한의준_Backend_Portfolio_2026_1203.pdf')
+    expect(createHash('sha256').update(readFileSync(await download.path())).digest('hex')).toBe('ba5c995908a1302e7029c288fe0ebf2862f109d418623c22b9c7ef054ba0970a')
+  }
+  await expect(page.locator('#portfolio')).toContainText('최근 수정 2026.12.03')
+  await expect(page.locator('#portfolio')).toContainText('11.3MB')
+  await expect(page.locator('#portfolio')).toContainText('11쪽')
   await expect(page.locator('.desktop-nav a[href="#portfolio"]')).toHaveCount(1)
   await expect(page.locator('.profile-toc a[href="#portfolio"]')).toHaveCount(1)
   await expect(page.locator('.section-title > svg')).toHaveCount(11)
@@ -25,11 +39,32 @@ test('portfolio preparation, profile controls, section icons and language transi
   await expect(page.getByRole('status')).toContainText('복사')
   await page.getByRole('button', { name: 'EN', exact: true }).click()
   await expect(page).toHaveURL(/\/en$/)
-  await expect(page.locator('#portfolio')).toContainText('Coming soon')
+  await expect(page.locator('#portfolio')).not.toContainText('Coming soon')
+  await expect(page.getByRole('link', { name: 'View Portfolio' })).toHaveAttribute('href', '/portfolio/portfolio.pdf')
+  await expect(page.locator('#portfolio')).toContainText('Updated December 3, 2026')
+  await expect(page.locator('#portfolio')).toContainText('11 pages')
+  await expect(page.locator('#portfolio')).toContainText('Korean PDF')
   await expect(page.locator('.profile-site')).toHaveAttribute('data-language-phase', 'idle')
   await page.getByRole('button', { name: 'KO', exact: true }).click()
   await expect(page).toHaveURL(/\/$/)
-  await expect(page.locator('#portfolio')).toContainText('준비 중')
+  await expect(page.locator('#portfolio')).not.toContainText('준비 중')
+})
+
+test('homepage never automatically requests the large portfolio PDF', async ({ page, context }) => {
+  test.skip((page.viewportSize()?.width ?? 0) !== 1440)
+  const pdfRequests: string[] = []
+  context.on('request', (req) => { if (req.url().includes('/portfolio/portfolio.pdf')) pdfRequests.push(req.url()) })
+  await page.goto('/')
+  await page.waitForLoadState('networkidle')
+  await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }))
+  await page.waitForTimeout(300)
+  expect(pdfRequests, 'ordinary homepage browsing must not fetch the PDF until the visitor clicks View/Download').toEqual([])
+  const [popup] = await Promise.all([
+    page.waitForEvent('popup').catch(() => null),
+    page.getByRole('link', { name: '포트폴리오 보기' }).click(),
+  ])
+  expect(pdfRequests.length).toBeGreaterThan(0)
+  await popup?.close()
 })
 
 test('project language changes keep the same service and update metadata without resetting scroll', async ({ page }) => {
@@ -334,6 +369,9 @@ test('language, theme, toc, and reduced motion remain accessible', async ({ page
   if ((page.viewportSize()?.width ?? 0) > 1300) {
     await expect(page.locator('.profile-toc')).toBeVisible()
     await page.locator('.profile-toc a[href="#projects"]').click()
+  } else if ((page.viewportSize()?.width ?? 0) > 900) {
+    await expect(page.locator('.desktop-nav')).toBeVisible()
+    await page.locator('.desktop-nav a[href="#projects"]').click()
   } else {
     await page.locator('.mobile-menu-button').click()
     await page.locator('.mobile-nav a[href="#projects"]').click()
@@ -367,6 +405,66 @@ test('versioned profile favicon is available on home and detail routes', async (
   const bytes = await ico.body()
   expect(bytes.readUInt16LE(4)).toBe(2)
   expect([bytes.readUInt8(6), bytes.readUInt8(22)]).toEqual([16, 32])
+})
+
+test('desktop nav and the right-side TOC collapse at independent breakpoints', async ({ page }) => {
+  const width = page.viewportSize()?.width ?? 0
+  test.skip(![768, 1024, 1366].includes(width))
+  await page.goto('/')
+  const navVisible = await page.locator('.desktop-nav').evaluate((el) => getComputedStyle(el).display !== 'none')
+  const menuButtonVisible = await page.locator('.mobile-menu-button').evaluate((el) => getComputedStyle(el).display !== 'none')
+  const tocVisible = await page.locator('.profile-toc').evaluate((el) => getComputedStyle(el).display !== 'none')
+  if (width === 768) {
+    // Narrow enough that neither fits: the compact menu button takes over for both.
+    expect(navVisible).toBe(false)
+    expect(menuButtonVisible).toBe(true)
+    expect(tocVisible).toBe(false)
+  } else if (width === 1024) {
+    // Enough room inside the header for full nav labels, but not enough margin outside the
+    // 1232px content column for the TOC rail — the two must not collapse at the same width.
+    expect(navVisible).toBe(true)
+    expect(menuButtonVisible).toBe(false)
+    expect(tocVisible).toBe(false)
+  } else {
+    expect(navVisible).toBe(true)
+    expect(menuButtonVisible).toBe(false)
+    expect(tocVisible).toBe(true)
+  }
+})
+
+test('narrow hero and open-source card keep readable columns', async ({ page }) => {
+  const width = page.viewportSize()?.width ?? 0
+  test.skip(![320, 768].includes(width))
+  await page.goto('/')
+  const hero = page.locator('.hero-card')
+  const main = page.locator('.hero-main')
+  const social = page.locator('.hero-social-panel')
+  const school = page.locator('.hero-copy .eyebrow')
+  const owned = page.locator('.owned-oss')
+  const ownedText = owned.locator(':scope > span').first()
+  const dimensions = await page.evaluate(() => {
+    const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect()
+    return { main: box('.hero-main').bottom, social: box('.hero-social-panel').top, schoolScroll: document.querySelector('.hero-copy .eyebrow')!.scrollWidth, schoolClient: document.querySelector('.hero-copy .eyebrow')!.clientWidth, ownedTextWidth: box('.owned-oss > span').width, ownedWidth: box('.owned-oss').width }
+  })
+  await expect(hero).toBeVisible()
+  await expect(main).toBeVisible()
+  await expect(social).toBeVisible()
+  await expect(school).toBeVisible()
+  await expect(ownedText).toBeVisible()
+  expect(dimensions.schoolScroll).toBeLessThanOrEqual(dimensions.schoolClient + 2)
+  expect(dimensions.social).toBeGreaterThanOrEqual(dimensions.main)
+  expect(dimensions.ownedTextWidth).toBeGreaterThan(width === 320 ? dimensions.ownedWidth * .7 : 300)
+})
+
+test('open compact menu closes on live resize to desktop', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) !== 768)
+  await page.goto('/')
+  await page.getByRole('button', { name: '목차' }).click()
+  await expect(page.locator('#profile-mobile-menu')).toBeVisible()
+  await page.setViewportSize({ width: 1024, height: 812 })
+  await expect(page.locator('#profile-mobile-menu')).toHaveCount(0)
+  await page.setViewportSize({ width: 768, height: 812 })
+  await expect(page.getByRole('button', { name: '목차' })).toHaveAttribute('aria-expanded', 'false')
 })
 
 test('shared section state drives header, TOC, title, and direction-aware header visibility', async ({ page }) => {

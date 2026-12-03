@@ -144,6 +144,7 @@ a:hover .out-arrow { color: var(--accent-text); }
 .about-content .about-interests { margin-top: 25px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--accent-text); font-size: 13px; font-weight: 600; }
 .project-list { border-top: 1px solid var(--line-strong); }
 .project-row { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; gap: 18px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.project-row-no-logo { grid-template-columns: minmax(0, 1fr) auto; }
 .project-row { position: relative; }
 .project-row::before { content: ''; position: absolute; left: -12px; top: 20px; width: 2px; height: 26px; background: var(--brand-2); }
 .project-row::after { content: ''; position: absolute; inset: auto 0 -1px; height: 1px; background: var(--brand-2); opacity: .55; }
@@ -334,12 +335,12 @@ a:hover .out-arrow { color: var(--accent-text); }
 .pagination-next { justify-content: flex-end; }
 .project-pagination a, .project-back { display: inline-flex; flex-direction: column; justify-content: center; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); text-decoration: none; color: var(--accent-text); transition: background-color var(--motion-micro), border-color var(--motion-micro); }
 .project-pagination strong { display: block; color: var(--text); }
-@media (max-width: 700px) { .detail-feature-list, .project-highlights, .technology-groups, .project-related-links { grid-template-columns: 1fr; } .project-metrics { gap: 16px; } .project-pagination { grid-template-columns: 1fr; justify-items: center; gap: 10px; } .pagination-slot { width: 100%; justify-content: center; } .pagination-previous { order: 1; } .pagination-all { order: 2; } .pagination-next { order: 3; } }
+@media (max-width: 700px) { .detail-feature-list, .project-highlights, .technology-groups, .project-related-links { grid-template-columns: 1fr; } .project-metrics { gap: 16px; } .project-pagination { grid-template-columns: 1fr 1fr; gap: 10px; } .pagination-slot { width: 100%; } .pagination-all { grid-column: 1 / -1; grid-row: 1; justify-content: center; } .pagination-previous { grid-row: 2; justify-content: flex-start; } .pagination-next { grid-row: 2; justify-content: flex-end; } }
 .project-not-found { padding-block: 80px; }
 .language-control a { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; min-height: 32px; border-radius: 5px; color: var(--muted); text-decoration: none; font-size: 12px; font-weight: 700; }
 .language-control a.active { color: var(--on-brand); background: var(--brand-1); }
 .language-control a:hover:not(.active) { color: var(--text); background: var(--control-hover); }
-@media (max-width: 1300px) {
+@media (max-width: 900px) {
   .desktop-nav { display: none; }
   .header-controls { margin-left: auto; }
   .mobile-menu-button { display: grid; place-items: center; }
@@ -347,6 +348,8 @@ a:hover .out-arrow { color: var(--accent-text); }
   .mobile-nav a { padding: 8px 0; border-bottom: 1px solid var(--line); text-decoration: none; font-size: 14px; font-weight: 600; }
 }
 .project-site .header-controls { margin-left: auto; }
+/* The TOC rail needs clearance outside the 1232px content column, so it keeps its own wider
+   threshold independent of the header nav above (which only needs room inside the header itself). */
 @media (max-width: 1300px) { .profile-toc { display: none; } }
 @media (max-width: 700px) { .identity-list { grid-template-columns: 1fr; gap: 12px; } .leadership-list { grid-template-columns: 1fr; gap: 18px; } .project-detail-heading { gap: 14px; } .project-detail-heading img { flex-basis: 72px; width: 72px; height: 72px; } .project-detail-heading p:last-child { font-size: 15px; } .project-detail-main { padding-top: 25px; } .project-facts { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @container profile (max-width: 700px) { .side-list, .now-list, .event-years { grid-template-columns: 1fr; } .interest-list { grid-template-columns: repeat(2,minmax(0,1fr)); } }
@@ -361,6 +364,7 @@ a:hover .out-arrow { color: var(--accent-text); }
   .desktop-nav { display: none; }
   .hero-card { gap: 26px; padding: 32px; }
   .project-row { grid-template-columns: 52px minmax(0, 1fr) auto; }
+  .project-row-no-logo { grid-template-columns: minmax(0, 1fr) auto; }
 }
 @container profile (max-width: 700px) {
   .hero-section { --photo-entry-x: -16px; }
@@ -410,8 +414,10 @@ a:hover .out-arrow { color: var(--accent-text); }
   .about-content h2 { font-size: 27px; }
   .about-content > p { font-size: 15px; }
   .project-row { grid-template-columns: 52px minmax(0,1fr); gap: 5px 12px; padding: 16px 0; }
+  .project-row-no-logo { grid-template-columns: minmax(0, 1fr); }
   .project-logo { grid-row: 1/3; }
   .project-actions { grid-column: 2; justify-content: flex-start; margin-top: 5px; }
+  .project-row-no-logo .project-actions { grid-column: 1; }
   .project-row h3 { font-size: 20px; }
   .project-info p { font-size: 15px; }
   .journey-list li { grid-template-columns: 1fr; gap: 1px; }
@@ -467,8 +473,10 @@ a:hover .out-arrow { color: var(--accent-text); }
 .portfolio-content p { margin: 0 0 12px; color: var(--muted); }
 .portfolio-status { display: inline-flex; align-items: center; gap: 6px; color: var(--accent-text); font-size: 13px; font-weight: 700; }
 .portfolio-status svg { width: 16px; height: 16px; }
-.portfolio-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 8px; }
-.portfolio-actions a { color: var(--accent-text); font-weight: 700; }
+.portfolio-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
+.portfolio-actions a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 7px; color: var(--accent-text); font-weight: 700; text-decoration: none; transition: background var(--motion-micro), border-color var(--motion-micro); }
+.portfolio-actions a:hover { background: var(--surface2); border-color: var(--line-strong); }
+@container profile (max-width: 480px) { .portfolio-actions { flex-direction: column; align-items: stretch; } .portfolio-actions a { justify-content: center; } }
 .portfolio-content small { display: block; color: var(--muted); }
 .uses-disclosure summary h2.section-title { width: 100%; margin: 0; font-size: 18px; letter-spacing: 0; }
 .uses-disclosure summary .uses-toggle { margin-left: auto; }
@@ -506,6 +514,13 @@ a:hover .out-arrow { color: var(--accent-text); }
   .uses-section { padding-block: 33px 38px; }
   .section-title > svg { flex-basis: 21px; width: 21px; height: 21px; }
 }
+@container profile (min-width: 741px) and (max-width: 900px) {
+  .hero-card { display: block; }
+  .hero-social-panel { margin-top: 20px; padding: 18px 0 0; border-left: 0; border-top: 1px solid var(--line); }
+  .hero-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero-email-row { grid-column: 1 / -1; }
+  .hero-card .quick-actions { margin-top: 18px; padding: 16px 0 0; border-top: 1px solid var(--line); }
+}
 @container profile (max-width: 480px) {
   .hero-card { padding: 18px; }
   .hero-main { grid-template-columns: 104px minmax(0, 1fr); gap: 0 14px; }
@@ -514,9 +529,20 @@ a:hover .out-arrow { color: var(--accent-text); }
   .hero-social-row { min-height: 44px; }
   .hero-card .quick-actions { display: flex; }
   .quick-action-motion { flex: 1 1 auto; }
-  .quick-action-motion > button { justify-content: center; }
+  .quick-action-motion > button { justify-content: center; min-height: 44px; }
+  .language-control button, .theme-trigger, .mobile-menu-button { min-height: 44px; }
+  .mobile-menu-button { width: 44px; }
 }
 @container profile (max-width: 340px) { .hero-links { grid-template-columns: 1fr; } .hero-email-row { grid-column: auto; } }
+@container profile (max-width: 480px) {
+  .owned-oss { flex-direction: column; align-items: stretch; gap: 16px; padding: 18px; }
+}
+@container profile (max-width: 340px) {
+  .hero-main { grid-template-columns: 1fr; gap: 0; }
+  .hero-main .portrait-motion { grid-column: 1; grid-row: auto; margin-bottom: 16px; }
+  .hero-copy { display: block; }
+  .hero-copy .eyebrow { margin-bottom: 8px; font-size: 11px; }
+}
 @media (prefers-reduced-motion: reduce) { .profile-site [data-lang-text] { opacity: 1 !important; transform: none !important; transition: none !important; } }
 
 /* The Uses rail stays compact until requested; each category manages its own details. */

@@ -57,6 +57,7 @@ const portfolioSchema = z.object({
   label: text(100), url: portfolioUrl, updatedAt: z.union([z.literal(''), z.iso.date()]),
   title: text(100).optional(), titleEn: text(100).optional(), description: text(300).optional(), descriptionEn: text(300).optional(),
   status: z.enum(['preparing', 'published', 'hidden']).optional(), defaultPath: z.literal(defaultPortfolioPath).optional(),
+  fileSize: text(20).optional(), pageCount: z.number().int().positive().optional(),
 }).strict()
   .refine((value) => !value.url || Boolean(value.label), { message: '포트폴리오 PDF 라벨을 입력하세요.', path: ['label'] })
 
@@ -174,6 +175,14 @@ export type ProjectDocument = Project['documents'][number]
 
 export function localizedPeriod(period: string, language: 'ko' | 'en') {
   return language === 'ko' ? period.replace(/\bPresent\b/g, '현재') : period.replace(/현재/g, 'Present')
+}
+
+// Formats a strict YYYY-MM-DD date for display: 2026.12.03 (ko) or December 3, 2026 (en).
+export function localizedDate(isoDate: string, language: 'ko' | 'en') {
+  if (!isoDate) return ''
+  if (language === 'ko') return isoDate.replaceAll('-', '.')
+  const date = new Date(`${isoDate}T00:00:00`)
+  return Number.isNaN(date.getTime()) ? isoDate : date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
 }
 
 // 빌드 전에 비공개 항목을 제거합니다. 브라우저에서 단순히 숨기는 방식이 아닙니다.

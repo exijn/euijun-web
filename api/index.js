@@ -966,7 +966,9 @@ var portfolioSchema = z.object({
 		"published",
 		"hidden"
 	]).optional(),
-	defaultPath: z.literal("/portfolio/portfolio.pdf").optional()
+	defaultPath: z.literal("/portfolio/portfolio.pdf").optional(),
+	fileSize: text(20).optional(),
+	pageCount: z.number().int().positive().optional()
 }).strict().refine((value) => !value.url || Boolean(value.label), {
 	message: "포트폴리오 PDF 라벨을 입력하세요.",
 	path: ["label"]

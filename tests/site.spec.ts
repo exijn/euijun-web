@@ -146,6 +146,10 @@ test('refined controls and section navigation work without layout shift', async 
     expect(width - (await toc.boundingBox())!.x - (await toc.boundingBox())!.width).toBeLessThan(26)
     await toc.locator('a[href="#projects"]').hover()
     await expect(toc.locator('a[href="#projects"] .toc-label')).toHaveCSS('opacity', '1')
+  } else if (width > 900) {
+    await expect(page.locator('.desktop-nav')).toBeVisible()
+    await expect(page.locator('.profile-toc')).toBeHidden()
+    await expect(page.locator('.mobile-menu-button')).toBeHidden()
   } else {
     const menu = page.locator('.mobile-menu-button')
     await expect(menu).toBeVisible()
@@ -224,7 +228,7 @@ test('keyboard navigation and reduced motion remain usable', async ({ page }) =>
   await expect(page.locator('.profile-site')).not.toHaveAttribute('data-motion-ready', 'true')
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await expect(page.locator('.profile-site')).not.toHaveAttribute('data-motion-ready', 'true')
-  if ((page.viewportSize()?.width ?? 0) <= 1300) {
+  if ((page.viewportSize()?.width ?? 0) <= 900) {
     const menu = page.locator('.mobile-menu-button')
     await menu.click()
     await expect(menu).toHaveAttribute('aria-expanded', 'true')

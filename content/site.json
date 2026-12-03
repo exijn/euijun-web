@@ -22,13 +22,15 @@
     "portfolio": {
       "label": "",
       "url": "",
-      "updatedAt": "",
+      "updatedAt": "2026-12-03",
       "title": "Developer Portfolio",
       "titleEn": "Developer Portfolio",
       "description": "프로젝트 경험, 기술적 성과 및 개발 활동을 정리한 포트폴리오입니다.",
       "descriptionEn": "A portfolio covering my project experience, technical achievements, and development activities.",
-      "status": "preparing",
-      "defaultPath": "/portfolio/portfolio.pdf"
+      "status": "published",
+      "defaultPath": "/portfolio/portfolio.pdf",
+      "fileSize": "11.3MB",
+      "pageCount": 11
     },
     "roleEn": "Student · Backend Developer",
     "taglineEn": "I build services and grow alongside my team.",
@@ -2416,8 +2418,8 @@
       "published": true,
       "title": "취업 및 진로 준비",
       "titleEn": "Career Preparation",
-      "description": "백엔드 개발 직무를 목표로 기술 역량을 쌓고 개발 포트폴리오를 준비하고 있습니다.",
-      "descriptionEn": "I am developing my technical skills and preparing my portfolio for a backend development career."
+      "description": "백엔드 개발 직무를 목표로 기술 역량을 쌓고 취업을 준비하고 있습니다.",
+      "descriptionEn": "I am developing my technical skills and preparing for a career in backend development."
     }
   ],
   "nowUpdatedAt": "2026-12-03",
