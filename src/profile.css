@@ -114,6 +114,8 @@ html { scroll-behavior: smooth; }
 .secondary-name { margin: 4px 0 0; font-size: 17px; color: var(--accent-text); font-weight: 600; letter-spacing: -.015em; }
 .secondary-name > span, .hero-role > span, .hero-intro > span { display: block; }
 .hero-role { margin: 14px 0 0; font-size: 15px; font-weight: 700; }
+.hero-leadership { display: flex; align-items: center; gap: 6px; margin: 6px 0 0; color: var(--accent-text); font-size: 13px; font-weight: 600; }
+.hero-leadership svg { flex: 0 0 15px; width: 15px; height: 15px; }
 .hero-intro { max-width: 650px; margin: 12px 0 0; font-size: 16px; line-height: 1.73; }
 .hero-links { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 22px; }
 .hero-link-motion { display: inline-block; }
@@ -369,14 +371,15 @@ a:hover .out-arrow { color: var(--accent-text); }
   .mobile-nav a { padding: 11px 0; font-size: 15px; }
   .hero-section { padding-top: 24px; padding-bottom: 45px; }
   .hero-card { grid-template-columns: 122px minmax(0, 1fr); gap: 0 20px; padding: 26px; min-height: 0; }
-  .portrait-motion { width: 122px; grid-column: 1; grid-row: 1 / 5; align-self: start; }
+  .portrait-motion { width: 122px; grid-column: 1; grid-row: 1 / 6; align-self: start; }
   .hero-copy { display: contents; }
   .hero-copy .eyebrow { align-self: end; grid-column: 2; grid-row: 1; margin: 0; }
   .hero-copy h1 { grid-column: 2; grid-row: 2; font-size: clamp(32px, 6vw, 46px); align-self: end; }
   .secondary-name { grid-column: 2; grid-row: 3; margin: 0; font-size: 14px; }
   .hero-role { grid-column: 2; grid-row: 4; margin: 0; align-self: start; font-size: 13px; }
-  .hero-intro { grid-column: 1/-1; grid-row: 5; margin-top: 22px; font-size: 15px; }
-  .hero-links { grid-column: 1/-1; grid-row: 6; margin-top: 18px; }
+  .hero-leadership { grid-column: 2; grid-row: 5; margin: 4px 0 0; font-size: 12px; }
+  .hero-intro { grid-column: 1/-1; grid-row: 6; margin-top: 22px; font-size: 15px; }
+  .hero-links { grid-column: 1/-1; grid-row: 7; margin-top: 18px; }
   .editorial-section { padding-block: 34px 38px; }
   .editorial-section h2 { margin-bottom: 20px; }
   .about-section { padding-block: 42px; }
@@ -397,6 +400,7 @@ a:hover .out-arrow { color: var(--accent-text); }
   .hero-copy .eyebrow { font-size: 10px; line-height: 1.4; }
   .secondary-name { font-size: 12px; }
   .hero-role { font-size: 12px; }
+  .hero-leadership { font-size: 11px; }
   .hero-intro { margin-top: 18px; font-size: 14px; }
   .hero-links { gap: 11px; margin-top: 16px; }
   .hero-social { font-size: 12px; }
@@ -482,13 +486,14 @@ a:hover .out-arrow { color: var(--accent-text); }
 @container profile (max-width: 740px) {
   .hero-card { display: block; padding: 24px; }
   .hero-main { grid-template-columns: 122px minmax(0, 1fr); gap: 0 18px; }
-  .hero-main .portrait-motion { width: 122px; grid-column: 1; grid-row: 1 / 5; }
+  .hero-main .portrait-motion { width: 122px; grid-column: 1; grid-row: 1 / 6; }
   .hero-copy { display: contents; }
   .hero-copy .eyebrow { grid-column: 2; grid-row: 1; }
   .hero-copy h1 { grid-column: 2; grid-row: 2; }
   .hero-copy .secondary-name { grid-column: 2; grid-row: 3; }
   .hero-copy .hero-role { grid-column: 2; grid-row: 4; }
-  .hero-copy .hero-intro { grid-column: 1 / -1; grid-row: 5; margin-top: 18px; }
+  .hero-copy .hero-leadership { grid-column: 2; grid-row: 5; }
+  .hero-copy .hero-intro { grid-column: 1 / -1; grid-row: 6; margin-top: 18px; }
   .hero-social-panel { margin-top: 20px; padding: 18px 0 0; border-left: 0; border-top: 1px solid var(--line); }
   .hero-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hero-email-row { grid-column: 1 / -1; }
@@ -516,10 +521,10 @@ a:hover .out-arrow { color: var(--accent-text); }
 
 /* The Uses rail stays compact until requested; each category manages its own details. */
 .uses-disclosure > summary { min-height: 54px; }
-.uses-disclosure > summary h2, .technology-category h3 { transform: none; }
+.uses-disclosure > summary h2, .technology-category h2 { transform: none; }
 .uses-groups { columns: 2; column-gap: clamp(28px, 4vw, 64px); padding: 22px 0 12px; }
 .technology-category { display: inline-block; width: 100%; break-inside: avoid; margin: 0 0 34px; vertical-align: top; }
-.technology-category h3 { margin: 0 0 13px; font-size: 16px; line-height: 1.4; color: var(--text); }
+.technology-category h2 { margin: 0 0 13px; font-size: 16px; line-height: 1.4; color: var(--text); }
 .technology-list { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0; }
 .technology-list li { display: inline-flex; align-items: center; gap: 7px; min-height: 34px; max-width: 100%; padding: 6px 10px; border-radius: 5px; background: var(--surface2); color: var(--text); font-size: 13px; line-height: 1.35; }
 .technology-list li span { overflow-wrap: anywhere; }

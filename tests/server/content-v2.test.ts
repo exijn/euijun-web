@@ -136,13 +136,27 @@ test('homepage shows exactly the approved 6 categories and 25 representative tec
 
 test('About communicates the four approved experience areas and Now is worded distinctly', () => {
   assert.ok(content.about)
-  assert.deepEqual(content.about!.identity.map((item) => item.title), ['서비스 개발 및 운영', '프로젝트 리더십', '오픈소스 활동', '학생 자치'])
+  assert.equal(content.about!.introduction, '백엔드 개발을 중심으로 서비스의 개발과 운영을 경험하고 있습니다. 기술적인 문제 해결뿐만 아니라 제품 기획과 팀 운영에도 관심을 가지고 있습니다.')
+  assert.deepEqual(content.about!.identity.map((item) => item.title), ['서비스 개발 및 운영', '프로젝트 리더십', '오픈소스 활동', '학생 자치 및 조직 운영'])
+  assert.deepEqual(content.about!.identity.map((item) => item.titleEn), ['Service Development & Operations', 'Project Leadership', 'Open Source', 'Student Leadership & Organization'])
   assert.equal(content.about!.leadership.length, 0)
   const now = content.now ?? []
+  assert.deepEqual(now.map((item) => item.title), ['서비스 개발 및 운영', '학생 자치회 운영', '오픈소스 활동', '취업 및 진로 준비'])
+  assert.match(now[0]!.description, /GOMS.*Washer.*GSMC/)
+  assert.match(now[1]!.description, /제9대 전교 학생회장/)
+  assert.match(now[2]!.description, /Spring Config Contract/)
   for (const aboutItem of content.about!.identity) {
     const nowItem = now.find((item) => item.title === aboutItem.title)
     if (nowItem) assert.notEqual(nowItem.description, aboutItem.description, `Now and About restate "${aboutItem.title}" with identical wording`)
   }
+})
+test('profile carries the approved tagline, contact message, and an editable student-council leadership line', () => {
+  assert.equal(content.profile.tagline, '서비스를 만들고, 팀과 함께 성장합니다.')
+  assert.equal(content.profile.taglineEn, 'I build services and grow alongside my team.')
+  assert.equal(content.profile.contactText, '언제든 편하게 연락 주세요.')
+  assert.equal(content.profile.contactTextEn, 'Feel free to reach out anytime.')
+  assert.equal(content.profile.leadershipRole, '제9대 전교 학생회장')
+  assert.equal(content.profile.leadershipRoleEn, '9th Student Body President')
 })
 
 test('event roles, venues, and project associations match the approved list; no invented links for assistants', () => {
@@ -164,6 +178,17 @@ test('event roles, venues, and project associations match the approved list; no 
   assert.deepEqual([byId.aisw.role, byId.aisw.roleEn], ['운영 도우미', 'Event assistant'])
   assert.deepEqual([byId.aisw.description, byId.aisw.descriptionEn], [byId.aisw.role, byId.aisw.roleEn])
   assert.notEqual(byId.hackathon.description, byId.hackathon.role, 'the joint hackathon keeps its richer description, not a role duplicate')
+  // The renderer only hides a description that matches its role in the SAME language, so a fix
+  // applied to the Korean side alone can leave the English side redundantly duplicated (and vice
+  // versa) without any test noticing. Assert both languages are deduplicated together everywhere.
+  for (const event of content.events ?? []) {
+    const koDuplicate = event.description === event.role
+    const enDuplicate = event.descriptionEn === event.roleEn
+    assert.equal(koDuplicate, enDuplicate, `"${event.id}" is deduplicated in only one language (ko dup=${koDuplicate}, en dup=${enDuplicate})`)
+  }
+  assert.deepEqual([byId['future-education'].description, byId['future-education'].descriptionEn], [byId['future-education'].role, byId['future-education'].roleEn])
+  assert.deepEqual([byId.softwave.description, byId.softwave.descriptionEn], [byId.softwave.role, byId.softwave.roleEn])
+  assert.deepEqual([byId['ai-tech-plus-2025'].description, byId['ai-tech-plus-2025'].descriptionEn], [byId['ai-tech-plus-2025'].role, byId['ai-tech-plus-2025'].roleEn])
 })
 
 test('Spring Config Contract links GitHub, a published Maven Central artifact, and the Gradle Plugin Portal in that order', () => {

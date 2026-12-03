@@ -4,7 +4,7 @@
     "name": "한의준",
     "englishName": "Euijun Han",
     "role": "학생 · 백엔드 개발자",
-    "tagline": "실제로 쓰이는 서비스를 만들고 운영하고 있습니다.",
+    "tagline": "서비스를 만들고, 팀과 함께 성장합니다.",
     "introduction": "백엔드 개발을 중심으로 실제 사용되는 서비스를 만들고 있습니다. 서비스 운영과 제품 기획에도 관심이 있으며, 팀과 함께 문제를 해결하는 과정을 중요하게 생각합니다.",
     "school": "광주소프트웨어마이스터고등학교",
     "schoolShort": "광주소프트웨어마이스터고",
@@ -13,7 +13,7 @@
     "linkedin": "https://www.linkedin.com/in/uijun-han",
     "website": "https://exijn.com",
     "domain": "exijn.com",
-    "contactText": "프로젝트나 오픈소스 이야기라면 편하게 연락 주세요.",
+    "contactText": "언제든 편하게 연락 주세요.",
     "photo": {
       "image": "/images/profile/profile-portrait.webp",
       "alt": "한의준 증명사진",
@@ -31,10 +31,12 @@
       "defaultPath": "/portfolio/portfolio.pdf"
     },
     "roleEn": "Student · Backend Developer",
-    "taglineEn": "I build and help run services people use.",
+    "taglineEn": "I build services and grow alongside my team.",
     "introductionEn": "I build services people use, with a focus on backend development. I am also interested in operating services and shaping products, and I value solving problems with a team.",
     "schoolEn": "Gwangju Software Meister High School",
-    "contactTextEn": "Feel free to get in touch about projects or open source.",
+    "contactTextEn": "Feel free to reach out anytime.",
+    "leadershipRole": "제9대 전교 학생회장",
+    "leadershipRoleEn": "9th Student Body President",
     "interestSummary": "백엔드 엔지니어링 · 서비스 운영 · 제품 기획 · 오픈소스 · 팀 협업",
     "interestSummaryEn": "Backend engineering · Service operations · Product thinking · Open source · Collaboration",
     "links": [
@@ -2389,36 +2391,36 @@
       "id": "service",
       "published": true,
       "title": "서비스 개발 및 운영",
-      "titleEn": "Service development and operations",
-      "description": "맡고 있는 서비스의 기능 개선과 운영 이슈 대응을 이어가고 있습니다.",
-      "descriptionEn": "Continuing to improve features and respond to operational issues for the services I run."
+      "titleEn": "Service Development & Operations",
+      "description": "GOMS, Washer, GSMC의 기능 개선과 서비스 운영에 참여하고 있습니다.",
+      "descriptionEn": "I am involved in improving and operating GOMS, Washer, and GSMC."
     },
     {
       "id": "council",
       "published": true,
-      "title": "학생 자치회",
-      "titleEn": "Student council",
-      "description": "제9대 학생 자치회장으로 이번 학기 자치회 활동을 운영하고 있습니다.",
-      "descriptionEn": "Running this semester's student council activities as the ninth student council president."
+      "title": "학생 자치회 운영",
+      "titleEn": "Student Council Leadership",
+      "description": "제9대 전교 학생회장으로 학생 자치회 운영과 교내 행사 기획을 진행하고 있습니다.",
+      "descriptionEn": "As the ninth student body president, I lead student council operations and plan school events."
     },
     {
       "id": "oss",
       "published": true,
       "title": "오픈소스 활동",
-      "titleEn": "Open source",
-      "description": "외부 프로젝트의 이슈와 PR을 살펴보며 기여할 부분을 찾고 있습니다.",
-      "descriptionEn": "Looking through issues and PRs on external projects to find ways to contribute."
+      "titleEn": "Open Source",
+      "description": "Spring Config Contract를 유지보수하고 외부 오픈소스 프로젝트에 기여하고 있습니다.",
+      "descriptionEn": "I maintain Spring Config Contract and contribute to external open source projects."
     },
     {
       "id": "career",
       "published": true,
       "title": "취업 및 진로 준비",
-      "titleEn": "Career preparation",
-      "description": "백엔드 개발자를 목표로 개발 역량을 쌓으며 취업을 준비하고 있습니다.",
-      "descriptionEn": "I am preparing for a backend development career while building my skills."
+      "titleEn": "Career Preparation",
+      "description": "백엔드 개발 직무를 목표로 기술 역량을 쌓고 개발 포트폴리오를 준비하고 있습니다.",
+      "descriptionEn": "I am developing my technical skills and preparing my portfolio for a backend development career."
     }
   ],
-  "nowUpdatedAt": "2026-11-30",
+  "nowUpdatedAt": "2026-12-03",
   "writing": [],
   "interests": [
     {
@@ -2479,16 +2481,16 @@
   "about": {
     "heading": "만들고, 운영하며, 함께 성장합니다.",
     "headingEn": "Building, running, and growing together.",
-    "introduction": "백엔드 개발을 중심으로 실제 사용되는 서비스를 만들고 있습니다. 개발부터 배포와 운영까지 경험하며, 팀과 함께 문제를 해결하고 더 나은 서비스를 만드는 과정에 관심이 있습니다.",
-    "introductionEn": "I build services centered on backend development that are actually used. I've experienced the full process from development to deployment and operation, and I care about solving problems together with a team to build better services.",
+    "introduction": "백엔드 개발을 중심으로 서비스의 개발과 운영을 경험하고 있습니다. 기술적인 문제 해결뿐만 아니라 제품 기획과 팀 운영에도 관심을 가지고 있습니다.",
+    "introductionEn": "I focus on backend development and have experience building and operating services. Beyond solving technical problems, I am also interested in product planning and team management.",
     "identity": [
       {
         "id": "development-operations",
         "published": true,
         "title": "서비스 개발 및 운영",
         "titleEn": "Service Development & Operations",
-        "description": "실제 사용자를 위한 서비스 개발과 안정적인 운영",
-        "descriptionEn": "Building services for real users and operating them reliably",
+        "description": "백엔드 설계부터 배포, 운영 및 유지보수까지 경험",
+        "descriptionEn": "Experience across backend design, deployment, operations, and maintenance.",
         "icon": "server"
       },
       {
@@ -2496,8 +2498,8 @@
         "published": true,
         "title": "프로젝트 리더십",
         "titleEn": "Project Leadership",
-        "description": "팀의 방향 설정과 개발 과정 조율",
-        "descriptionEn": "Setting direction and coordinating the development process with the team",
+        "description": "프로젝트 방향 설정과 개발팀 운영 및 협업 조율",
+        "descriptionEn": "Setting project direction, leading development teams, and coordinating collaboration.",
         "icon": "branch"
       },
       {
@@ -2505,17 +2507,17 @@
         "published": true,
         "title": "오픈소스 활동",
         "titleEn": "Open Source",
-        "description": "외부 오픈소스 프로젝트 기여와 개발 도구 제작",
-        "descriptionEn": "Contributing to external open-source projects and building developer tools",
+        "description": "외부 오픈소스 기여와 개발 도구 제작 및 배포",
+        "descriptionEn": "Contributing to external open source projects and building and publishing developer tools.",
         "icon": "gitPullRequest"
       },
       {
         "id": "student-council",
         "published": true,
-        "title": "학생 자치",
-        "titleEn": "Student Leadership",
-        "description": "제9대 전교 학생회장으로 학생 자치회 운영",
-        "descriptionEn": "Leading the student council as the ninth student body president",
+        "title": "학생 자치 및 조직 운영",
+        "titleEn": "Student Leadership & Organization",
+        "description": "제9대 전교 학생회장으로 학생 자치회 운영과 교내 행사 기획",
+        "descriptionEn": "Leading the student council and planning school events as the ninth student body president.",
         "icon": "people"
       }
     ],
@@ -2544,7 +2546,7 @@
       "title": "AI미래교육박람회",
       "titleEn": "AI Future Education Expo",
       "description": "부스 운영",
-      "descriptionEn": "Operated a booth",
+      "descriptionEn": "Booth operator",
       "role": "부스 운영",
       "roleEn": "Booth operator",
       "venue": "광주 AI교육원",
@@ -2558,7 +2560,7 @@
       "title": "Softwave 2025",
       "titleEn": "Softwave 2025",
       "description": "부스 운영",
-      "descriptionEn": "Operated a booth",
+      "descriptionEn": "Booth operator",
       "role": "부스 운영",
       "roleEn": "Booth operator",
       "venue": "서울 코엑스 A홀",
@@ -2598,7 +2600,7 @@
       "title": "AI TECH+ 2025",
       "titleEn": "AI TECH+ 2025",
       "description": "부스 운영",
-      "descriptionEn": "Operated a booth",
+      "descriptionEn": "Booth operator",
       "role": "부스 운영",
       "roleEn": "Booth operator",
       "venue": "광주 김대중컨벤션센터",

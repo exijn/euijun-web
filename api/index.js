@@ -988,6 +988,8 @@ var contentSchema = z.object({
 		contactTextEn: text(300).optional(),
 		interestSummary: text(300).optional(),
 		interestSummaryEn: text(300).optional(),
+		leadershipRole: text(80).optional(),
+		leadershipRoleEn: text(80).optional(),
 		links: z.array(z.object({
 			...base,
 			platform: z.enum([

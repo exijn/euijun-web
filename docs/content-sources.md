@@ -43,7 +43,9 @@ Now의 교내 서비스 운영과 학생회장 활동은 기존 공개 콘텐츠
 
 대표 기여는 Gradle, Jackson Databind, Java Operator SDK입니다. 모든 항목에서 `merged: true`, 병합 날짜를 확인하고 공개 타임라인 및 revert commit 검색을 확인했습니다. 위 10건에 직접 연결된 revert는 발견하지 못했습니다. 검색은 공개 인덱스와 타임라인 범위이며, 모든 후속 코드를 의미적으로 감사한 결과는 아닙니다.
 
-2026-11-30에 위 10개 PR의 `user: exijn`, `merged: true`를 GitHub REST API에서 다시 확인했습니다. 홈페이지는 정확한 평생 집계 대신 대표 링크 네 개만 보여줍니다. 자체 공개 프로젝트 [Spring Config Contract](https://github.com/inryeok-office/spring-config-contract)는 [v0.1.0 릴리스](https://github.com/inryeok-office/spring-config-contract/releases/tag/v0.1.0)를 확인했지만 사이트에는 버전 숫자나 배포처 주장을 넣지 않았습니다. 원본 데이터는 `docs/archive/initial-content.json`에 보존했습니다. 관리자에서 이후 편집하는 내용은 소유자가 근거를 확인해야 하며 서버가 PR 성과를 자동 인증하지는 않습니다.
+2026-11-30에 위 10개 PR의 `user: exijn`, `merged: true`를 GitHub REST API에서 다시 확인했습니다. 홈페이지는 정확한 평생 집계 대신 대표 기여 6건(`openSource.displayThreshold`="10+", `openSource.representativeIds`: Gradle·Jackson Databind·GraphQL Java·Springdoc OpenAPI·Java Operator SDK·ktlint)만 보여줍니다. 원본 데이터는 `docs/archive/initial-content.json`에 보존했습니다. 관리자에서 이후 편집하는 내용은 소유자가 근거를 확인해야 하며 서버가 PR 성과를 자동 인증하지는 않습니다.
+
+2026-12-03 갱신: 자체 공개 프로젝트 [Spring Config Contract](https://github.com/inryeok-office/spring-config-contract)는 GitHub 저장소 링크 외에 **Maven Central**(`https://central.sonatype.com/artifact/io.github.inryeok-office/config-contract-core`, `config-contract-core`/`-spring`/`-deployment` 3개 모듈이 모두 버전 0.1.0으로 실제 게시됨을 `repo1.maven.org`의 raw 메타데이터로 확인)과 **Gradle Plugin Portal**(`https://plugins.gradle.org/plugin/io.github.inryeok-office.config-contract`) 두 배포처를 공개 링크로 안내합니다. 위 문단의 "배포처 주장을 넣지 않았다"는 설명은 Maven Central 링크 추가 이전 시점 기록이며 더 이상 현재 사이트 상태를 반영하지 않습니다.
 
 **JJWT [#1066](https://github.com/jwtk/jjwt/pull/1066)은 제외**했습니다. 병합 SHA `95d00223113df6c7e5dca8304e4acc697e445c43`를 되돌린 [revert commit](https://github.com/jwtk/jjwt/commit/1b768013e8bf58775564209021d86b1cfc473b81)이 실제로 존재합니다. 프로필 README에 남아 있어도 대표 기여·집계에는 포함하지 않습니다.
 

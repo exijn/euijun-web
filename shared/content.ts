@@ -71,6 +71,7 @@ export const contentSchema = z.object({
     tagline: required(200), introduction: required(600), school: required(150), schoolShort: required(60),
     roleEn: text(80).optional(), taglineEn: text(200).optional(), introductionEn: text(600).optional(),
     schoolEn: text(150).optional(), contactTextEn: text(300).optional(), interestSummary: text(300).optional(), interestSummaryEn: text(300).optional(),
+    leadershipRole: text(80).optional(), leadershipRoleEn: text(80).optional(),
     links: z.array(z.object({ ...base, platform: z.enum(['github', 'linkedin', 'tistory', 'instagram', 'discord', 'email', 'other']),
       label: required(80), labelEn: required(80), description: text(160), descriptionEn: text(160),
       url: text(500), username: text(100).optional(), action: z.enum(['link', 'copy']).optional(), icon: z.enum(['github', 'linkedin', 'mail', 'link', 'write', 'instagram', 'discord']).optional(),

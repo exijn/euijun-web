@@ -39,7 +39,7 @@ export function TechnologyCategory({ group, language }: { group: TechnologyGroup
   const representative = entries.filter((item) => item.featured).slice(0, 5)
   const additional = entries.filter((item) => !item.featured)
   return <div className="technology-category">
-    <h3 data-lang-text>{localized(group.name, group.nameEn, language)}</h3>
+    <h2 data-lang-text>{localized(group.name, group.nameEn, language)}</h2>
     <TechnologyList items={representative} />
     {additional.length > 0 && <details className="technology-more" ref={details}>
       <summary onClick={toggle} aria-expanded={expanded}><span data-lang-text>{expanded ? language === 'ko' ? '접기' : 'Show less' : language === 'ko' ? `+${additional.length}개 더 보기` : `View ${additional.length} more`}</span><Icon name="chevronDown" /></summary>
