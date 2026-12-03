@@ -44,3 +44,28 @@ test('WebKit mobile controls, disclosures, and responsive geometry work', async 
   await expect(page.locator('.profile-header')).not.toHaveClass(/is-hidden/)
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
 })
+
+test('WebKit iPhone 15 Pro project rows keep identity, status, and actions aligned', async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 852 })
+  await page.goto('/#projects')
+  const rows = page.locator('#projects .project-row')
+  await expect(rows).toHaveCount(5)
+  const boxes = await rows.evaluateAll((items) => items.map((row) => {
+    const bounds = (selector: string) => row.querySelector(selector)!.getBoundingClientRect()
+    const outer = row.getBoundingClientRect()
+    const logo = bounds('.project-logo')
+    const identity = bounds('.project-identity')
+    const description = bounds('.project-description')
+    const action = bounds('.project-actions a')
+    return { outerLeft: outer.left, outerRight: outer.right, logoCenter: logo.top + logo.height / 2, identityCenter: identity.top + identity.height / 2, descriptionLeft: description.left, descriptionRight: description.right, actionRight: action.right, actionHeight: action.height }
+  }))
+  for (const box of boxes) {
+    expect(Math.abs(box.logoCenter - box.identityCenter)).toBeLessThan(4)
+    expect(Math.abs(box.descriptionLeft - box.outerLeft)).toBeLessThan(2)
+    expect(Math.abs(box.descriptionRight - box.outerRight)).toBeLessThan(2)
+    expect(Math.abs(box.actionRight - box.outerRight)).toBeLessThan(2)
+    expect(box.actionHeight).toBeGreaterThanOrEqual(43)
+  }
+  await expect(rows.nth(3).locator('.project-status-mobile')).toHaveText('V2 개발 중')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+})

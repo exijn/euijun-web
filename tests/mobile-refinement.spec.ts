@@ -77,3 +77,71 @@ test('upper project navigation respects endpoints and keeps bottom return center
   await expect(page).toHaveURL(/\/projects\/washer\?from=events&event=softwave$/)
   await expect(page.locator('.pagination-all a')).toHaveAttribute('href', '/#event-softwave')
 })
+
+test('mobile project rows group identity and use full-width descriptions', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) !== 390)
+  await page.goto('/#projects')
+  const rows = page.locator('#projects .project-row')
+  await expect(rows).toHaveCount(5)
+  await expect(rows.locator('.project-identity h3')).toHaveText(['GOMS', 'Washer', 'GSMC', 'GSMSV', 'Poppy'])
+  await expect(rows.nth(3).locator('.project-status-mobile')).toHaveText('V2 개발 중')
+  const geometry = await rows.evaluateAll((items) => items.map((row) => {
+    const box = (selector: string) => row.querySelector(selector)!.getBoundingClientRect()
+    const rowBox = row.getBoundingClientRect()
+    const logo = box('.project-logo')
+    const identity = box('.project-identity')
+    const description = box('.project-description')
+    const metadata = [...row.querySelectorAll('.project-meta span')].filter((span) => getComputedStyle(span).display !== 'none').map((span) => ({ text: span.textContent?.trim(), top: span.getBoundingClientRect().top }))
+    const action = box('.project-actions a')
+    return { row: { left: rowBox.left, right: rowBox.right }, logo: { width: logo.width, height: logo.height, center: logo.top + logo.height / 2 }, identity: { left: identity.left, center: identity.top + identity.height / 2 }, description: { left: description.left, right: description.right, top: description.top }, metadata, action: { right: action.right, top: action.top, height: action.height }, status: getComputedStyle(row.querySelector('.project-status-mobile')!).display }
+  }))
+  for (const row of geometry) {
+    expect(row.logo.width).toBeGreaterThanOrEqual(44)
+    expect(row.logo.height).toBeGreaterThanOrEqual(44)
+    expect(Math.abs(row.logo.center - row.identity.center)).toBeLessThan(4)
+    expect(row.identity.left).toBeGreaterThan(row.logo.width + row.row.left)
+    expect(Math.abs(row.description.left - row.row.left)).toBeLessThan(2)
+    expect(Math.abs(row.description.right - row.row.right)).toBeLessThan(2)
+    expect(row.description.top).toBeGreaterThan(row.logo.center)
+    expect(row.metadata).toHaveLength(2)
+    expect(row.metadata[1].top).toBeGreaterThan(row.metadata[0].top)
+    expect(row.metadata.every((item) => !item.text?.startsWith('·'))).toBe(true)
+    expect(Math.abs(row.action.right - row.row.right)).toBeLessThan(2)
+    expect(row.action.top).toBeGreaterThan(row.metadata[1].top)
+    expect(row.action.height).toBeGreaterThanOrEqual(43)
+    expect(row.status).not.toBe('none')
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+  await rows.first().locator('.project-actions a').click()
+  await expect(page).toHaveURL(/\/projects\/goms$/)
+})
+
+test('English project descriptions and desktop project arrangement remain readable', async ({ page }) => {
+  test.skip(![390, 1440].includes(page.viewportSize()?.width ?? 0))
+  await page.goto('/en#projects')
+  const rows = page.locator('#projects .project-row')
+  await expect(rows).toHaveCount(5)
+  await expect(rows.nth(3).locator('.project-status-mobile')).toHaveText('V2 In Development')
+  const geometry = await rows.evaluateAll((items) => items.map((row) => {
+    const outer = row.getBoundingClientRect()
+    const logo = row.querySelector('.project-logo')!.getBoundingClientRect()
+    const description = row.querySelector('.project-description')!.getBoundingClientRect()
+    const action = row.querySelector('.project-actions a')!.getBoundingClientRect()
+    return { outerLeft: outer.left, outerRight: outer.right, logoRight: logo.right, descriptionLeft: description.left, descriptionRight: description.right, descriptionHeight: description.height, actionLeft: action.left, actionRight: action.right }
+  }))
+  if (page.viewportSize()?.width === 390) {
+    for (const row of geometry) {
+      expect(Math.abs(row.descriptionLeft - row.outerLeft)).toBeLessThan(2)
+      expect(Math.abs(row.descriptionRight - row.outerRight)).toBeLessThan(2)
+      expect(Math.abs(row.actionRight - row.outerRight)).toBeLessThan(2)
+    }
+    expect(geometry[1].descriptionHeight).toBeGreaterThan(25)
+    expect(geometry[4].descriptionHeight).toBeGreaterThan(25)
+  } else {
+    for (const row of geometry) {
+      expect(row.descriptionLeft).toBeGreaterThan(row.logoRight)
+      expect(row.actionLeft).toBeGreaterThan(row.descriptionRight)
+    }
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+})

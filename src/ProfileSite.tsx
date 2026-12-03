@@ -362,9 +362,11 @@ function HomeUsesDisclosure({ homepageUses, uses, language, title, moreHref, mor
 }
 
 function ProjectRow({ project, language, t }: { project: Project; language: Language; t: typeof copy[Language] }) {
+  const role = localized(project.role, project.roleEn, language).trim()
+  const status = project.status ? localized(project.status, project.statusEn, language).trim() : ''
   return <article className={'project-row' + (project.logo ? '' : ' project-row-no-logo')}>
     {project.logo && <img className="project-logo" src={project.logo} alt="" width="52" height="52" loading="lazy" />}
-    <div className="project-info"><h3>{localized(project.name, project.nameEn, language)}</h3><p data-lang-text>{localized(project.headline, project.headlineEn, language)}</p><div className="project-meta"><span data-lang-text>{localized(project.role, project.roleEn, language)}</span>{project.period && <span data-lang-text>{localizedPeriod(project.period,language)}</span>}{project.status && <span data-lang-text>{localized(project.status, project.statusEn, language)}</span>}</div></div>
+    <div className="project-info"><div className="project-identity"><h3>{localized(project.name, project.nameEn, language)}</h3>{status && <span className="project-status-mobile" data-lang-text>{status}</span>}</div><p className="project-description" data-lang-text>{localized(project.headline, project.headlineEn, language)}</p>{(role || project.period || status) && <div className={'project-meta' + (!role && !project.period ? ' project-meta-status-only' : '')}>{role && <span data-lang-text>{role}</span>}{project.period && <span data-lang-text>{localizedPeriod(project.period,language)}</span>}{status && <span className="project-status-desktop" data-lang-text>{status}</span>}</div>}</div>
     <div className="project-actions">{project.detailEnabled && project.slug ? <a href={`${language === 'en' ? '/en' : ''}/projects/${project.slug}`}>{t.more}<span aria-hidden="true"> →</span></a> : <>{project.serviceUrl && <Outbound href={project.serviceUrl}>{t.open}</Outbound>}{project.github && <Outbound href={project.github}>{t.repository}</Outbound>}</>}</div>
   </article>
 }
