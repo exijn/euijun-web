@@ -14,6 +14,13 @@ test('published portfolio, profile controls, section icons and language transiti
   await expect(page.getByRole('link', { name: '포트폴리오 보기' })).not.toHaveAttribute('download')
   await expect(page.getByRole('link', { name: '다운로드' })).toHaveAttribute('download', '한의준_Backend_Portfolio_2026_1203.pdf')
   if (page.viewportSize()?.width === 1440) {
+    // Vercel serves public PDFs with an inline filename of portfolio.pdf. The explicit
+    // download action must still preserve the owner-supplied meaningful filename.
+    await page.route('**/portfolio/portfolio.pdf', (route) => route.fulfill({
+      body: readFileSync('public/portfolio/portfolio.pdf'),
+      contentType: 'application/pdf',
+      headers: { 'content-disposition': 'inline; filename="portfolio.pdf"' },
+    }))
     const downloadPromise = page.waitForEvent('download')
     await page.getByRole('link', { name: '다운로드' }).click()
     const download = await downloadPromise

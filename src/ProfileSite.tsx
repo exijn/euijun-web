@@ -210,6 +210,22 @@ export function Site({ content, preview = false, previewLanguage, previewTheme }
     setMenuOpen(false)
     scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
   }
+  const downloadPortfolio = async (event: React.MouseEvent<HTMLAnchorElement>) => {
+    if (portfolioUrl !== defaultPortfolioPath) return
+    event.preventDefault()
+    try {
+      const response = await fetch(portfolioUrl)
+      if (!response.ok || !response.headers.get('content-type')?.includes('application/pdf')) throw new Error('Invalid PDF response')
+      const objectUrl = URL.createObjectURL(await response.blob())
+      const link = document.createElement('a')
+      link.href = objectUrl
+      link.download = '한의준_Backend_Portfolio_2026_1203.pdf'
+      link.click()
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000)
+    } catch {
+      notify(language === 'ko' ? '다운로드에 실패했습니다. 잠시 후 다시 시도해 주세요.' : 'Download failed. Please try again shortly.')
+    }
+  }
 
   return <div className="profile-site" ref={root} data-language-phase={languageMotion.phase}>
     {!preview && <a className="profile-skip" href="#main">{t.skip}</a>}
@@ -259,7 +275,7 @@ export function Site({ content, preview = false, previewLanguage, previewTheme }
         <div className="about-content unfold-inner"><SectionHeading id="about-title" icon="userRound">{localized(publicData.about?.heading || t.focus, publicData.about?.headingEn, language)}</SectionHeading><p data-lang-text>{localized(publicData.about?.introduction || profile.introduction, publicData.about?.introductionEn, language)}</p>{publicData.about && <><div className="identity-list">{publicData.about.identity.map((item) => <div key={item.id}><Icon name={profileIcon(item.icon)} /><strong data-lang-text>{localized(item.title,item.titleEn,language)}</strong><span data-lang-text>{localized(item.description,item.descriptionEn,language)}</span></div>)}</div>{publicData.about.leadership.length > 0 && <div className="leadership-list">{publicData.about.leadership.map((item) => <p key={item.id}><strong data-lang-text>{localized(item.title,item.titleEn,language)}</strong><span data-lang-text>{localized(item.description,item.descriptionEn,language)}</span></p>)}</div>}</>}</div>
       </section>
 
-      {portfolioVisible && <section className="profile-wrap editorial-section portfolio-section" id="portfolio" data-unfold aria-labelledby="portfolio-title"><div className="unfold-inner"><SectionHeading id="portfolio-title" icon="fileText">{t.portfolio}</SectionHeading><div className="portfolio-content"><Icon name="doc" className="portfolio-document-icon" /><div><h3 data-lang-text>{localized(portfolio.title || 'Developer Portfolio', portfolio.titleEn, language)}</h3><p data-lang-text>{localized(portfolio.description || '프로젝트 경험, 기술적 성과 및 개발 활동을 정리한 포트폴리오입니다.', portfolio.descriptionEn || 'A portfolio covering my project experience, technical achievements, and development activities.', language)}</p>{portfolioUrl ? <div className="portfolio-actions"><a href={portfolioUrl} target="_blank" rel="noopener noreferrer" data-lang-text>{t.portfolioView}</a><a href={portfolioUrl} download={portfolioUrl === defaultPortfolioPath ? '한의준_Backend_Portfolio_2026_1203.pdf' : undefined} target="_blank" rel="noopener noreferrer" data-lang-text>{t.portfolioDownload}</a></div> : <span className="portfolio-status"><Icon name="clock" /><span data-lang-text>{t.portfolioPreparing}</span></span>}{portfolioUrl && <small data-lang-text>{[portfolio.updatedAt && `${t.portfolioUpdated} ${localizedDate(portfolio.updatedAt, language)}`, portfolio.fileSize, portfolio.pageCount && (language === 'en' ? `${portfolio.pageCount} pages` : `${portfolio.pageCount}쪽`), language === 'en' && t.koreanPdf].filter(Boolean).join(' · ')}</small>}</div></div></div></section>}
+      {portfolioVisible && <section className="profile-wrap editorial-section portfolio-section" id="portfolio" data-unfold aria-labelledby="portfolio-title"><div className="unfold-inner"><SectionHeading id="portfolio-title" icon="fileText">{t.portfolio}</SectionHeading><div className="portfolio-content"><Icon name="doc" className="portfolio-document-icon" /><div><h3 data-lang-text>{localized(portfolio.title || 'Developer Portfolio', portfolio.titleEn, language)}</h3><p data-lang-text>{localized(portfolio.description || '프로젝트 경험, 기술적 성과 및 개발 활동을 정리한 포트폴리오입니다.', portfolio.descriptionEn || 'A portfolio covering my project experience, technical achievements, and development activities.', language)}</p>{portfolioUrl ? <div className="portfolio-actions"><a href={portfolioUrl} target="_blank" rel="noopener noreferrer" data-lang-text>{t.portfolioView}</a><a href={portfolioUrl} download={portfolioUrl === defaultPortfolioPath ? '한의준_Backend_Portfolio_2026_1203.pdf' : undefined} target="_blank" rel="noopener noreferrer" onClick={(event) => void downloadPortfolio(event)} data-lang-text>{t.portfolioDownload}</a></div> : <span className="portfolio-status"><Icon name="clock" /><span data-lang-text>{t.portfolioPreparing}</span></span>}{portfolioUrl && <small data-lang-text>{[portfolio.updatedAt && `${t.portfolioUpdated} ${localizedDate(portfolio.updatedAt, language)}`, portfolio.fileSize, portfolio.pageCount && (language === 'en' ? `${portfolio.pageCount} pages` : `${portfolio.pageCount}쪽`), language === 'en' && t.koreanPdf].filter(Boolean).join(' · ')}</small>}</div></div></div></section>}
 
       {now.length > 0 && <section className="profile-wrap editorial-section" id="now" data-unfold aria-labelledby="now-title"><div className="unfold-inner"><div className="section-heading"><SectionHeading id="now-title" icon="activity">{t.now}</SectionHeading>{publicData.nowUpdatedAt && <small data-lang-text>{t.updated} {publicData.nowUpdatedAt}</small>}</div><ul className="now-list">{now.map((item) => <li key={item.id}><strong data-lang-text>{localized(item.title, item.titleEn, language)}</strong>{localized(item.description, item.descriptionEn, language) && <span data-lang-text>{localized(item.description, item.descriptionEn, language)}</span>}</li>)}</ul></div></section>}
 
