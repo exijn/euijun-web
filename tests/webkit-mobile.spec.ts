@@ -1,5 +1,21 @@
 import { expect, test } from '@playwright/test'
 
+test('WebKit iPhone hero keeps school and department on readable lines', async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 852 })
+  for (const [path, school, detail] of [
+    ['/', '광주소프트웨어마이스터고등학교', '소프트웨어개발과 · 재학'],
+    ['/en', 'Gwangju Software Meister High School', 'Software Development · Student'],
+  ]) {
+    await page.goto(path)
+    const lines = page.locator('.hero-copy .eyebrow > span')
+    await expect(lines).toHaveText([school, detail])
+    const bounds = await lines.evaluateAll((items) => items.map((item) => { const r = item.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, right: r.right } }))
+    expect(bounds[1].top).toBeGreaterThanOrEqual(bounds[0].bottom)
+    expect(bounds[1].right).toBeLessThanOrEqual(393)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+  }
+})
+
 test('WebKit direct routes, reloads, and history retain their distinct behavior', async ({ page }) => {
   await page.goto('/en/projects/goms')
   await expect(page.locator('.project-detail-heading h1')).toHaveText('GOMS')

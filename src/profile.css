@@ -102,8 +102,7 @@ html { scroll-behavior: smooth; }
 .portrait-frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .hero-copy { min-width: 0; }
 .eyebrow { margin: 0; font-size: 12px; line-height: 1.5; color: var(--accent-text); font-weight: 700; letter-spacing: .02em; }
-.hero-copy .eyebrow { margin-bottom: 10px; }
-.hero-copy .eyebrow span { padding-inline: 5px; }
+.hero-copy .eyebrow { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; margin-bottom: 10px; }
 /* keep-all stops the Korean school name (one unbroken compound word) from splitting mid-syllable,
    while still letting the English translation (a multi-word phrase) wrap at its spaces instead of
    overflowing the viewport at narrow widths (F06). */

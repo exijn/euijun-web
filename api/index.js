@@ -987,6 +987,8 @@ var contentSchema = z.object({
 		taglineEn: text(200).optional(),
 		introductionEn: text(600).optional(),
 		schoolEn: text(150).optional(),
+		department: text(100).optional(),
+		departmentEn: text(100).optional(),
 		contactTextEn: text(300).optional(),
 		interestSummary: text(300).optional(),
 		interestSummaryEn: text(300).optional(),

@@ -281,7 +281,7 @@ export function Site({ content, preview = false, previewLanguage, previewTheme }
           <div className="hero-main">
             {profile.photo.image && <div className="portrait-motion"><div className="portrait-frame assembly assembly-photo"><img src={profile.photo.image} alt={localized(profile.photo.alt, profile.photo.altEn, language)} width="360" height="480" fetchPriority="high" /></div></div>}
             <div className="hero-copy">
-              <p className="eyebrow assembly assembly-1"><span data-lang-text>{localized(profile.school, profile.schoolEn, language)}</span> <span aria-hidden="true">/</span> <span data-lang-text>{t.school}</span></p>
+              <p className="eyebrow assembly assembly-1"><span data-lang-text>{localized(profile.school, profile.schoolEn, language)}</span><span data-lang-text>{[localized(profile.department ?? '', profile.departmentEn, language), t.school].filter(Boolean).join(' · ')}</span></p>
               <h1 id="profile-name" className="name-reveal"><span className="name-mask" data-lang-text>{name}</span></h1>
               <p className="secondary-name"><span className="assembly assembly-3" data-lang-text>{otherName}</span></p>
               <p className="hero-role"><span className="assembly assembly-3" data-lang-text>{localized(profile.role, profile.roleEn, language)}</span></p>

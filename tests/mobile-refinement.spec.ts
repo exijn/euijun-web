@@ -2,6 +2,29 @@ import { expect, test } from '@playwright/test'
 
 test.use({ hasTouch: true })
 
+test('hero groups editable school and department without clipping or duplicate enrollment', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) !== 390)
+  for (const [path, school, detail] of [
+    ['/', '광주소프트웨어마이스터고등학교', '소프트웨어개발과 · 재학'],
+    ['/en', 'Gwangju Software Meister High School', 'Software Development · Student'],
+  ]) {
+    await page.goto(path)
+    const lines = page.locator('.hero-copy .eyebrow > span')
+    await expect(lines).toHaveText([school, detail])
+    const layout = await page.evaluate(() => {
+      const [school, detail] = [...document.querySelectorAll('.hero-copy .eyebrow > span')]
+      const card = document.querySelector('.hero-card')!.getBoundingClientRect()
+      const actions = document.querySelector('.quick-actions')!.getBoundingClientRect()
+      const a = school.getBoundingClientRect(), b = detail.getBoundingClientRect()
+      return { secondBelow: b.top >= a.bottom, withinCard: a.left >= card.left && a.right <= card.right && b.right <= card.right, actionsWithinCard: actions.bottom <= card.bottom + 1, overflow: document.documentElement.scrollWidth - innerWidth }
+    })
+    expect(layout.secondBelow).toBe(true)
+    expect(layout.withinCard).toBe(true)
+    expect(layout.actionsWithinCard).toBe(true)
+    expect(layout.overflow).toBeLessThanOrEqual(0)
+  }
+})
+
 test('mobile identity stays readable and key actions fit without overlap', async ({ page }) => {
   test.skip(![320, 375, 390, 430].includes(page.viewportSize()?.width ?? 0))
   await page.goto('/')
